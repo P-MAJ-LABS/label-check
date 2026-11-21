@@ -1,0 +1,17 @@
+node_modules/
+.expo/
+dist/
+android/
+ios/
+*.apk
+*.aab
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+firebase-web-config.json
+.env
+.env.*
+!.env.example
+*.log
+coverage/
