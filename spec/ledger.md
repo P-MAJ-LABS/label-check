@@ -46,7 +46,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 ## Chunks
 | # | Name | Kind | Status | Wave | Notes |
 |---|---|---|---|---|---|
-| 0 | foundation | foundation | in-flight | 0 | |
+| 0 | foundation | foundation | green | 0 | ca6490a; check re-run by orchestrator; 8 gate probes failed as expected |
 | 1 | rule table | trunk | pending | 1 | |
 | 2 | medication lexicon | trunk | pending | 1 | |
 | 5 | native module | trunk | pending | 1 | |
@@ -60,6 +60,14 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 11 | privacy proof | trunk | pending | 5 | |
 
 ## Decisions (engineering, made by the orchestrator)
+- 2026-11-21 rule table: a rule exists for a (supplement, drug) pair only when the drug is listed under that
+  supplement's "Interactions with Medications" section of the ODS Health Professional fact sheet, or named in
+  the NCCIH herb page's safety section. Quote = the summary sentence plus the specific subsection sentence(s)
+  naming the drug, verbatim. Why: a mechanical criterion, no judgement about which statements "count".
+- 2026-11-21 ODS pages refuse non-browser HTTP clients (403); curation reads them in the built-in browser via
+  same-origin fetch + DOMParser. Raw section text is committed in data/sources/ for audit.
+
+- 2026-11-21 chunk 0: InteractionRule carries rxClassId (product.md rule-table section requires recording it). Twin mode makes no Firebase calls (ADR 0004). refs-hint hook not wired (not needed). @firebase/util postinstall left unapproved: app bundles and runs without it. .claude/launch.json "web-twin" committed for judging sessions.
 
 ## Parked for the owner
 
