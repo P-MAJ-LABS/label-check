@@ -1,0 +1,8 @@
+# Canonical-drift ratchet: names declared in more than one source root, or exported from more than one file, when the check was adopted.
+# `name root,root xFILES  # why the copies must exist` for an intentional copy; no note means debt to fold into one owner.
+# Lines only shrink or go away (--tighten). Add one only for a copy that must exist, with its reason.
+checkAppCheckToken src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle
+fetchRemoteConfig src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle
+firebaseReady src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle
+signInAnonymous src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle
+startFirebase src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle

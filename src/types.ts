@@ -1,0 +1,100 @@
+/**
+ * The shared data model (spec/product.md "Data model"). Every module that passes these between
+ * modules imports them from here; a module's private shapes stay in that module.
+ */
+
+/** A medication the person saved. Lives on the phone only (constitution 1), keyed by a generated id (constitution 7). */
+export type StoredMedication = {
+  /** Generated when saved; never derived from the name. */
+  id: string;
+  /** What the person chose or typed, e.g. "Coumadin (warfarin)". */
+  displayName: string;
+  /** RxNorm concept id of the chosen lexicon entry; null when the name is not recognised. */
+  rxcui: string | null;
+  /** RxNorm ingredient names, lower case. Empty when not recognised: such a medication can't be checked. */
+  ingredients: string[];
+  /** When it was saved, ISO 8601. */
+  addedAt: string;
+};
+
+/** One entry of the bundled RxNorm lexicon (data/rxnorm-lexicon.json), searched on the phone. */
+export type LexiconEntry = {
+  rxcui: string;
+  name: string;
+  kind: 'generic' | 'brand';
+  /** RxNorm ingredient names, lower case. A generic lists itself; a brand lists its active ingredient(s). */
+  ingredients: string[];
+};
+
+/** Who published a rule's source statement (constitution 12: these two only). */
+export type RulePublisher = 'ODS' | 'NCCIH';
+
+/** One cited statement from the bundled rule table (data/interactions.json). Flags come only from these (constitution 2). */
+export type InteractionRule = {
+  id: string;
+  /** Canonical supplement ingredient name, lower case. */
+  supplement: string;
+  supplementSynonyms: string[];
+  /** RxNorm ingredient names, lower case, that this rule covers. */
+  drugIngredients: string[];
+  /** The source's own words for the drugs, e.g. "warfarin and other anticoagulants". */
+  drugClassLabel: string;
+  /**
+   * The RxClass class (MED-RT or VA) the quote's drug class was expanded through, when it was
+   * (spec/product.md "Which drugs a rule covers"); null when the rule covers only drugs the quote names.
+   */
+  rxClassId: string | null;
+  /** The source's sentence(s), verbatim. Shown unchanged. */
+  sourceQuote: string;
+  /** e.g. "Vitamin K: Fact Sheet for Health Professionals". */
+  sourceTitle: string;
+  /** https link to the ODS or NCCIH page. */
+  sourceUrl: string;
+  /** Date the source was retrieved, YYYY-MM-DD. */
+  retrieved: string;
+  publisher: RulePublisher;
+};
+
+/**
+ * Where a step ran (constitution 4). `on-device` and `cloud` come from the SDK's reported inference
+ * source, never assumed; `text-search` and `label-database` used no AI.
+ */
+export type RanOn = 'on-device' | 'cloud' | 'text-search' | 'label-database';
+
+/** Ingredient names read from a label, and where that reading ran. */
+export type ExtractedIngredients = {
+  ingredients: string[];
+  ranOn: RanOn;
+};
+
+/** How the label's ingredients reached the check. */
+export type CheckInput = 'typed' | 'photo' | 'barcode';
+
+/** A check about to run (in memory only, never stored or sent). */
+export type CheckRequest = {
+  ingredients: string[];
+  input: CheckInput;
+  ranOn: RanOn;
+};
+
+/** One "Ask your pharmacist about …" card: a rule that matched a label ingredient and a medication. */
+export type CheckFlag = {
+  rule: InteractionRule;
+  /** The label ingredient as the person saw it. */
+  labelIngredient: string;
+  /** The rule's canonical supplement name it matched. */
+  supplement: string;
+  medicationId: string;
+  medicationName: string;
+  /** The medication's RxNorm ingredient the rule names. */
+  drugIngredient: string;
+};
+
+/** The outcome of a check (in memory only, never stored or sent). Flags are ordered by medication, then ingredient. */
+export type CheckResult = {
+  flags: CheckFlag[];
+  /** Label ingredients found in the rule table's vocabulary. */
+  recognised: string[];
+  /** Label ingredients not in the vocabulary: listed, never guessed into it. */
+  unrecognised: string[];
+};
