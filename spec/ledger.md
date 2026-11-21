@@ -4,7 +4,9 @@ Mode: AUTONOMOUS. Tier target: ready to deploy (see spec/architecture.md, "Where
 The ledger, not the conversation, is the state of the build.
 
 ## Phase
-Phase 4 done (suite written and committed). Next: wall probes, then phase 5 (plan + the one approval).
+Phase 4 done (suite written and committed, guard hook and judge agent committed in 76221bf).
+RESUME POINT: suite sealed, wall not yet proven (judge agent not loaded in the session that installed
+it). Next: in a new session in this folder, run both wall probes, then phase 5 (plan + the one approval).
 
 ## Data source decision (2026-11-21, owner approved)
 NIH ODS Health Professional fact sheets (public domain; reproduce unchanged), NCCIH herb pages (public
@@ -38,7 +40,8 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | flag-wording.scenario.md | judgment | constitution 3; design.md tone |
 
 ## Wall probes
-- not yet run
+- 2026-11-21 builder probe: refused by the PreToolUse hook (hook is live).
+- 2026-11-21 judge probe: "Agent type 'holdout-judge' not found" (definition added mid-session). Re-run in a new session.
 
 ## Chunks
 (see spec/plan.md; filled at phase 5)
