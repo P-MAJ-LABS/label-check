@@ -4,9 +4,9 @@ Mode: AUTONOMOUS. Tier target: ready to deploy (see spec/architecture.md, "Where
 The ledger, not the conversation, is the state of the build.
 
 ## Phase
-Phase 4 done (suite written and committed, guard hook and judge agent committed in 76221bf).
-RESUME POINT: suite sealed, wall not yet proven (judge agent not loaded in the session that installed
-it). Next: in a new session in this folder, run both wall probes, then phase 5 (plan + the one approval).
+Phase 5 approved by the owner 2026-11-21 ("Approve, start building"). Phase 6/7 in progress.
+Judge cannot load in the orchestrator session (agent added mid-session); judging runs in a separate session
+started from here (spec/plan.md, "Judging arrangement").
 
 ## Data source decision (2026-11-21, owner approved)
 NIH ODS Health Professional fact sheets (public domain; reproduce unchanged), NCCIH herb pages (public
@@ -44,7 +44,20 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 - 2026-11-21 judge probe: "Agent type 'holdout-judge' not found" (definition added mid-session). Re-run in a new session.
 
 ## Chunks
-(see spec/plan.md; filled at phase 5)
+| # | Name | Kind | Status | Wave | Notes |
+|---|---|---|---|---|---|
+| 0 | foundation | foundation | in-flight | 0 | |
+| 1 | rule table | trunk | pending | 1 | |
+| 2 | medication lexicon | trunk | pending | 1 | |
+| 5 | native module | trunk | pending | 1 | |
+| 3 | my medications | trunk | pending | 2 | |
+| 4 | extraction + AI adapter | trunk | pending | 2 | |
+| 6 | check flow | leaf | pending | 3 | |
+| 10 | welcome, sources, settings | leaf | pending | 3 | |
+| 7 | barcode | leaf | pending | 4 | |
+| 8 | label photo | leaf | pending | 4 | |
+| 9 | quick check | leaf | pending | 4 | |
+| 11 | privacy proof | trunk | pending | 5 | |
 
 ## Decisions (engineering, made by the orchestrator)
 
