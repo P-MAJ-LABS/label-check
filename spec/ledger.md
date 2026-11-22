@@ -6,7 +6,7 @@ The ledger, not the conversation, is the state of the build.
 ## Phase
 Phase 8 (finish gates) done. Sealed-suite judging: run 1 10/13 pass + panel 3-0 on both judgment scenarios;
 after fixes all 12 web-judgeable scenarios pass (run 3 at a0c386d: no-flags-never-safe pass 9).
-photo-label-android pass 8 on the emulator (run 4, 1948317). All 15 scenarios pass. Phase 9 walkthrough pending.
+photo-label-android pass 8 on the emulator (run 4, 1948317). All 15 scenarios pass. Phase 9 walkthrough given 2026-11-22; on-device AI verified on the owner's phone. Build complete at tier: built and verified locally, not yet on real Firebase.
 All chunks 0-13c green on main; 758 tests; real build (web export + Android debug APK) passed; emulator run passed.
 
 ## Data source decision (2026-11-21, owner approved)
