@@ -22,7 +22,8 @@
   parity from a stand-in.
 - **Worktree setup.** You are in a git worktree without node_modules. Before anything else, create a
   directory junction to the main checkout's packages:
-  `cmd /c mklink /J node_modules C:\Users\peter\label-check\node_modules` (PowerShell: `cmd /c mklink /J ...`).
+  `cmd /c mklink /J node_modules <main checkout>\node_modules` (the main checkout is the folder that holds
+  `.claude\worktrees\`; your brief names it).
   Do not run `npm install` unless your chunk adds a dependency; if it does, say so in your report.
 - **Commit** on your worktree branch, message ending with a blank line then
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never push. Use the repo's configured identity.

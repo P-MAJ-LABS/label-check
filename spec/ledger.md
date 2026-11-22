@@ -57,6 +57,8 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 7 | barcode | leaf | green | 4 | 76bd107 + rework cc4c0ea merged; privacy held under skeptic; UPC-E expansion, focus-gated scanner, permission re-ask via whileSystemDialog, 30 s deadline + cancel; live DSLD re-run |
 | 8 | label photo | leaf | green | 4 | 2b89b16 + rework fb6e3bc merged; skeptic findings fixed with mutation-checked tests; Android debug build compiles; not run on a device (photo-label-android needs the owner phone or emulator) |
 | 9 | quick check | leaf | green | 4 | a58905b + rework 746c899 merged; privacy held under skeptic; whileSystemDialog pause; real-navigator tests mutation-checked; real tab-switch on web not yet observed (judge) |
+| 12a | security hardening | trunk | in-flight | 6 | from security review |
+| 12b | quality + photo cloud consent | leaf | in-flight | 6 | from quality sweep + security M2 |
 | 11 | privacy proof | trunk | in-flight | 5 | started with chunk 7 rework in flight (dsld request code stable) |
 
 ## Decisions (engineering, made by the orchestrator)
@@ -85,6 +87,9 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
   to the owner as a card once wave 4 lands.
 
 ## Parked for the owner
+- BRIEF.md (owner's file) contains the local path C:\Users\<user>\... ; decide whether it ships in the public repo.
+- Photo-to-cloud now asks first; the owner may prefer an app-wide "Allow cloud reading" setting instead.
+- After the hackathon: unregister App Check debug tokens for the preview APK.
 - Injection text that literally prints a supplement name (e.g. "phylloquinone") still counts that name as on the label (grounded, and text search agrees). Erring toward an extra ask-your-pharmacist flag. The full-text scan also counts "magnesium" inside "magnesium stearate".
 - Doses/timing inside verbatim source quotes (omega-3 "3–6 g/day", vitamin B6 "200 mg/day", vitamin E "400 IU/day",
   calcium/iron "within 4 hours", goldenseal "about 25 percent"). Orchestrator ruling meanwhile: quotes stay verbatim
@@ -109,5 +114,11 @@ cinnamon (NCCIH).
 
 ## Finish gates
 - 2026-11-22 code-quality sweep (read-only): before demo: unhandled permission rejections in src/dsld/scanner.native.tsx; two camera-permission flows (photo.tsx, scanner.native.tsx) to share one hook; amount stripper duplicated with different rules (src/ingredients/split.ts vs src/rules/vocabulary.ts). Later: duplicate download-failure sentence, dead CheckRequest type and CAMERA_* exports, two vacuous tests (build-config, sources-screen). Planned as chunk 12 (polish) after the security review.
+
+- 2026-11-22 security review (read-only): no critical/high. M1 Firebase Analytics autolinked via remote-config
+  (constitution 1) → disable collection (12a). M2 photo OCR text could reach the cloud unseen (a prescription bottle
+  carries a patient name) → decided: a photo's text goes to the cloud only after the person confirms it (12b).
+  Low: secret-scan patterns, Remote Config bounds/allow-list, acknowledgement tied to disclaimer version,
+  decode-uri-component override, Android blockedPermissions (12a). History clean of secrets.
 
 ## v2 list
