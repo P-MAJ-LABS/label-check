@@ -1,3 +1,4 @@
+import mustHaves from '../../data/lexicon-must-haves.json';
 import type { LexiconEntry } from '../types';
 import { createLexiconSearch } from './lexicon';
 import { DEFAULT_SUGGESTION_LIMIT, lexiconLabel, searchLexicon } from './index';
@@ -25,6 +26,17 @@ describe('searchLexicon (bundled RxNorm lexicon)', () => {
   it('suggests a warfarin brand whose ingredients are warfarin', () => {
     const brands = searchLexicon('jantoven').filter((s) => s.kind === 'brand');
     expect(brands[0]?.ingredients).toEqual(['warfarin']);
+  });
+
+  // A customer types the full name; it must be offered with the right ingredients.
+  it.each(mustHaves.entries.map((m) => [m.name, m] as const))('resolves must-have "%s"', (_name, m) => {
+    const hit = searchLexicon(m.name, 50).find((s) => s.kind === m.kind && s.name.toLowerCase() === m.name.toLowerCase());
+    expect(hit?.ingredients).toEqual([...m.ingredients].sort());
+  });
+
+  it('offers pack-only pill brands, e.g. "Tri-Lo-Sprintec" and "Lo Loestrin"', () => {
+    expect(searchLexicon('tri lo sprintec')[0]?.label).toBe('Tri-Lo-Sprintec (ethinyl estradiol, norgestimate)');
+    expect(searchLexicon('lo loestrin')[0]?.name).toBe('Lo Loestrin Fe');
   });
 
   it('suggests nothing for "zzqx", an empty query or punctuation alone', () => {
