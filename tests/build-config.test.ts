@@ -3,12 +3,15 @@
  * - eas.json has the preview profile only (constitution 11), and it never builds twin mode.
  * - Android backup is off (constitution 1).
  * - google-services.json is never committed (constitution 8), and the app config works without it.
+ * - No analytics (constitution 1): Firebase Analytics is not autolinked, and firebase.json turns
+ *   its collection off should it ever be linked again.
+ * - Android permissions a library may add but the app never needs are blocked.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import appConfig from '../app.config';
+import appConfig, { BLOCKED_PERMISSIONS } from '../app.config';
 import { REPO } from './source-scan';
 
 const read = (path: string) => readFileSync(join(REPO, path), 'utf8');
@@ -48,5 +51,34 @@ describe('build configuration', () => {
   it('google-services.json is ignored by git', () => {
     const out = execFileSync('git', ['check-ignore', 'google-services.json'], { cwd: REPO, encoding: 'utf8' });
     expect(out.trim()).toBe('google-services.json');
+  });
+
+  it('firebase.json turns every Analytics collection flag off', () => {
+    const firebase = JSON.parse(read('firebase.json')) as { 'react-native'?: Record<string, unknown> };
+    expect(firebase['react-native']).toEqual({
+      analytics_auto_collection_enabled: false,
+      google_analytics_adid_collection_enabled: false,
+      google_analytics_ssaid_collection_enabled: false,
+      google_analytics_automatic_screen_reporting_enabled: false,
+    });
+  });
+
+  it('react-native.config.js keeps Firebase Analytics out of autolinking', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- the CLI config is CommonJS
+    const rnConfig = require('../react-native.config.js') as {
+      dependencies?: Record<string, { platforms?: Record<string, unknown> }>;
+    };
+    const platforms = rnConfig.dependencies?.['@react-native-firebase/analytics']?.platforms;
+    expect(platforms).toEqual({ android: null, ios: null });
+  });
+
+  it('app.config.ts blocks overlay, storage and microphone permissions', () => {
+    expect(appConfig.android?.blockedPermissions).toBe(BLOCKED_PERMISSIONS);
+    expect([...BLOCKED_PERMISSIONS].sort()).toEqual([
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.RECORD_AUDIO',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ]);
   });
 });

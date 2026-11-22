@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import { CONFIG_DEFAULTS } from '../src/firebase';
+import { disclaimerVersion } from '../src/onboarding';
 import { ACK_KEY, protectedLog, renderApp } from './gate-harness';
 
 const mockKv = new Map<string, string>();
@@ -54,7 +55,9 @@ describe('first run, nothing stored', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'I understand' }));
     expect(app.getPathname()).toBe('/');
     expect(screen.getByText('Home screen')).toBeTruthy();
-    expect(mockKv.get(ACK_KEY)).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    // Recorded with the version of the text that was on screen, then the time.
+    const version = disclaimerVersion(CONFIG_DEFAULTS.disclaimer_text);
+    expect(mockKv.get(ACK_KEY)).toMatch(new RegExp(`^${version} \\d{4}-\\d{2}-\\d{2}T`));
 
     // The gate is open for the rest of this session.
     await act(async () => router.push('/sources'));
