@@ -60,7 +60,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 12a | security hardening | trunk | green | 6 | d94bee4+4c92183 merged (9010802): analytics excluded + off, secret patterns, config allow-list (gemini-3.5-flash-lite default) and clamps, disclaimer versioning, blocked permissions; L3 parked |
 | 12b | quality + photo cloud consent | leaf | green | 6 | 4d47aae merged; photo consent before cloud, src/camera hook, single amount stripper, dead exports gone, vacuous tests fixed; web run; Kotlin/Java compile ok (full APK blocked by path length in scratch) |
 | 11 | privacy proof | trunk | green | 5 | c5f684d merged; 20 end-to-end tests on both platforms; mutation-proven (store registration off → 12 fail; prompt guard off → 12 fail); no hole found |
-| 13a | rule-table integrity | trunk | in-flight | 7 | auditor F1-F3, F7 |
+| 13a | rule-table integrity | trunk | green | 7 | adb41e0 merged; table 2026-11-21.4: 61 quotes gap-marked, drug coverage checked vs quote/brand/salt/class snapshots (8 classes captured live), every rule reaches Sources; old checker passed all 3 mutations, new one fails them |
 | 13b | privacy guard, cross-tab, reading timeouts | trunk | in-flight | 7 | hostile + unlucky |
 | 13c | barcode errors, display, storage messages | leaf | in-flight | 7 | hostile + unlucky |
 
@@ -108,6 +108,9 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
   "anticoagulants" class includes antiplatelets eptifibatide/tirofiban. Both kept mechanical pending owner.
 - "Other ingredients" excipients such as "calcium carbonate (coating)" are checked like actives (cautious extra
   flag); DGL still flags licorice (NCCIH notes glycyrrhizin-free products differ). v2 candidates.
+- Vitamin D with thiazide diuretics covers only the three drugs its quote's brands name (chlorthalidone,
+  indapamide, hydrochlorothiazide), recorded under VA:CV701; the class also has chlorothiazide and metolazone.
+  Kept narrow per the "class-with-examples is not expanded" criterion; owner may widen it.
 - Rule-table gaps: NCCIH names no specific drug for turmeric, Asian ginseng, melatonin, probiotics (no rules).
   Class-only statements without a clean public class were skipped (niacin/antidiabetes, chamomile & valerian/sedatives,
   echinacea/immunosuppressants, vitamin E/chemotherapy, ashwagandha). The no-flag message says the list is incomplete.
