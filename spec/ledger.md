@@ -50,7 +50,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 1 | rule table | trunk | green | 1 | 9edfcaa + 16557cf + 81a6270 merged; 79 rules, 35 supplements; skeptic false negatives fixed with tests; insulin detemir/efsitora not in VA:HS501 (Levemir discontinued in US) |
 | 2 | medication lexicon | trunk | green | 1 | eaab639 + fix 65a5fbe merged; 11,194 entries incl. 212 pack brands; 31 must-haves enforced by build and tests (proven to fail) |
 | 5 | native module | trunk | green | 1 | 90326ea + rework 8d20f3d merged; skeptic findings fixed, 13 mutations caught; debug APK builds with no skipped tasks; judge: photo-label-android pending (chunk 8) |
-| 3 | my medications | trunk | in-flight | 2 | e68ece5 merged (3f9223a); web flow run for real; skeptic: fail-open on load error, log leak, short-term self-DoS; back to builder |
+| 3 | my medications | trunk | green | 2 | e68ece5 + fix 93989a4 merged; skeptic findings fixed (fail closed incl. AI prompt guard, safe logs, 3-letter minimum, net skips scheme+host, dedupe); browser walk not re-run after fix (judge will) |
 | 4 | extraction + AI adapter | trunk | in-flight | 2 | d13acd9+f77e288 merged; twin runs in all 4 configs; skeptic running |
 | 6 | check flow | leaf | pending | 3 | |
 | 10 | welcome, sources, settings | leaf | pending | 3 | |
