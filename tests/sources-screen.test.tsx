@@ -4,11 +4,12 @@
  * (Remote Config rules_reviewed) and the credits.
  */
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Linking, SectionList } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import SourcesRoute from '../src/app/sources';
 import { getRuleTable } from '../src/rules';
+import type { InteractionRule } from '../src/types';
 
 let mockReviewed = false;
 jest.mock('../src/firebase', () => {
@@ -69,6 +70,28 @@ describe('Sources screen', () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     await fireEvent.press(firstOf(screen.getAllByRole('link', { name: `Open ${first.sourceTitle}` })));
     expect(open).toHaveBeenCalledWith(first.sourceUrl);
+  });
+
+  it('hands every rule in the table to the list exactly once, and the header counts what the list holds', async () => {
+    // The sections the screen hands its SectionList, read from the list's own props as it renders.
+    const renders = jest.spyOn(SectionList.prototype, 'render');
+    await show();
+    const list: unknown = renders.mock.contexts.at(-1);
+    if (!(list instanceof SectionList)) throw new Error('the Sources screen rendered no SectionList');
+    const sections = list.props.sections as readonly { title: string; data: readonly InteractionRule[] }[];
+    const listed = sections.flatMap((s) => s.data.map((rule) => rule.id));
+    expect([...listed].sort()).toEqual(table.rules.map((r) => r.id).sort());
+    expect(new Set(listed).size).toBe(listed.length);
+    // Each rule sits under its own supplement's heading.
+    for (const s of sections) for (const rule of s.data) expect(s.title.toLowerCase()).toBe(rule.supplement);
+    const header = screen.getByText(/^Rule table version .*, \d+ rules\.$/);
+    expect(String(header.props.children)).toContain(`, ${listed.length} rules.`);
+  });
+
+  it('shows a quote cut from distant sentences with the gap marker between its pieces', async () => {
+    await show();
+    expect(first.sourceQuote).toContain(' … ');
+    expect(screen.getByText(`“${first.sourceQuote}”`)).toBeTruthy();
   });
 
   it('hides the notice once rules_reviewed is true', async () => {

@@ -1,0 +1,19 @@
+{
+  "classId": "VA:CN601",
+  "className": "TRICYCLIC ANTIDEPRESSANTS",
+  "retrieved": "2026-11-21",
+  "url": "https://rxnav.nlm.nih.gov/REST/rxclass/classMembers.json?classId=CN601&relaSource=VA&rela=has_VAclass",
+  "method": "Every product in the class; members are their RxNorm ingredients (https://rxnav.nlm.nih.gov/REST/rxcui/{product rxcui}/related.json?tty=IN), combination products included.",
+  "productCount": 45,
+  "members": [
+    "amitriptyline",
+    "amoxapine",
+    "clomipramine",
+    "desipramine",
+    "doxepin",
+    "imipramine",
+    "nortriptyline",
+    "protriptyline",
+    "trimipramine"
+  ]
+}

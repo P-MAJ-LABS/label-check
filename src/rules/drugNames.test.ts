@@ -1,4 +1,15 @@
 import { drugKey } from './index';
+import { drugNameForms } from './drugNames';
+
+describe('drugNameForms', () => {
+  it.each([
+    ['valproate', ['valproate', 'valproic acid']],
+    ['ethacrynate', ['ethacrynate', 'ethacrynic acid']],
+    ['lithium carbonate', ['lithium carbonate', 'lithium']],
+    ['warfarin', ['warfarin']],
+    ['levothyroxine sodium', ['levothyroxine sodium', 'levothyroxine']],
+  ])('%s → %j', (name, forms) => expect(drugNameForms(name)).toEqual(forms));
+});
 
 describe('drugKey', () => {
   it.each([
