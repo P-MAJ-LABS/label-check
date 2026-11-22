@@ -50,7 +50,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 1 | rule table | trunk | in-flight | 1 | 9edfcaa merged (0fa8c22): 77 rules, 35 supplements; HS200 follow-up merged (d142735); skeptic: salt-form misses (Lithobid), botanical label strings unrecognised; back to builder |
 | 2 | medication lexicon | trunk | in-flight | 1 | eaab639 merged; skeptic: pill brands missing, must-have test absent; back to builder |
 | 5 | native module | trunk | green | 1 | 90326ea + rework 8d20f3d merged; skeptic findings fixed, 13 mutations caught; debug APK builds with no skipped tasks; judge: photo-label-android pending (chunk 8) |
-| 3 | my medications | trunk | in-flight | 2 | started on lexicon API (stable) while chunk 2 data fix runs |
+| 3 | my medications | trunk | in-flight | 2 | e68ece5 merged (3f9223a); web flow run for real by builder; skeptic running |
 | 4 | extraction + AI adapter | trunk | in-flight | 2 | |
 | 6 | check flow | leaf | pending | 3 | |
 | 10 | welcome, sources, settings | leaf | pending | 3 | |
@@ -70,6 +70,12 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 - 2026-11-21 chunk 0: InteractionRule carries rxClassId (product.md rule-table section requires recording it). Twin mode makes no Firebase calls (ADR 0004). refs-hint hook not wired (not needed). @firebase/util postinstall left unapproved: app bundles and runs without it. .claude/launch.json "web-twin" committed for judging sessions.
 
 - 2026-11-22 deps: pinned react-native-reanimated 4.3.1 / react-native-worklets 0.8.3 (Expo SDK 56 versions); npm had resolved 4.8.0/0.14.0 which fail Android builds on RN 0.85. Windows local Gradle builds need a short path (260-char CMake limit); EAS builds unaffected.
+
+- 2026-11-22 chunk 3: stored medication ingredients are forbidden network terms too. When a medication's
+  ingredient also appears on a label (e.g. niacin, potassium chloride), cloud extraction is refused and the check
+  falls back to on-device or text search. Constitution 1 outranks constitution 5's allowance for ingredient names.
+- 2026-11-22 Expo Router finds no routes when run from a worktree with a junctioned node_modules; judging and
+  real runs happen in the main checkout.
 
 ## Parked for the owner
 - Doses/timing inside verbatim source quotes (omega-3 "3–6 g/day", vitamin B6 "200 mg/day", vitamin E "400 IU/day",
