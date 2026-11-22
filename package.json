@@ -18,6 +18,7 @@
     "deps": "node scripts/codebase-map.mjs --root src --root plugins --deps",
     "refs": "node scripts/code-refs.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
+    "build:lexicon": "node scripts/build-lexicon.mjs",
     "check": "npm run check:secrets && npm run typecheck && npm run lint && npm test && npm run check:structure"
   },
   "dependencies": {
