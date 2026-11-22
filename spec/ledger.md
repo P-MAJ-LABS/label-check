@@ -54,7 +54,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 4 | extraction + AI adapter | trunk | green | 2 | d13acd9 + rework e40f919 merged; grounding, full-text vocabulary scan, normalised guard, no vocabulary in prompts; 385 tests |
 | 6 | check flow | leaf | green | 3 | db6415e + rework 37010a5 merged; 8 skeptic findings fixed with tests; browser pass of empty/unrecognised/hand-edit cases |
 | 10 | welcome, sources, settings | leaf | green | 3 | 7b25e3b + rework 60559c2 merged; no protected-screen mount before ack (test proven to fail on old layout); cloud-aware wording; save-failure notice |
-| 7 | barcode | leaf | in-flight | 4 | |
+| 7 | barcode | leaf | in-flight | 4 | 76bd107 built; live DSLD verified (Woodstock Vitamin K2, UPC 669439857311); merging main API change before merge |
 | 8 | label photo | leaf | in-flight | 4 | 2b89b16 merged; web fallback run; Android debug build compiles; skeptic running |
 | 9 | quick check | leaf | in-flight | 4 | a58905b merged; browser run incl. leave-and-clear; skeptic running |
 | 11 | privacy proof | trunk | pending | 5 | |
@@ -76,6 +76,13 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
   falls back to on-device or text search. Constitution 1 outranks constitution 5's allowance for ingredient names.
 - 2026-11-22 Expo Router finds no routes when run from a worktree with a junctioned node_modules; judging and
   real runs happen in the main checkout.
+
+- 2026-11-22 chunk 7: the live DSLD API finds a UPC only as its stored quoted phrase ("6 69439 85731 1") and its
+  search hits carry no upcSku, so the adapter confirms each hit with GET /dsld/v9/label/<id>. The second request
+  carries a DSLD label id from the answer, never user data: accepted (constitution 5: de-identified). UPC-E is not
+  expanded to UPC-A (v2). twins/dsld.md updated to the live shape.
+- 2026-11-22 judging: the app refuses to start a session from an automated turn, so the judging session is offered
+  to the owner as a card once wave 4 lands.
 
 ## Parked for the owner
 - Injection text that literally prints a supplement name (e.g. "phylloquinone") still counts that name as on the label (grounded, and text search agrees). Erring toward an extra ask-your-pharmacist flag. The full-text scan also counts "magnesium" inside "magnesium stearate".
