@@ -57,7 +57,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 7 | barcode | leaf | green | 4 | 76bd107 + rework cc4c0ea merged; privacy held under skeptic; UPC-E expansion, focus-gated scanner, permission re-ask via whileSystemDialog, 30 s deadline + cancel; live DSLD re-run |
 | 8 | label photo | leaf | green | 4 | 2b89b16 + rework fb6e3bc merged; skeptic findings fixed with mutation-checked tests; Android debug build compiles; not run on a device (photo-label-android needs the owner phone or emulator) |
 | 9 | quick check | leaf | green | 4 | a58905b + rework 746c899 merged; privacy held under skeptic; whileSystemDialog pause; real-navigator tests mutation-checked; real tab-switch on web not yet observed (judge) |
-| 12a | security hardening | trunk | in-flight | 6 | from security review |
+| 12a | security hardening | trunk | green | 6 | d94bee4+4c92183 merged (9010802): analytics excluded + off, secret patterns, config allow-list (gemini-3.5-flash-lite default) and clamps, disclaimer versioning, blocked permissions; L3 parked |
 | 12b | quality + photo cloud consent | leaf | in-flight | 6 | from quality sweep + security M2 |
 | 11 | privacy proof | trunk | green | 5 | c5f684d merged; 20 end-to-end tests on both platforms; mutation-proven (store registration off → 12 fail; prompt guard off → 12 fail); no hole found |
 
