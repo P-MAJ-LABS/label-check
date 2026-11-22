@@ -57,6 +57,27 @@ describe('netFetch', () => {
     expect(sent).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['a hyphenated line break', 'warfarin', 'Do not take with War-\nfarin.'],
+    ['a hyphenated line break inside a JSON body', 'warfarin', JSON.stringify({ text: 'War-\n  farin' })],
+    ['an accent', 'warfarin', 'warfarín'],
+    ['an accented term', 'warfarín', 'WARFARIN'],
+    ['a line break between words', 'folic acid', 'folic\nacid 400 mcg'],
+    ['extra spaces between words', 'folic acid', 'folic   acid'],
+    ['the words run together', 'folic acid', 'folicacid'],
+    ['a term typed with odd spacing', ' Folic\tAcid ', 'folic acid'],
+  ])('refuses a term hidden by %s', async (_case, term, body) => {
+    forbid(term);
+    await refusal(netFetch('https://example.org/', { method: 'POST', body }));
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('does not fold look-alike letters from other scripts (adversarial typing, not OCR)', async () => {
+    forbid('warfarin');
+    await netFetch('https://example.org/', { method: 'POST', body: 'wаrfarin' }); // Cyrillic a
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
   it('checks every registered provider, and stops after one is removed', async () => {
     forbid('warfarin');
     const off = registerForbiddenTerms(() => ['lisinopril']);

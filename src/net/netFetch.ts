@@ -2,7 +2,8 @@
  * The only way this app sends a network request (constitution 1, defence in depth). Before
  * sending, it refuses any request whose URL path, query or fragment, header values or body contains
  * a forbidden term (a stored or quick-check medication name, registered by the medication stores),
- * case-insensitive, also after URL decoding. The scheme and host are not searched: hosts are fixed
+ * case-insensitive, also after URL decoding, and blind to accents, hyphenated line breaks and
+ * spacing (see `matchForm`). The scheme and host are not searched: hosts are fixed
  * constants in code, never user data, so a short saved name ("com", "nih") cannot block every
  * request to a domain. A provider that cannot know its terms (its storage is unreadable) returns
  * BLOCK_ALL_REQUESTS, and nothing is sent until it can. A refused request is never sent. ESLint
@@ -56,18 +57,47 @@ function currentTerms(): string[] | typeof BLOCK_ALL_REQUESTS {
     if (provided === BLOCK_ALL_REQUESTS) return BLOCK_ALL_REQUESTS;
     terms.push(...provided);
   }
-  return terms.map((term) => term.trim().toLowerCase()).filter((term) => term !== '');
+  return terms.map(matchForm).filter((term) => term !== '');
 }
 
-/** `text` plus its URL-decoded form (`+` as a space), lower case. Malformed escapes keep only the raw text. */
+/** Combining marks left by NFKD ("warfarín" → "warfarin"). */
+const COMBINING_MARKS = /[̀-ͯ᪰-᫿᷀-᷿⃐-⃿︠-︯]/g;
+/** A word broken across lines with a hyphen ("War-\nfarin"), as OCR returns it. */
+const LINE_BREAK_HYPHEN = /-[ \t]*\r?\n\s*/g;
+
+/**
+ * The form texts and terms are compared in: NFKD with combining marks dropped, lower case,
+ * hyphenated line breaks joined, every run of whitespace one space. Look-alike letters from other
+ * scripts (Cyrillic "а") are deliberately not folded: they come from someone typing to evade the
+ * check, not from a printed label or OCR, and the person's own list is what is being protected.
+ */
+function matchForm(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(COMBINING_MARKS, '')
+    .toLowerCase()
+    // A JSON body carries line breaks as the two characters "\n".
+    .replace(/\\[nrt]/g, '\n')
+    .replace(LINE_BREAK_HYPHEN, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** `text` plus its URL-decoded form (`+` as a space), in match form. Malformed escapes keep only the raw text. */
 function searchableForms(text: string): string[] {
-  const lower = text.toLowerCase();
   try {
-    return [lower, decodeURIComponent(lower.replace(/\+/g, ' '))];
+    return [matchForm(text), matchForm(decodeURIComponent(text.replace(/\+/g, ' ')))];
   } catch (error) {
-    if (error instanceof URIError) return [lower];
+    if (error instanceof URIError) return [matchForm(text)];
     throw error;
   }
+}
+
+const withoutSpaces = (text: string) => text.replace(/ /g, '');
+
+/** A term is found as written, or with all spaces removed on both sides ("folic\nacid", "folic  acid", "folicacid"). */
+function found(part: string, term: string): boolean {
+  return part.includes(term) || withoutSpaces(part).includes(withoutSpaces(term));
 }
 
 /** The URL without its scheme and authority ("https://host:port"): path, query and fragment. */
@@ -81,7 +111,7 @@ export function containsForbiddenTerm(url: string, request: NetRequest = {}): bo
   if (terms === BLOCK_ALL_REQUESTS) return true;
   if (terms.length === 0) return false;
   const parts = [urlPart(url), request.body ?? '', ...Object.values(request.headers ?? {})].flatMap(searchableForms);
-  return parts.some((part) => terms.some((term) => part.includes(term)));
+  return parts.some((part) => terms.some((term) => found(part, term)));
 }
 
 /**

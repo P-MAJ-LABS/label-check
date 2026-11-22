@@ -1,13 +1,12 @@
 /**
  * Turns one backend (native, web or twin) into the AiAdapter the app calls. The checks every
  * backend needs live here once:
- * - Privacy guard (constitution 1, defence in depth): a prompt whose text contains a registered
- *   forbidden term (a stored or quick-check medication name, src/net's registry) is refused before
- *   the backend sees it, on every target. The label text is the person's to send; their medication
- *   list never is. The system instruction is not searched: it is the app's own fixed text (the rule
- *   table's supplement vocabulary), the same for everyone, so it reveals nothing about the person,
- *   and a supplement synonym that is also a drug name (phytonadione, a vitamin K) would otherwise
- *   refuse every prompt for someone who takes that drug.
+ * - Privacy guard (constitution 1, defence in depth): a prompt whose system instruction or user
+ *   text contains a registered forbidden term (a stored or quick-check medication name, src/net's
+ *   registry, compared blind to case, accents, spacing and hyphenated line breaks) is refused
+ *   before the backend sees it, on every target. The label text is the person's to send; their
+ *   medication list never is. The system instruction holds no supplement or drug names
+ *   (src/extract), so checking it costs nothing and catches any future slip.
  * - Reported source (constitution 4): an answer whose reported inference source differs from the
  *   target asked for is not used (web's ONLY_ON_DEVICE, for one, can reach the cloud by itself).
  * - Empty answers are failures, not "no ingredients".
@@ -35,7 +34,7 @@ export function createAdapter(backend: AiBackend): AiAdapter {
     },
 
     async generate(request: GenerateRequest): Promise<GenerateResult> {
-      if (containsForbiddenTerm('', { body: request.prompt })) {
+      if (containsForbiddenTerm('', { body: `${request.system}\n${request.prompt}` })) {
         throw new AiError('ERR_PROMPT_REFUSED', `${request.target} prompt refused before sending`);
       }
       let result: GenerateResult;

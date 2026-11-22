@@ -21,9 +21,17 @@ export function statusClause(status: Exclude<ModelStatus, 'ready'> | 'unknown'):
 
 export const CLOUD_OFF_CLAUSE = "reading labels in Google's cloud is turned off";
 
-/** Why one AI step failed. An answer the app could not read has no error (`error` undefined). */
-export function failureClause(target: AiTarget, error: AiError | undefined): string {
-  switch (error?.code) {
+/**
+ * Why one AI step failed: its error, an answer that was not the JSON asked for (`unusable`), or
+ * one whose names are not on the label (`ungrounded`).
+ */
+export function failureClause(target: AiTarget, error: AiError | 'unusable' | 'ungrounded'): string {
+  if (error === 'ungrounded') {
+    return target === 'on-device'
+      ? "the on-device model listed names that aren't on the label"
+      : "Google's cloud listed names that aren't on the label";
+  }
+  switch (error === 'unusable' ? undefined : error.code) {
     case 'ERR_PROMPT_REFUSED':
       return 'the label text includes a name from your medication list, which never leaves this phone';
     case 'ERR_FIREBASE_OFF':
@@ -41,7 +49,15 @@ export function failureClause(target: AiTarget, error: AiError | undefined): str
   }
 }
 
-export const READ_IN_CLOUD = "the label was read in Google's cloud";
+/** When the on-device model read only the first part of a long label (the whole label was still scanned). */
+export function truncatedNote(maxChars: number): string {
+  return (
+    `The label was too long for the on-device model, so it read the first ${String(maxChars).replace(/\B(?=(\d{3})+$)/g, ',')} ` +
+    'characters on this phone; the whole label was also searched for known supplement names (no AI).'
+  );
+}
+
+export const READ_IN_CLOUD ="the label was read in Google's cloud";
 export const READ_BY_TEXT_SEARCH = 'the ingredients were found by text search (no AI)';
 
 /** "A, and B, so <outcome>." with repeated clauses said once; null when nothing fell back. */

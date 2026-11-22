@@ -43,11 +43,23 @@ describe('createAdapter', () => {
     expect(call).not.toHaveBeenCalled();
   });
 
-  it('does not search the fixed system instruction (a supplement synonym can be a drug name)', async () => {
+  it('searches the system instruction too', async () => {
     off = registerForbiddenTerms(() => ['phytonadione']);
     const { backend, call } = backendAnswering(() => Promise.resolve({ text: 'x', ranOn: 'cloud' }));
-    await createAdapter(backend).generate(request);
-    expect(call).toHaveBeenCalledTimes(1);
+    const error = await rejection(createAdapter(backend).generate(request));
+    expect(error.code).toBe('ERR_PROMPT_REFUSED');
+    expect(call).not.toHaveBeenCalled();
+  });
+
+  it('catches a name broken across lines or spaced oddly in the label text', async () => {
+    off = registerForbiddenTerms(() => ['Folic Acid', 'warfarin']);
+    const { backend, call } = backendAnswering(() => Promise.resolve({ text: 'x', ranOn: 'cloud' }));
+    for (const prompt of ['folic\nacid 400 mcg', 'folic   acid', 'War-\nfarin', 'warfarín']) {
+      expect((await rejection(createAdapter(backend).generate({ ...request, system: 'List.', prompt }))).code).toBe(
+        'ERR_PROMPT_REFUSED',
+      );
+    }
+    expect(call).not.toHaveBeenCalled();
   });
 
   it('does not use an answer from somewhere other than the target', async () => {
