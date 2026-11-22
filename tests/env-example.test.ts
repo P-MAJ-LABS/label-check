@@ -15,8 +15,6 @@ const read = (path: string) => readFileSync(path, 'utf8');
  * here (the last test fails until it does).
  */
 const PLANNED: Record<string, string> = {
-  EXPO_PUBLIC_AI_TWIN_ON_DEVICE: 'chunk 4 (src/ai twin)',
-  EXPO_PUBLIC_AI_TWIN_CLOUD: 'chunk 4 (src/ai twin)',
   EXPO_PUBLIC_DSLD_MODE: 'chunk 7 (src/dsld)',
 };
 

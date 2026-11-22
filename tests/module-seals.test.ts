@@ -30,6 +30,10 @@ const SEALS: Seal[] = [
   { dir: 'theme', publicEntries: ['index'] },
   { dir: 'ui', publicEntries: ['index'] },
   { dir: 'onboarding', publicEntries: ['index'] },
+  // Platform pair ai.native.ts / ai.web.ts: only index picks the backend.
+  { dir: 'ai', publicEntries: ['index'] },
+  { dir: 'extract', publicEntries: ['index'] },
+  { dir: 'ingredients', publicEntries: ['index'] },
 ];
 
 interface Boundary {
@@ -47,6 +51,21 @@ const FEATURES = ['meds', 'rules', 'ai', 'extract', 'dsld', 'ocr', 'ui', 'app'];
 const FORBIDDEN: Boundary[] = [
   ...['net', 'ai', 'firebase', 'dsld', 'ocr', 'extract'].map((to) => ({ from: 'rules', to, why: PURE_MATCHING })),
   ...['ai', 'firebase', 'extract', 'dsld', 'ocr'].map((to) => ({ from: 'meds', to, why: MEDS_STAY })),
+  ...['net', 'ai', 'firebase', 'extract', 'meds'].map((to) => ({
+    from: 'ingredients',
+    to,
+    why: 'the splitter is the no-AI path: pure text code on the phone (constitution 6)',
+  })),
+  ...['meds', 'extract'].map((to) => ({
+    from: 'ai',
+    to,
+    why: 'the AI adapter sends label text only and never sees the medication list (constitution 1, 5)',
+  })),
+  {
+    from: 'extract',
+    to: 'meds',
+    why: 'extraction turns label text into names; medications meet ingredients only in src/rules (constitution 1)',
+  },
   ...FEATURES.map((to) => ({
     from: 'net',
     to,
