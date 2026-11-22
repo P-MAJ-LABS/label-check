@@ -36,6 +36,8 @@ const SEALS: Seal[] = [
   { dir: 'extract', publicEntries: ['index'] },
   { dir: 'ingredients', publicEntries: ['index'] },
   { dir: 'check', publicEntries: ['index'] },
+  // Platform pair scanner.native.tsx / scanner.web.tsx: only index picks the side.
+  { dir: 'dsld', publicEntries: ['index'] },
 ];
 
 interface Boundary {
@@ -67,6 +69,11 @@ const FORBIDDEN: Boundary[] = [
     from: 'check',
     to,
     why: 'the check flow sends nothing itself: label text reaches AI only through src/extract (constitution 1, 5)',
+  })),
+  ...['meds', 'ai', 'extract'].map((to) => ({
+    from: 'dsld',
+    to,
+    why: 'the barcode lookup sends the barcode digits only and never sees the medication list (constitution 1, 5)',
   })),
   {
     from: 'extract',

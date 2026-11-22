@@ -1,0 +1,99 @@
+/**
+ * The barcode screen's state (spec/product.md done-list 5, flow 4): look a number up, then hand a
+ * found product's ingredients to the check flow. Every failure is a sentence the person can act on
+ * (constitution 6); a raw error code is never shown.
+ */
+import { useCallback, useRef, useState } from 'react';
+
+import { setReading } from '../check';
+import { getConfig } from '../firebase';
+import { normaliseLabelIngredient } from '../rules';
+import { barcodeDigits } from './barcode';
+import { lookupBarcode } from './lookup';
+import { type DsldProduct, DsldError } from './types';
+
+export const LOOKUPS_OFF = 'Barcode lookups are turned off right now. You can scan the label or type the ingredients instead.';
+export const INVALID_NUMBER = 'A barcode number has 8 to 14 digits. Check the number under the barcode and try again.';
+export const NOT_FOUND = "We couldn't find this product in the NIH label database.";
+export const UNREACHABLE = "The NIH label database couldn't be reached right now.";
+export const REFUSED = "Label Check didn't send this lookup to protect your medication list.";
+export const UNREADABLE = "The NIH label database sent an answer Label Check couldn't read. Try again later.";
+
+export type LookupState =
+  | { status: 'idle' }
+  | { status: 'invalid' }
+  | { status: 'looking' }
+  | { status: 'found'; product: DsldProduct; ingredients: string[] }
+  | { status: 'not-found' }
+  | { status: 'failed'; message: string };
+
+/** The sentence for a failed lookup. */
+export function failureMessage(error: unknown): string {
+  if (!(error instanceof DsldError)) return UNREACHABLE;
+  if (error.refused) return REFUSED;
+  return error.code === 'ERR_BAD_RESPONSE' ? UNREADABLE : UNREACHABLE;
+}
+
+/** Label names as the check reads them: canonical where the rule table knows them, de-duplicated. */
+function checkNames(names: readonly string[]): string[] {
+  const seen = new Set<string>();
+  return names.flatMap((name) => {
+    const checked = normaliseLabelIngredient(name) ?? name.trim();
+    const key = checked.toLowerCase();
+    if (checked === '' || seen.has(key)) return [];
+    seen.add(key);
+    return [checked];
+  });
+}
+
+/** True while Remote Config allows barcode lookups (`dsld_lookup_enabled`). */
+export function lookupsEnabled(): boolean {
+  return getConfig().dsld_lookup_enabled;
+}
+
+export function useBarcodeLookup() {
+  const [state, setState] = useState<LookupState>({ status: 'idle' });
+  // A lookup that finishes after a newer one started (or after reset) is ignored.
+  const latest = useRef(0);
+
+  const lookUp = useCallback((typedOrScanned: string) => {
+    const digits = barcodeDigits(typedOrScanned);
+    if (digits === null) {
+      setState({ status: 'invalid' });
+      return;
+    }
+    const run = ++latest.current;
+    setState({ status: 'looking' });
+    lookupBarcode(digits).then(
+      (result) => {
+        if (run !== latest.current) return;
+        setState(result.found ? { status: 'found', product: result, ingredients: checkNames(result.ingredients) } : { status: 'not-found' });
+      },
+      (error: unknown) => {
+        if (run !== latest.current) return;
+        // Only the error's class and code: the request held digits only, and no medication name is logged.
+        console.warn('[dsld] barcode lookup failed:', error instanceof DsldError ? `${error.code}${error.refused ? ' (refused)' : ''}` : typeof error);
+        setState({ status: 'failed', message: failureMessage(error) });
+      },
+    );
+  }, []);
+
+  const reset = useCallback(() => {
+    latest.current += 1;
+    setState({ status: 'idle' });
+  }, []);
+
+  return { state, lookUp, reset };
+}
+
+/** Puts a found product's ingredients into the current check (review reads them next). */
+export function checkProduct(product: DsldProduct, ingredients: readonly string[]): void {
+  setReading({
+    input: 'barcode',
+    ingredients,
+    ranOn: 'label-database',
+    foundByTextSearch: [],
+    fallbackReason: null,
+    productName: product.productName === '' ? null : product.productName,
+  });
+}
