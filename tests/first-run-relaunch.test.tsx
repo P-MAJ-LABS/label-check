@@ -5,7 +5,7 @@
  */
 import { fireEvent, screen } from 'expo-router/testing-library';
 
-import { ACK_KEY, renderApp } from './gate-harness';
+import { ACK_KEY, protectedLog, renderApp } from './gate-harness';
 
 // Stored by an earlier launch, before any app module reads it.
 const mockKv = new Map<string, string>([['label-check.disclaimer-acknowledged', '2026-11-21T10:00:00.000Z']]);
@@ -33,6 +33,7 @@ describe('launch after acknowledging', () => {
     const app = await renderApp('/sources');
     expect(app.getPathname()).toBe('/sources');
     expect(screen.getByText('Sources screen')).toBeTruthy();
+    expect(protectedLog).toContain('effect');
     app.unmount();
   });
 

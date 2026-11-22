@@ -13,10 +13,15 @@ import { getConfig } from '../firebase';
 import { type Theme, useTheme } from '../theme';
 import { Banner, Button, Screen } from '../ui';
 
-const FALLBACK = "labels will be read in Google's cloud when allowed, otherwise by text search";
+/** How labels are read without the on-device model; Google's cloud is named only when Remote Config allows it. */
+function fallback(cloudAllowed: boolean): string {
+  return cloudAllowed
+    ? "labels will be read in Google's cloud when allowed, otherwise by text search"
+    : 'labels will be read by text search (no AI)';
+}
 
 /** What the person reads for each status; `progress` is 0..1 or null while downloading. */
-function statusWords(status: ModelStatus, progress: number | null = null): string {
+function statusWords(status: ModelStatus, progress: number | null, cloudAllowed: boolean): string {
   switch (status) {
     case 'ready':
       return 'Ready on this phone';
@@ -25,7 +30,7 @@ function statusWords(status: ModelStatus, progress: number | null = null): strin
     case 'downloading':
       return progress === null ? 'Downloading\u2026' : `Downloading\u2026 ${Math.round(progress * 100)}%`;
     case 'unavailable':
-      return `Not available on this phone \u2014 ${FALLBACK}`;
+      return `Not available on this phone \u2014 ${fallback(cloudAllowed)}`;
   }
 }
 
@@ -34,7 +39,7 @@ type Model =
   | { kind: 'known'; status: ModelStatus; progress: number | null }
   | { kind: 'failed'; message: string };
 
-const STATUS_FAILED = `Couldn't check the on-device model right now \u2014 ${FALLBACK}.`;
+const STATUS_FAILED = "Couldn't check the on-device model right now.";
 
 /** A sentence for the person from anything the adapter rejected with; the code goes to the log only. */
 function sentence(error: unknown, fallback: string): string {
@@ -103,8 +108,8 @@ export default function SettingsRoute() {
           {model.kind === 'checking'
             ? 'Checking\u2026'
             : model.kind === 'failed'
-              ? model.message
-              : statusWords(model.status, model.progress)}
+              ? `${model.message} Meanwhile, ${fallback(cloudAllowed)}.`
+              : statusWords(model.status, model.progress, cloudAllowed)}
         </Text>
         {downloadError !== null ? <Banner tone="notice" text={downloadError} /> : null}
         {model.kind === 'known' && model.status === 'downloadable' ? (
