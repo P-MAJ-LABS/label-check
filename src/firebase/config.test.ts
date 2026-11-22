@@ -21,7 +21,7 @@ describe('Remote Config defaults', () => {
       'rules_reviewed',
     ]);
     expect(CONFIG_DEFAULTS).toMatchObject({
-      cloud_model: 'gemini-2.5-flash-lite',
+      cloud_model: 'gemini-3.5-flash-lite',
       cloud_fallback_enabled: true,
       dsld_lookup_enabled: true,
       ondevice_max_chars: 6000,
@@ -48,7 +48,7 @@ describe('parseConfig', () => {
 
   it('takes well-formed server values', () => {
     const { values, rejected } = parseConfig({
-      cloud_model: ' gemini-2.5-flash ',
+      cloud_model: ' gemini-3.6-flash ',
       cloud_fallback_enabled: 'false',
       dsld_lookup_enabled: 'FALSE',
       disclaimer_text: 'Owner text.',
@@ -57,7 +57,7 @@ describe('parseConfig', () => {
     });
     expect(rejected).toEqual([]);
     expect(values).toEqual({
-      cloud_model: 'gemini-2.5-flash',
+      cloud_model: 'gemini-3.6-flash',
       cloud_fallback_enabled: false,
       dsld_lookup_enabled: false,
       disclaimer_text: 'Owner text.',
@@ -86,9 +86,10 @@ describe('parseConfig', () => {
   });
 
   it('allows only the listed cloud models, and the bundled default is one of them', () => {
+    expect(CLOUD_MODELS).toEqual(['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash']);
     expect(CLOUD_MODELS).toContain(CONFIG_DEFAULTS.cloud_model);
     for (const model of CLOUD_MODELS) expect(parseConfig({ cloud_model: model }).values.cloud_model).toBe(model);
-    for (const bad of ['gemini-next', 'GEMINI-2.5-FLASH', 'gemini-2.5-flash-lite-tuned', 'https://example.com/model']) {
+    for (const bad of ['gemini-next', 'gemini-2.5-flash-lite', 'GEMINI-3.6-FLASH', 'gemini-3.5-flash-lite-tuned', 'https://example.com/model']) {
       const { values, rejected } = parseConfig({ cloud_model: bad });
       expect(values.cloud_model).toBe(CONFIG_DEFAULTS.cloud_model);
       expect(rejected).toEqual(['cloud_model']);

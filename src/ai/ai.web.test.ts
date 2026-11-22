@@ -38,7 +38,7 @@ describe('web AI backend', () => {
     expect(mockGetGenerativeModel.mock.calls[0]?.[1]).toEqual({
       mode: 'only_in_cloud',
       inCloudParams: {
-        model: 'gemini-2.5-flash-lite',
+        model: 'gemini-3.5-flash-lite',
         systemInstruction: 'sys',
         generationConfig: { responseMimeType: 'application/json' },
       },

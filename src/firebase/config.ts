@@ -26,7 +26,7 @@ const DISCLAIMER_TEXT = [
 
 export const CONFIG_DEFAULTS = {
   /** Cloud Gemini model for Firebase AI Logic when the on-device model can't run. */
-  cloud_model: 'gemini-2.5-flash-lite',
+  cloud_model: 'gemini-3.5-flash-lite',
   /** Whether label reading may fall back to the cloud (label text only) when on-device fails. */
   cloud_fallback_enabled: true,
   /** Whether barcode lookups in the NIH label database are offered. */
@@ -48,7 +48,7 @@ export const CONFIG_DEFAULTS = {
  * kept): a console typo, or someone with console access, cannot point label text at a model this
  * build was not tested with. Adding one is an app update.
  */
-export const CLOUD_MODELS: readonly string[] = [CONFIG_DEFAULTS.cloud_model, 'gemini-2.5-flash'];
+export const CLOUD_MODELS: readonly string[] = [CONFIG_DEFAULTS.cloud_model, 'gemini-3.6-flash', 'gemini-3.8-flash'];
 
 /** Bounds for `ondevice_max_chars`; a remote value outside them is clamped to the nearer bound. */
 export const ONDEVICE_MAX_CHARS_RANGE = { min: 1000, max: 20000 } as const;

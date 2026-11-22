@@ -33,9 +33,9 @@ describe('Android AI backend', () => {
     mockNative.generate.mockResolvedValue({ text: '{"ingredients":[]}', ranOn: 'on-device' });
     const answer = await backend.call({ target: 'cloud', system: 'sys', prompt: 'label' });
     expect(answer.ranOn).toBe('on-device');
-    expect(mockNative.generate).toHaveBeenCalledWith('cloud', 'label', 'sys', 'gemini-2.5-flash-lite', true);
+    expect(mockNative.generate).toHaveBeenCalledWith('cloud', 'label', 'sys', 'gemini-3.5-flash-lite', true);
     await backend.call({ target: 'on-device', system: 'sys', prompt: 'label' });
-    expect(mockNative.generate).toHaveBeenLastCalledWith('on-device', 'label', 'sys', 'gemini-2.5-flash-lite', false);
+    expect(mockNative.generate).toHaveBeenLastCalledWith('on-device', 'label', 'sys', 'gemini-3.5-flash-lite', false);
   });
 
   it('makes no module call before firebaseReady(), and says Firebase is off', async () => {
