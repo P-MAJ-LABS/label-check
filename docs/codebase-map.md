@@ -5,7 +5,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 9 modules · 1 with no importer · 51 non-test source files · 3 loose files at the source root · 0 oversized · 1 nearing the size cap · 0 names declared in more than one root · 6 names exported from more than one file.
+**Totals:** 9 modules · 1 with no importer · 52 non-test source files · 3 loose files at the source root · 0 oversized · 1 nearing the size cap · 0 names declared in more than one root · 6 names exported from more than one file.
 
 ## Modules
 
@@ -19,7 +19,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 | `src/onboarding/` | 1 | 1 | S |  |
 | `modules/label-ai/` *(entrypoint)* | 0 | 4 | M |  |
 | `src/app/` *(entrypoint)* | 0 | 12 | S |  |
-| `src/rules/` | 0 | 5 | M |  |
+| `src/rules/` | 0 | 6 | M |  |
 
 ## Module dependencies
 

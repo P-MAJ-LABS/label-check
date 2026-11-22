@@ -60,8 +60,16 @@ export function buildVocabulary(rules: readonly InteractionRule[]): Vocabulary {
 /** Amounts and label boilerplate: "250 mg", "400 mcg DFE", "1,000 IU", "50%", "% DV", "daily value". */
 const AMOUNT = /(?<![a-z0-9])\d[\d,.]*\s*(?:mg|mcg|µg|μg|ug|g|kg|iu|ml|cfu|%)(?:\s+(?:dfe|rae|ne|ate))?(?![a-z])/g;
 const BOILERPLATE = /%\s*dv\b|\bdaily value\b|\bdv\b/g;
-/** Product-form words a label adds after the ingredient ("Ginkgo biloba extract", "Turmeric powder"). */
-const FORM_WORDS = /\b(?:extract|powder|standardized|standardised|concentrate)\b/g;
+/**
+ * Plant-part and preparation words a label adds to an ingredient ("Ginkgo biloba leaf extract",
+ * "Garlic bulb powder", "Yohimbine HCl"). Tried only after the literal spellings, so a synonym that
+ * contains one ("fish oil", "licorice root") still matches as written. Salt words such as "stearate"
+ * are deliberately absent: "magnesium stearate" is an excipient, not magnesium.
+ */
+const FORM_WORDS =
+  /\b(?:extract|powder|standardi[sz]ed|concentrate|leaf|leaves|root|roots|bulb|flower|flowers|aerial|parts?|seed|seeds|bark|rhizome|herb|whole|plant|fruit|oil|hcl|hydrochloride)\b/g;
+/** One whole word from FORM_WORDS. */
+const FORM_WORD = new RegExp(`^(?:${FORM_WORDS.source})$`);
 /** "(as magnesium oxide)", "(from fish oil)", "[cholecalciferol]". */
 const GROUP = /[([]([^)\]]*)[)\]]/g;
 
@@ -72,7 +80,18 @@ function candidates(label: string): string[] {
   const head = plain.replace(GROUP, ' ');
   const inner = [...plain.matchAll(GROUP)].map((m) => (m[1] ?? '').replace(/^\s*(?:as|from)\s+/, ''));
   const all = [lower, plain, head, ...inner];
-  return [...all, ...all.map((s) => s.replace(FORM_WORDS, ' '))];
+  return [...all, ...all.flatMap(withoutTrailingFormWords), ...all.map((s) => s.replace(FORM_WORDS, ' '))];
+}
+
+/** "fish oil concentrate" → ["fish oil", "fish"]: trailing form words dropped one at a time. */
+function withoutTrailingFormWords(text: string): string[] {
+  const words = vocabularyKey(text).split(' ');
+  const out: string[] = [];
+  while (words.length > 1 && FORM_WORD.test(words[words.length - 1] ?? '')) {
+    words.pop();
+    out.push(words.join(' '));
+  }
+  return out;
 }
 
 /** The canonical supplement a label ingredient names, or null when it is not in the vocabulary. */

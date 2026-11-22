@@ -4,6 +4,7 @@
  * rule names both the label ingredient's supplement and one of the medication's RxNorm ingredients.
  */
 import type { CheckFlag, CheckResult, InteractionRule, StoredMedication } from '../types';
+import { drugKey } from './drugNames';
 import type { RuleTable } from './validate';
 import { buildVocabulary, normaliseIngredient, type Vocabulary } from './vocabulary';
 
@@ -47,12 +48,14 @@ function byMedicationThenSupplement(a: CheckFlag, b: CheckFlag): number {
 
 function flagsFor(med: StoredMedication, found: Recognised[], rules: readonly InteractionRule[]): CheckFlag[] {
   const flags: CheckFlag[] = [];
-  const ingredients = new Set(med.ingredients.map((i) => i.toLowerCase()));
+  // Salt-insensitive: a rule's "lithium" matches a stored "lithium carbonate" (drugNames.ts).
+  const ingredients = new Map(med.ingredients.map((i) => [drugKey(i), i] as const));
   const flagged = new Set<string>();
   for (const { label, supplement } of found) {
     for (const rule of rules) {
       if (rule.supplement !== supplement || flagged.has(rule.id)) continue;
-      const drugIngredient = rule.drugIngredients.find((d) => ingredients.has(d));
+      const named = rule.drugIngredients.find((d) => ingredients.has(drugKey(d)));
+      const drugIngredient = named === undefined ? undefined : ingredients.get(drugKey(named));
       if (drugIngredient === undefined) continue;
       flagged.add(rule.id);
       flags.push({ rule, labelIngredient: label, supplement, medicationId: med.id, medicationName: med.displayName, drugIngredient });

@@ -65,6 +65,11 @@ describe('scripts/check-rules.mjs', () => {
     ['a quote trimmed mid-sentence', () => withFirstRule({ sourceQuote: quote.replace(/ \[7,8\]\.$/, '') }), /not whole sentences/],
     ['a missing anchor', () => withFirstRule({ drugIngredients: ['phenprocoumon'] }), /anchor missing: vitamin k with warfarin/],
     ['a title that differs from its source file', () => withFirstRule({ sourceTitle: 'Vitamin K' }), /sourceTitle differs/],
+    [
+      'a drug the lexicon does not have and the allow-list does not excuse',
+      () => withFirstRule({ drugIngredients: ['warfarin', 'zzqxamine'] }),
+      /zzqxamine resolves to no ingredient/,
+    ],
   ])('fails on %s', (_name, make, message) => {
     const r = run(make());
     expect(r.status).toBe(1);
