@@ -47,11 +47,11 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | # | Name | Kind | Status | Wave | Notes |
 |---|---|---|---|---|---|
 | 0 | foundation | foundation | green | 0 | ca6490a; check re-run by orchestrator; 8 gate probes failed as expected |
-| 1 | rule table | trunk | in-flight | 1 | |
+| 1 | rule table | trunk | in-flight | 1 | 9edfcaa merged (0fa8c22): 77 rules, 35 supplements; follow-up: VA HS200 contraceptives for St. John's wort; skeptic running |
 | 2 | medication lexicon | trunk | in-flight | 1 | eaab639 merged; skeptic: pill brands missing, must-have test absent; back to builder |
 | 5 | native module | trunk | in-flight | 1 | 90326ea merged (a928b01); debug APK built (x86_64, short path); skeptic: OCR errors not all coded, contract test not behavioural; back to builder |
 | 3 | my medications | trunk | in-flight | 2 | started on lexicon API (stable) while chunk 2 data fix runs |
-| 4 | extraction + AI adapter | trunk | pending | 2 | |
+| 4 | extraction + AI adapter | trunk | in-flight | 2 | |
 | 6 | check flow | leaf | pending | 3 | |
 | 10 | welcome, sources, settings | leaf | pending | 3 | |
 | 7 | barcode | leaf | pending | 4 | |
@@ -72,5 +72,18 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 - 2026-11-22 deps: pinned react-native-reanimated 4.3.1 / react-native-worklets 0.8.3 (Expo SDK 56 versions); npm had resolved 4.8.0/0.14.0 which fail Android builds on RN 0.85. Windows local Gradle builds need a short path (260-char CMake limit); EAS builds unaffected.
 
 ## Parked for the owner
+- Doses/timing inside verbatim source quotes (omega-3 "3–6 g/day", vitamin B6 "200 mg/day", vitamin E "400 IU/day",
+  calcium/iron "within 4 hours", goldenseal "about 25 percent"). Orchestrator ruling meanwhile: quotes stay verbatim
+  (ODS licence: unchanged), quoted and attributed; constitution 3 clarified to govern the app's own words. Owner may
+  instead prefer dropping those rules or showing only the summary sentence.
+- Rule-table gaps: NCCIH names no specific drug for turmeric, Asian ginseng, melatonin, probiotics (no rules).
+  Class-only statements without a clean public class were skipped (niacin/antidiabetes, chamomile & valerian/sedatives,
+  echinacea/immunosuppressants, vitamin E/chemotherapy, ashwagandha). The no-flag message says the list is incomplete.
+
+## Rule table supplements (chunk 1)
+Vitamin K, calcium, magnesium, iron, zinc, potassium, vitamin E, vitamin D, vitamin A, vitamin B6, vitamin B12, folate,
+niacin, vitamin C, omega-3, chromium, iodine, selenium, carnitine, thiamin, biotin (ODS); St. John's wort, ginkgo,
+goldenseal, green tea, licorice, garlic, echinacea, cranberry, kava, coenzyme Q10, rhodiola, chamomile, yohimbe,
+cinnamon (NCCIH).
 
 ## v2 list

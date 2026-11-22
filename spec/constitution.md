@@ -13,7 +13,9 @@ Rules every chunk respects, whatever seems clever at the time. Each chunk brief 
 3. **Never diagnose, never reassure.** No screen says or implies "safe", "no risk", "OK to take", a
    dose, or a severity the source did not state. A check with no flags says that no interaction was found
    *in this app's list*, and that the list is incomplete. Every flag is phrased as "Ask your pharmacist
-   about …". No green check marks or red/green safety colors.
+   about …". No green check marks or red/green safety colors. This governs the app's own words; a source's
+   sentence (rule 2) is shown unchanged even when it mentions an amount or timing, always inside quotation
+   marks with its attribution, visibly separate from the app's words.
 4. **Every AI result shows where it ran**: on this phone, or in Google's cloud, read from the SDK's
    reported inference source, never assumed. Results that used no AI (text search, barcode database)
    say that instead.
