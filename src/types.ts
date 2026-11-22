@@ -97,4 +97,10 @@ export type CheckResult = {
   recognised: string[];
   /** Label ingredients not in the vocabulary: listed, never guessed into it. */
   unrecognised: string[];
+  /**
+   * Medications that could not be checked because they have no RxNorm ingredients (saved as
+   * "not recognised"). When this is non-empty, an empty `flags` must not be read as "no interactions
+   * found" for these medications.
+   */
+  notChecked: { medicationId: string; medicationName: string }[];
 };
