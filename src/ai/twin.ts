@@ -5,7 +5,8 @@
  * - On-device status from EXPO_PUBLIC_AI_TWIN_ON_DEVICE (ready | unavailable | downloadable,
  *   default ready); cloud from EXPO_PUBLIC_AI_TWIN_CLOUD (ok | fail, default ok). In a development
  *   build on web, `?twinOnDevice=…&twinCloud=…` overrides both, read on every call, so a judge can
- *   switch them without rebuilding.
+ *   switch them without rebuilding; they are kept in sessionStorage across in-app navigation until
+ *   replaced or cleared with `?twinReset=1`.
  * - `generate` answers deterministically with the label splitter (src/ingredients) as
  *   `{"ingredients": [...]}`, after 300 ms on device or 800 ms in the cloud, and reports the
  *   target it ran on.
@@ -37,18 +38,49 @@ function pick<T extends string>(allowed: readonly T[], value: string | null | un
   return found ?? fallback;
 }
 
-/** The web query string in a development build; empty elsewhere (native has no `location`). */
-function devQuery(): URLSearchParams | null {
-  if (!__DEV__) return null;
-  const search = globalThis.location?.search;
-  return typeof search === 'string' && search !== '' ? new URLSearchParams(search) : null;
+/** Query parameters a tester can set on web, and where each is kept for the rest of the tab's session. */
+const OVERRIDES = { twinOnDevice: 'labelCheck.twinOnDevice', twinCloud: 'labelCheck.twinCloud' } as const;
+type OverrideName = keyof typeof OVERRIDES;
+type Overrides = Partial<Record<OverrideName, string>>;
+
+/** The tab's sessionStorage, or null (native, or a browser that refuses storage). */
+function sessionStore(): Storage | null {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch (error) {
+    // Reading sessionStorage throws a SecurityError when the browser blocks site storage.
+    console.warn('Twin: sessionStorage unavailable; query overrides last for this page only.', error);
+    return null;
+  }
 }
 
-/** The twin's configuration right now: query string (dev web) over environment over defaults. */
+/**
+ * Twin overrides in a development build on web, empty elsewhere (native has no `location`). A
+ * query value replaces the stored one and is kept in sessionStorage, so in-app navigation (which
+ * drops the query string) keeps it; `?twinReset=1` clears what is stored.
+ */
+function devOverrides(): Overrides {
+  if (!__DEV__) return {};
+  const search = globalThis.location?.search;
+  const query = new URLSearchParams(typeof search === 'string' ? search : '');
+  const store = sessionStore();
+  const names = Object.keys(OVERRIDES) as OverrideName[];
+  if (query.get('twinReset') === '1') names.forEach((name) => store?.removeItem(OVERRIDES[name]));
+  const overrides: Overrides = {};
+  for (const name of names) {
+    const fromQuery = query.get(name);
+    if (fromQuery !== null) store?.setItem(OVERRIDES[name], fromQuery);
+    const value = fromQuery ?? store?.getItem(OVERRIDES[name]) ?? null;
+    if (value !== null) overrides[name] = value;
+  }
+  return overrides;
+}
+
+/** The twin's configuration right now: dev web overrides (query, then session) over environment over defaults. */
 export function readTwinSettings(): TwinSettings {
-  const query = devQuery();
-  const onDevice = query?.get('twinOnDevice') ?? process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE;
-  const cloud = query?.get('twinCloud') ?? process.env.EXPO_PUBLIC_AI_TWIN_CLOUD;
+  const overrides = devOverrides();
+  const onDevice = overrides.twinOnDevice ?? process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE;
+  const cloud = overrides.twinCloud ?? process.env.EXPO_PUBLIC_AI_TWIN_CLOUD;
   return { onDevice: pick(ON_DEVICE_VALUES, onDevice, 'ready'), cloud: pick(CLOUD_VALUES, cloud, 'ok') };
 }
 
