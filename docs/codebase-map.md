@@ -14,7 +14,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 | `src/theme/` | 22 | 2 | S |  |
 | `src/ui/` | 13 | 10 | M |  |
 | `src/firebase/` | 9 | 11 | M |  |
-| `src/meds/` | 8 | 7 | M |  |
+| `src/meds/` | 9 | 7 | M |  |
 | `src/check/` | 7 | 5 | S |  |
 | `src/rules/` | 6 | 6 | M |  |
 | `src/net/` | 4 | 2 | S |  |
