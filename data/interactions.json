@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-21.2",
+  "version": "2026-11-21.3",
   "retrieved": "2026-11-21",
   "rules": [
     {
@@ -116,7 +116,9 @@
         "calcium phosphate",
         "tricalcium phosphate",
         "calcium gluconate",
-        "calcium lactate"
+        "calcium lactate",
+        "dicalcium phosphate",
+        "calcium hydroxyapatite"
       ],
       "drugIngredients": [
         "dolutegravir"
@@ -139,7 +141,9 @@
         "calcium phosphate",
         "tricalcium phosphate",
         "calcium gluconate",
-        "calcium lactate"
+        "calcium lactate",
+        "dicalcium phosphate",
+        "calcium hydroxyapatite"
       ],
       "drugIngredients": [
         "levothyroxine"
@@ -162,7 +166,9 @@
         "calcium phosphate",
         "tricalcium phosphate",
         "calcium gluconate",
-        "calcium lactate"
+        "calcium lactate",
+        "dicalcium phosphate",
+        "calcium hydroxyapatite"
       ],
       "drugIngredients": [
         "lithium"
@@ -185,7 +191,9 @@
         "calcium phosphate",
         "tricalcium phosphate",
         "calcium gluconate",
-        "calcium lactate"
+        "calcium lactate",
+        "dicalcium phosphate",
+        "calcium hydroxyapatite"
       ],
       "drugIngredients": [
         "ciprofloxacin",
@@ -213,7 +221,9 @@
         "magnesium lactate",
         "magnesium malate",
         "magnesium sulfate",
-        "magnesium l-threonate"
+        "magnesium l-threonate",
+        "magnesium taurate",
+        "magnesium carbonate"
       ],
       "drugIngredients": [
         "alendronate"
@@ -239,7 +249,9 @@
         "magnesium lactate",
         "magnesium malate",
         "magnesium sulfate",
-        "magnesium l-threonate"
+        "magnesium l-threonate",
+        "magnesium taurate",
+        "magnesium carbonate"
       ],
       "drugIngredients": [
         "demeclocycline",
@@ -268,7 +280,9 @@
         "magnesium lactate",
         "magnesium malate",
         "magnesium sulfate",
-        "magnesium l-threonate"
+        "magnesium l-threonate",
+        "magnesium taurate",
+        "magnesium carbonate"
       ],
       "drugIngredients": [
         "furosemide",
@@ -299,7 +313,9 @@
         "magnesium lactate",
         "magnesium malate",
         "magnesium sulfate",
-        "magnesium l-threonate"
+        "magnesium l-threonate",
+        "magnesium taurate",
+        "magnesium carbonate"
       ],
       "drugIngredients": [
         "esomeprazole",
@@ -323,7 +339,9 @@
         "ferrous bisglycinate",
         "ferric citrate",
         "iron bisglycinate",
-        "carbonyl iron"
+        "carbonyl iron",
+        "ferric pyrophosphate",
+        "iron polysaccharide complex"
       ],
       "drugIngredients": [
         "levodopa"
@@ -346,7 +364,9 @@
         "ferrous bisglycinate",
         "ferric citrate",
         "iron bisglycinate",
-        "carbonyl iron"
+        "carbonyl iron",
+        "ferric pyrophosphate",
+        "iron polysaccharide complex"
       ],
       "drugIngredients": [
         "levothyroxine"
@@ -369,7 +389,9 @@
         "ferrous bisglycinate",
         "ferric citrate",
         "iron bisglycinate",
-        "carbonyl iron"
+        "carbonyl iron",
+        "ferric pyrophosphate",
+        "iron polysaccharide complex"
       ],
       "drugIngredients": [
         "lansoprazole",
@@ -392,7 +414,9 @@
         "zinc acetate",
         "zinc oxide",
         "zinc citrate",
-        "zinc picolinate"
+        "zinc picolinate",
+        "zinc bisglycinate",
+        "zinc glycinate"
       ],
       "drugIngredients": [
         "ciprofloxacin",
@@ -415,7 +439,9 @@
         "zinc acetate",
         "zinc oxide",
         "zinc citrate",
-        "zinc picolinate"
+        "zinc picolinate",
+        "zinc bisglycinate",
+        "zinc glycinate"
       ],
       "drugIngredients": [
         "penicillamine"
@@ -437,7 +463,9 @@
         "zinc acetate",
         "zinc oxide",
         "zinc citrate",
-        "zinc picolinate"
+        "zinc picolinate",
+        "zinc bisglycinate",
+        "zinc glycinate"
       ],
       "drugIngredients": [
         "chlorthalidone",
@@ -819,7 +847,9 @@
         "l-methylfolate",
         "5-methyltetrahydrofolate",
         "5-mthf",
-        "folinic acid"
+        "folinic acid",
+        "l-5-methyltetrahydrofolate",
+        "calcium l-methylfolate"
       ],
       "drugIngredients": [
         "methotrexate"
@@ -842,7 +872,9 @@
         "l-methylfolate",
         "5-methyltetrahydrofolate",
         "5-mthf",
-        "folinic acid"
+        "folinic acid",
+        "l-5-methyltetrahydrofolate",
+        "calcium l-methylfolate"
       ],
       "drugIngredients": [
         "phenytoin",
@@ -867,7 +899,9 @@
         "l-methylfolate",
         "5-methyltetrahydrofolate",
         "5-mthf",
-        "folinic acid"
+        "folinic acid",
+        "l-5-methyltetrahydrofolate",
+        "calcium l-methylfolate"
       ],
       "drugIngredients": [
         "sulfasalazine"
@@ -991,7 +1025,9 @@
         "insulin icodec",
         "insulin isophane",
         "insulin lispro",
-        "insulin, regular, human"
+        "insulin, regular, human",
+        "insulin aspart protamine, human",
+        "insulin lispro protamine, human"
       ],
       "drugClassLabel": "Insulin",
       "rxClassId": "VA:HS501",
@@ -1473,7 +1509,8 @@
         "green tea leaf extract",
         "camellia sinensis",
         "egcg",
-        "epigallocatechin gallate"
+        "epigallocatechin gallate",
+        "epigallocatechin-3-gallate"
       ],
       "drugIngredients": [
         "nadolol"
@@ -1494,7 +1531,8 @@
         "green tea leaf extract",
         "camellia sinensis",
         "egcg",
-        "epigallocatechin gallate"
+        "epigallocatechin gallate",
+        "epigallocatechin-3-gallate"
       ],
       "drugIngredients": [
         "atorvastatin"
@@ -1515,7 +1553,8 @@
         "green tea leaf extract",
         "camellia sinensis",
         "egcg",
-        "epigallocatechin gallate"
+        "epigallocatechin gallate",
+        "epigallocatechin-3-gallate"
       ],
       "drugIngredients": [
         "raloxifene"
@@ -1536,7 +1575,9 @@
         "licorice root extract",
         "liquorice",
         "glycyrrhiza glabra",
-        "glycyrrhiza"
+        "glycyrrhiza",
+        "dgl",
+        "deglycyrrhizinated licorice"
       ],
       "drugIngredients": [
         "betamethasone",
@@ -1683,7 +1724,9 @@
         "insulin icodec",
         "insulin isophane",
         "insulin lispro",
-        "insulin, regular, human"
+        "insulin, regular, human",
+        "insulin aspart protamine, human",
+        "insulin lispro protamine, human"
       ],
       "drugClassLabel": "the anticoagulant (blood thinner) warfarin and the diabetes drug insulin",
       "rxClassId": "VA:HS501",
@@ -1770,7 +1813,8 @@
       "supplementSynonyms": [
         "yohimbine",
         "yohimbe bark",
-        "pausinystalia johimbe"
+        "pausinystalia johimbe",
+        "pausinystalia yohimbe"
       ],
       "drugIngredients": [
         "isocarboxazid",
@@ -1792,7 +1836,8 @@
       "supplementSynonyms": [
         "yohimbine",
         "yohimbe bark",
-        "pausinystalia johimbe"
+        "pausinystalia johimbe",
+        "pausinystalia yohimbe"
       ],
       "drugIngredients": [
         "amitriptyline",
