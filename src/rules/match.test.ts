@@ -41,6 +41,15 @@ describe('matching', () => {
     expect(checkIngredients(['phytonadione'], [brandOnly]).flags.map((f) => f.rule.id)).toEqual(['vitamin-k-warfarin']);
   });
 
+  it("flags St. John's wort with a combination birth control pill stored by brand (Yaz)", () => {
+    const yaz = med('y1', 'Yaz (drospirenone / ethinyl estradiol)', ['drospirenone', 'ethinyl estradiol']);
+    const { flags } = checkIngredients(["St. John's wort 300 mg"], [yaz]);
+    expect(flags.map((f) => [f.rule.id, f.rule.rxClassId, f.drugIngredient, f.medicationId])).toEqual([
+      ['st-johns-wort-birth-control-pills', 'VA:HS200', 'drospirenone', 'y1'],
+    ]);
+    expect(flags[0]?.rule.sourceQuote).toContain('Birth control pills');
+  });
+
   it('gives no flag for a pair no rule lists', () => {
     const result = checkIngredients(['Vitamin K2 (as menaquinone-7) 100 mcg'], [metformin]);
     expect(result.flags).toEqual([]);
