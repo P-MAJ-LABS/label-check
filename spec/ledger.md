@@ -174,4 +174,14 @@ cinnamon (NCCIH).
 - Run 4 (1948317, debug APK on the emulator, twin mode): photo-label-android pass 8. Not shown: text read from a
   real photographed label, and on-device AI on the photo route (the emulator has neither). Photo not kept anywhere.
 
+- 2026-11-22 owner's phone (Galaxy S26 Ultra SM-S948U1, Android 16, AICore present), owner-approved: debug APK of
+  main (arm64) with a placeholder google-services.json, Metro in firebase mode. App Check, anonymous Auth and Remote
+  Config failed on the placeholder key and blocked nothing (bundled defaults used). Owner photographed two real
+  labels: ML Kit read them and Gemini Nano extracted on device (badge "Read on this phone"); grounding dropped 1 and 4
+  model names not on the label. Measured on device: 147 input tokens, 72 decode steps, first token about 0.3 s,
+  about 4.1 s decode at about 35 tokens/s. The vocabulary scan adds magnesium for a "Magnesium (as Magnesium
+  Bisglycinate Chelate (TRAACS))" line even when the model splits it. No saved medication name in about 69,000 logcat
+  lines. Cosmetic: a split bracket leaves a "Bisglycinate Chelate (TRAACS)" row; an OCR misread "(for colon." row.
+  Not yet shown on the phone: real Firebase (cloud fallback, App Check, Remote Config), the EAS preview build.
+
 ## v2 list
