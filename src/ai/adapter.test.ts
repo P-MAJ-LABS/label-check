@@ -1,4 +1,4 @@
-import { registerForbiddenTerms } from '../net';
+import { BLOCK_ALL_REQUESTS, registerForbiddenTerms } from '../net';
 import { createAdapter } from './adapter';
 import { AiError } from './errors';
 import type { AiBackend, GenerateRequest, GenerateResult } from './types';
@@ -60,6 +60,30 @@ describe('createAdapter', () => {
       );
     }
     expect(call).not.toHaveBeenCalled();
+  });
+
+  it('says the saved list could not be read, not that the label named a medication, while storage is unreadable', async () => {
+    off = registerForbiddenTerms(() => BLOCK_ALL_REQUESTS);
+    const { backend, call } = backendAnswering(() => Promise.resolve({ text: 'x', ranOn: 'cloud' }));
+    const error = await rejection(createAdapter(backend).generate(request));
+    expect(error.code).toBe('ERR_MEDS_UNREADABLE');
+    expect(error.message).toMatch(/saved medications can't be read/);
+    expect(error.message).not.toMatch(/label text includes/);
+    expect(call).not.toHaveBeenCalled();
+  });
+
+  it('does not refuse a prompt that holds a saved name only inside a longer word', async () => {
+    off = registerForbiddenTerms(() => ['Ery', 'iron']);
+    const { backend, call } = backendAnswering(() => Promise.resolve({ text: 'x', ranOn: 'cloud' }));
+    await createAdapter(backend).generate({ ...request, system: 'List every ingredient.', prompt: 'Ironwood bark' });
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the caller signal to the backend', async () => {
+    const { backend, call } = backendAnswering(() => Promise.resolve({ text: 'x', ranOn: 'cloud' }));
+    const { signal } = new AbortController();
+    await createAdapter(backend).generate({ ...request, signal });
+    expect(call.mock.calls[0]?.[0].signal).toBe(signal);
   });
 
   it('does not use an answer from somewhere other than the target', async () => {

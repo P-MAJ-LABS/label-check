@@ -3,7 +3,8 @@
  * throws), over a scripted adapter. ranOn always comes from the adapter's answer.
  */
 import { AiError, type AiAdapter, type GenerateRequest, type GenerateResult, type ModelStatus } from '../ai';
-import { extractIngredients } from './index';
+import { CLOUD_DEADLINE_MS, ON_DEVICE_DEADLINE_MS } from './deadline';
+import { extractIngredients, isReadingCancelled } from './index';
 
 jest.mock('../firebase/firebase', () => ({
   firebaseReady: () => Promise.reject(new Error('not used')),
@@ -13,17 +14,20 @@ jest.mock('../firebase/firebase', () => ({
   fetchRemoteConfig: jest.fn(),
 }));
 
-type Answer = GenerateResult | AiError;
+/** `hang`: the call never answers (a stalled model or connection). */
+type Answer = GenerateResult | AiError | 'hang';
 
-function scripted(status: ModelStatus | AiError, answers: Partial<Record<GenerateRequest['target'], Answer>>) {
+function scripted(status: ModelStatus | AiError | 'hang', answers: Partial<Record<GenerateRequest['target'], Answer>>) {
   const calls: GenerateRequest[] = [];
   const adapter: AiAdapter = {
-    status: () => (status instanceof AiError ? Promise.reject(status) : Promise.resolve(status)),
+    status: () =>
+      status === 'hang' ? new Promise<ModelStatus>(() => undefined) : status instanceof AiError ? Promise.reject(status) : Promise.resolve(status),
     download: () => Promise.resolve(),
     generate: (request) => {
       calls.push(request);
       const answer = answers[request.target];
       if (answer === undefined) return Promise.reject(new Error(`unexpected ${request.target} call`));
+      if (answer === 'hang') return new Promise<GenerateResult>(() => undefined);
       return answer instanceof AiError ? Promise.reject(answer) : Promise.resolve(answer);
     },
   };
@@ -56,7 +60,7 @@ describe('extractIngredients routing', () => {
     expect(console.warn).toHaveBeenCalledWith('Label reading: on-device failed (ERR_ON_DEVICE_REJECTED); falling back.', '');
   });
 
-  it('an answer that is not the JSON asked for is a failure of that path', async () => {
+  it('an answer that is not the JSON asked for is a failure of that path; an empty list says no ingredients were found', async () => {
     const { adapter } = scripted('ready', {
       'on-device': { text: 'Fish oil and ginkgo', ranOn: 'on-device' },
       cloud: { text: '```json\n{"ingredients": []}\n```', ranOn: 'cloud' },
@@ -65,7 +69,7 @@ describe('extractIngredients routing', () => {
     expect(result.ranOn).toBe('text-search');
     expect(result.ingredients).toEqual(['omega-3 fatty acids', 'ginkgo', 'gelatin']);
     expect(result.fallbackReason).toBe(
-      "The on-device model's answer couldn't be used, and the answer from Google's cloud couldn't be used, " +
+      "The on-device model's answer couldn't be used, and Google's cloud found no ingredients in the text, " +
         'so the ingredients were found by text search (no AI).',
     );
   });
@@ -133,6 +137,28 @@ describe('extractIngredients routing', () => {
     );
   });
 
+  it('an on-device answer with no ingredients says so, then the cloud reads the label', async () => {
+    const { adapter } = scripted('ready', {
+      'on-device': { text: '{"ingredients": []}', ranOn: 'on-device' },
+      cloud: { text: json(['Fish oil']), ranOn: 'cloud' },
+    });
+    const result = await extractIngredients(LABEL, { adapter });
+    expect(result.fallbackReason).toBe(
+      "The on-device model found no ingredients in the text, so the label was read in Google's cloud.",
+    );
+  });
+
+  it('saved medications that cannot be read: the reason says so, never that the label named a medication', async () => {
+    const refused = new AiError('ERR_MEDS_UNREADABLE');
+    const { adapter } = scripted('ready', { 'on-device': refused, cloud: refused });
+    const result = await extractIngredients(LABEL, { adapter });
+    expect(result.ranOn).toBe('text-search');
+    expect(result.fallbackReason).toBe(
+      "Your saved medications can't be read on this phone right now, and nothing is sent to the AI until they can, " +
+        'so the ingredients were found by text search (no AI).',
+    );
+  });
+
   it('Firebase off: one plain reason, text search', async () => {
     const { adapter } = scripted('unavailable', { cloud: new AiError('ERR_FIREBASE_OFF') });
     const result = await extractIngredients(LABEL, { adapter });
@@ -141,5 +167,64 @@ describe('extractIngredients routing', () => {
       "The on-device model isn't available on this phone, and this copy of the app isn't connected to Google's AI " +
         'service, so the ingredients were found by text search (no AI).',
     );
+  });
+});
+
+describe('extractIngredients deadlines and cancel', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('an on-device step that never answers is abandoned after 20 s, and the cloud reads the label', async () => {
+    const { adapter, calls } = scripted('ready', { 'on-device': 'hang', cloud: { text: json(['Fish oil']), ranOn: 'cloud' } });
+    const reading = extractIngredients(LABEL, { adapter });
+    await jest.advanceTimersByTimeAsync(ON_DEVICE_DEADLINE_MS - 1);
+    expect(calls.map((c) => c.target)).toEqual(['on-device']);
+    await jest.advanceTimersByTimeAsync(1);
+    const result = await reading;
+    expect(calls.map((c) => c.target)).toEqual(['on-device', 'cloud']);
+    expect(calls[0]?.signal?.aborted).toBe(true); // an SDK that takes the signal stops the request
+    expect(result.ranOn).toBe('cloud');
+    expect(result.fallbackReason).toBe(
+      "The on-device model took too long to read this label, so the label was read in Google's cloud.",
+    );
+  });
+
+  it('a status check that never answers counts against the on-device deadline', async () => {
+    const { adapter } = scripted('hang', { cloud: { text: json(['Fish oil']), ranOn: 'cloud' } });
+    const reading = extractIngredients(LABEL, { adapter });
+    await jest.advanceTimersByTimeAsync(ON_DEVICE_DEADLINE_MS);
+    await expect(reading).resolves.toMatchObject({ ranOn: 'cloud' });
+  });
+
+  it('a cloud step that never answers is abandoned after 30 s, and text search reads the label', async () => {
+    const { adapter } = scripted('unavailable', { cloud: 'hang' });
+    const reading = extractIngredients(LABEL, { adapter });
+    let settled = false;
+    void reading.then(() => (settled = true));
+    await jest.advanceTimersByTimeAsync(CLOUD_DEADLINE_MS - 1);
+    expect(settled).toBe(false);
+    await jest.advanceTimersByTimeAsync(1);
+    const result = await reading;
+    expect(result.ranOn).toBe('text-search');
+    expect(result.ingredients).toEqual(['omega-3 fatty acids', 'ginkgo', 'gelatin']);
+    expect(result.fallbackReason).toBe(
+      "The on-device model isn't available on this phone, and Google's cloud took too long to read this label, " +
+        'so the ingredients were found by text search (no AI).',
+    );
+  });
+
+  it('cancel stops the reading at once: the step is aborted, no later step runs, and the call rejects as cancelled', async () => {
+    const { adapter, calls } = scripted('ready', { 'on-device': 'hang', cloud: { text: json(['Fish oil']), ranOn: 'cloud' } });
+    const cancel = new AbortController();
+    const reading = extractIngredients(LABEL, { adapter, signal: cancel.signal });
+    const outcome = reading.then(
+      () => 'resolved',
+      (error: unknown) => (isReadingCancelled(error) ? 'cancelled' : 'other'),
+    );
+    await jest.advanceTimersByTimeAsync(1000);
+    cancel.abort();
+    expect(await outcome).toBe('cancelled');
+    expect(calls.map((c) => c.target)).toEqual(['on-device']);
+    expect(calls[0]?.signal?.aborted).toBe(true);
   });
 });

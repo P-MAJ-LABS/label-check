@@ -33,7 +33,8 @@ beforeEach(() => {
 describe('web AI backend', () => {
   it('cloud: ONLY_IN_CLOUD, JSON output, label text alone as the contents, ranOn from inferenceSource', async () => {
     respond('in_cloud');
-    const answer = await backend.call({ target: 'cloud', system: 'sys', prompt: 'Zinc 10 mg' });
+    const { signal } = new AbortController();
+    const answer = await backend.call({ target: 'cloud', system: 'sys', prompt: 'Zinc 10 mg', signal });
     expect(answer).toEqual({ text: '{"ingredients":["Zinc"]}', ranOn: 'cloud' });
     expect(mockGetGenerativeModel.mock.calls[0]?.[1]).toEqual({
       mode: 'only_in_cloud',
@@ -43,7 +44,8 @@ describe('web AI backend', () => {
         generationConfig: { responseMimeType: 'application/json' },
       },
     });
-    expect(mockGenerateContent).toHaveBeenCalledWith('Zinc 10 mg');
+    // The signal reaches the SDK, so a deadline or Cancel stops the request itself.
+    expect(mockGenerateContent).toHaveBeenCalledWith('Zinc 10 mg', { signal });
   });
 
   it('reports where it really ran, and refuses an answer with no source', async () => {

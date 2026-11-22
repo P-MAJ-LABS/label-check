@@ -9,6 +9,10 @@
  * the removal is written. A record that can't be read keeps its names forbidden; storage that
  * can't be read at all blocks every request (fail closed) until "Remove all" succeeds. Errors and
  * logs never contain a medication name.
+ *
+ * On web every tab shares the stored list: the store reloads it when another tab writes (the
+ * `storage` event) and, so that no request can slip between that write and the event, checks
+ * whether it changed each time src/net asks for the terms.
  */
 import { useSyncExternalStore } from 'react';
 
@@ -113,11 +117,44 @@ export function createMedicationStore(backend: MedicationBackend, now: () => Dat
     snapshot = { ...snapshot, ...next };
     listeners.forEach((listener) => listener());
   };
-  const forbiddenTerms = () =>
-    blocked ? BLOCK_ALL_REQUESTS : [...medicationTerms([...snapshot.medications, ...pending.values()]), ...unreadableTerms];
+
+  /**
+   * Web: another tab shares the stored list. When it may have changed since the last load, load it
+   * again (names added there become forbidden here, a removal there stops being listed here, and a
+   * list that can no longer be read blocks every request). Cheap when nothing changed: one read of
+   * the stored text and a comparison.
+   */
+  const syncWithOtherTabs = () => {
+    if (backend.shared === undefined) return;
+    let changed: boolean;
+    try {
+      changed = backend.shared.changedSinceLoad();
+    } catch (error) {
+      // Storage became unreadable: loading again blocks every request and logs it (once, not per request).
+      if (!blocked) logMedsError('the saved medication list could not be checked for changes', error);
+      changed = !blocked;
+    }
+    if (!changed) return;
+    const reloaded = load(backend);
+    blocked = reloaded.blocked;
+    unreadableTerms = reloaded.result.unreadableTerms;
+    set({
+      medications: reloaded.result.medications,
+      loadError: blocked ? LOAD_ERROR : null,
+      unreadable: reloaded.result.unreadable,
+    });
+  };
+  backend.shared?.watch(syncWithOtherTabs);
+
+  // Read on every request and prompt, so a name saved in another tab a moment ago is already forbidden.
+  const forbiddenTerms = () => {
+    syncWithOtherTabs();
+    return blocked ? BLOCK_ALL_REQUESTS : [...medicationTerms([...snapshot.medications, ...pending.values()]), ...unreadableTerms];
+  };
   registerForbiddenTerms(forbiddenTerms);
 
   const add = async (choice: MedicationChoice): Promise<AddResult> => {
+    syncWithOtherTabs();
     if (choice.rxcui === null && !canSaveUnrecognised(choice.displayName)) return { status: 'too-short' };
     const duplicate = findDuplicate([...snapshot.medications, ...pending.values()], choice);
     if (duplicate !== undefined) return { status: 'duplicate', medication: duplicate };
@@ -131,7 +168,9 @@ export function createMedicationStore(backend: MedicationBackend, now: () => Dat
     pending.set(medication.id, medication);
     try {
       await backend.insert(medication);
-      set({ medications: [...snapshot.medications, medication] });
+      // On web the stored list (with this write and any other tab's) is read back; it is never listed twice.
+      syncWithOtherTabs();
+      if (!snapshot.medications.some((m) => m.id === medication.id)) set({ medications: [...snapshot.medications, medication] });
     } finally {
       pending.delete(medication.id);
     }
@@ -142,11 +181,16 @@ export function createMedicationStore(backend: MedicationBackend, now: () => Dat
     getSnapshot: () => snapshot,
     subscribe: (listener) => {
       listeners.add(listener);
+      // A screen that starts listening (the result, My medications) sees the list as stored now.
+      syncWithOtherTabs();
       return () => {
         listeners.delete(listener);
       };
     },
-    list: () => snapshot.medications,
+    list: () => {
+      syncWithOtherTabs();
+      return snapshot.medications;
+    },
     forbiddenTerms,
     add,
     remove: async (id) => {

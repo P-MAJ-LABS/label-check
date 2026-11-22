@@ -1,12 +1,14 @@
 /**
  * Check by typing (spec/product.md done-list 3, flow 5): paste or type a label's ingredients, then
  * read them into a list (on the phone, in the cloud if allowed, or by text search) and review it.
+ * While it reads, Cancel stops the reading: nothing it finds lands, however late, and the text stays
+ * to edit or read again.
  */
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Text, TextInput } from 'react-native';
 
-import { labelDraft, readLabel } from '../../check';
+import { getCheckFlow, labelDraft, readLabel } from '../../check';
 import { useTheme } from '../../theme';
 import { Banner, Button, Screen } from '../../ui';
 
@@ -19,10 +21,13 @@ export default function TypeIngredientsRoute() {
   const [message, setMessage] = useState<string | null>(null);
   // A read that finishes after the person left this screen must not navigate or set state.
   const mounted = useRef(true);
+  // The reading in progress; Cancel (or leaving the screen) aborts it.
+  const current = useRef<AbortController | null>(null);
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      current.current?.abort();
     };
   }, []);
   const body = { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
@@ -30,13 +35,22 @@ export default function TypeIngredientsRoute() {
   const read = () => {
     setMessage(null);
     setReading(true);
-    readLabel(text, 'typed').then((outcome) => {
-      if (!mounted.current) return;
+    const controller = new AbortController();
+    current.current = controller;
+    readLabel(text, 'typed', getCheckFlow().id, 'allowed', controller.signal).then((outcome) => {
+      if (!mounted.current || controller.signal.aborted) return;
+      current.current = null;
       setReading(false);
       if (outcome.ok === true) router.push('/check/review');
       else if (outcome.ok === false) setMessage(outcome.message);
       // 'superseded': another check started meanwhile; this reading was dropped.
     });
+  };
+
+  const cancel = () => {
+    current.current?.abort();
+    current.current = null;
+    setReading(false);
   };
 
   return (
@@ -67,6 +81,7 @@ export default function TypeIngredientsRoute() {
       />
       {message !== null ? <Banner tone="notice" text={message} /> : null}
       <Button label={reading ? 'Reading label…' : 'Read ingredients'} onPress={read} disabled={reading} />
+      {reading ? <Button label="Cancel" variant="secondary" onPress={cancel} /> : null}
     </Screen>
   );
 }

@@ -31,6 +31,20 @@ export type MedicationBackend = {
   removeAll(): Promise<void>;
   /** A new random id (UUID v4), never derived from the name. */
   newId(): string;
+  /**
+   * Storage another copy of the app can write (web: every tab of the site shares localStorage).
+   * Absent on a phone, where this app is the only writer.
+   */
+  shared?: {
+    /**
+     * True when the stored list may differ from what `loadAll` last read (another tab, or this
+     * one, wrote since). Synchronous and cheap: called before every request. Throws when the
+     * storage can't be read.
+     */
+    changedSinceLoad(): boolean;
+    /** Calls `onChange` when another tab changes the list; returns the function that stops it. */
+    watch(onChange: () => void): () => void;
+  };
 };
 
 function isStringArray(value: unknown): value is string[] {

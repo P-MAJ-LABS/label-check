@@ -9,5 +9,6 @@ export {
   type CloudUse,
   extractIngredients,
   type ExtractOptions,
+  isReadingCancelled,
   needsCloudConsent,
 } from './extract';

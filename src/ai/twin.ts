@@ -76,6 +76,18 @@ function devOverrides(): Overrides {
   return overrides;
 }
 
+/**
+ * Keeps the page's query overrides in sessionStorage now, before the person (or a judge) navigates
+ * and the router drops the query string. Called once when this module loads, which is at app start:
+ * Expo Router loads every route module up front, and the check routes import src/ai through
+ * src/check and src/extract. Without it, an override was only kept by the first AI call, so one
+ * typed on the home page was lost by the time a label was read.
+ */
+export function rememberTwinOverrides(): void {
+  devOverrides();
+}
+rememberTwinOverrides();
+
 /** The twin's configuration right now: dev web overrides (query, then session) over environment over defaults. */
 export function readTwinSettings(): TwinSettings {
   const overrides = devOverrides();

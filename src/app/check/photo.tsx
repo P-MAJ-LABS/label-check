@@ -4,7 +4,8 @@
  * read that text into the check the photo was taken for (readLabel → src/extract) and review it.
  * When reading it would need Google's cloud, the person first sees the text and decides: send it,
  * use text search instead, or edit it on the type screen. Web: label photos need the Android app,
- * so the screen offers typing or the barcode instead.
+ * so the screen offers typing or the barcode instead. While the photo is read, Cancel (back to the
+ * camera) or "Type ingredients instead" abandons the reading: nothing it finds lands, however late.
  */
 import { CameraView } from 'expo-camera';
 import { useIsFocused, useRouter } from 'expo-router';
@@ -139,6 +140,24 @@ function CloudConsent(props: { text: string; onSend: () => void; onTextSearch: (
   );
 }
 
+/** The reading in progress, which Cancel, typing instead or leaving the screen abandons. */
+function useCurrentReading() {
+  const current = useRef<AbortController | null>(null);
+  useEffect(() => () => current.current?.abort(), []);
+  return {
+    /** A new reading, abandoning any earlier one. */
+    start: () => {
+      current.current?.abort();
+      current.current = new AbortController();
+      return current.current.signal;
+    },
+    abandon: () => {
+      current.current?.abort();
+      current.current = null;
+    },
+  };
+}
+
 function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
   const theme = useTheme();
   const body = useBodyStyle();
@@ -146,6 +165,7 @@ function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
   const camera = useRef<CameraView>(null);
   const [phase, setPhase] = useState<Phase>({ kind: 'camera' });
   const mounted = useMounted();
+  const reading = useCurrentReading();
   // The camera runs only while this screen is in front, never under later stack screens.
   const focused = useIsFocused();
   const focusedNow = useRef(focused);
@@ -154,8 +174,8 @@ function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
   }, [focused]);
 
   /** Where a reading of the photo's text leads. */
-  const settle = (outcome: ReadOutcome, checkId: number) => {
-    if (!mounted.current) return;
+  const settle = (outcome: ReadOutcome, checkId: number, cancel: AbortSignal) => {
+    if (!mounted.current || cancel.aborted) return;
     if (outcome.ok === false) return setPhase({ kind: 'failed', message: outcome.message });
     if (outcome.ok === 'needs-consent') return setPhase({ kind: 'consent', text: outcome.text, checkId });
     setPhase({ kind: 'camera' });
@@ -169,6 +189,7 @@ function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
     if (view === null) return setPhase({ kind: 'failed', message: PHOTO_FAILED });
     // The photo belongs to the check that is current when it is taken, and to no later one.
     const checkId = getCheckFlow().id;
+    const cancel = reading.start();
     setPhase({ kind: 'busy', reading: false });
     let uri: string;
     try {
@@ -181,18 +202,20 @@ function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
     if (mounted.current) setPhase({ kind: 'busy', reading: true });
     // Read through src/ocr even when the person has left meanwhile: it deletes the photo.
     const photo = await readPhotoText(uri);
-    if (!mounted.current) return;
+    // Left, cancelled, or typing instead: the text is dropped (the photo is already deleted).
+    if (!mounted.current || cancel.aborted) return;
     // Another check started meanwhile: its text is not read into it.
     if (getCheckFlow().id !== checkId) return setPhase({ kind: 'camera' });
     if (!photo.ok) return setPhase({ kind: 'failed', message: photo.message });
     // A photo's text asks before it goes to the cloud (readLabel's default for 'photo').
-    settle(await readLabel(photo.text, 'photo', checkId), checkId);
+    settle(await readLabel(photo.text, 'photo', checkId, 'ask', cancel), checkId, cancel);
   };
 
   /** The person's answer: read exactly the text they saw, sending it (`allowed`) or not (`declined`). */
   const answer = async (text: string, checkId: number, cloud: 'allowed' | 'declined') => {
+    const cancel = reading.start();
     setPhase({ kind: 'busy', reading: true });
-    settle(await readLabel(text, 'photo', checkId, cloud), checkId);
+    settle(await readLabel(text, 'photo', checkId, cloud, cancel), checkId, cancel);
   };
 
   if (phase.kind === 'consent') {
@@ -225,6 +248,22 @@ function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
         <Text style={body} accessibilityLiveRegion="polite">
           {READING}
         </Text>
+        <Button
+          label="Cancel"
+          variant="secondary"
+          onPress={() => {
+            reading.abandon();
+            setPhase({ kind: 'camera' });
+          }}
+        />
+        <Button
+          label="Type ingredients instead"
+          variant="secondary"
+          onPress={() => {
+            reading.abandon();
+            router.replace('/check/type');
+          }}
+        />
       </Screen>
     );
   }

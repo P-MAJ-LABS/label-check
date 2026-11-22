@@ -20,6 +20,11 @@ export type GenerateRequest = {
   system: string;
   /** The user part: the label text only (spec/architecture.md "Pipeline" step 2). */
   prompt: string;
+  /**
+   * Aborts the call (src/extract's deadline, or the person's Cancel). A backend whose SDK takes a
+   * signal passes it on (web); the caller stops waiting either way, so a late answer is dropped.
+   */
+  signal?: AbortSignal;
 };
 
 export type GenerateResult = {
@@ -34,8 +39,9 @@ export interface AiAdapter {
   /** Downloads the on-device model; resolves when done. A generate call never starts a download. */
   download(onProgress?: (progress: DownloadProgress) => void): Promise<void>;
   /**
-   * One call on `request.target`. Refused before sending (ERR_PROMPT_REFUSED) when the system or
-   * prompt text contains a registered forbidden term (src/net). Rejects ERR_WRONG_TARGET when the
+   * One call on `request.target`. Refused before sending when the system or prompt text contains
+   * a registered forbidden term (src/net; ERR_PROMPT_REFUSED), or while the saved medication list
+   * can't be read, so nothing can be checked (ERR_MEDS_UNREADABLE). Rejects ERR_WRONG_TARGET when the
    * SDK reports a different inference source than the one asked for.
    */
   generate(request: GenerateRequest): Promise<GenerateResult>;

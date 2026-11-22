@@ -1,4 +1,5 @@
-import { containsForbiddenTerm, registerForbiddenTerms } from '../net';
+import lexicon from '../../data/rxnorm-lexicon.json';
+import { containsForbiddenTerm, registerForbiddenTerms, termsIn } from '../net';
 import { getRuleTable, getVocabulary } from '../rules';
 import { parseIngredientAnswer, SYSTEM_INSTRUCTION } from './prompt';
 
@@ -26,10 +27,16 @@ describe('parseIngredientAnswer', () => {
     ['a wrapper key around a string', '{"items": "Vitamin K"}'],
     ['non-string names', '{"ingredients": ["Vitamin K", 5]}'],
     ['an array of objects', '[{"name": "Vitamin K"}]'],
-    ['no names at all', '{"ingredients": []}'],
-    ['only blank names', '{"ingredients": ["  "]}'],
   ])('is null for an unusable answer: %s', (_case, answer) => {
     expect(parseIngredientAnswer(answer)).toBeNull();
+  });
+
+  it.each([
+    ['no names at all', '{"ingredients": []}'],
+    ['only blank names', '{"ingredients": ["  "]}'],
+    ['an empty list', '[]'],
+  ])('is an empty list when the answer is the shape asked for with no names: %s', (_case, answer) => {
+    expect(parseIngredientAnswer(answer)).toEqual([]);
   });
 });
 
@@ -56,6 +63,21 @@ describe('SYSTEM_INSTRUCTION', () => {
       off = registerForbiddenTerms(() => [term]);
       expect([term, containsForbiddenTerm('', { body: SYSTEM_INSTRUCTION })]).toEqual([term, false]);
     }
+  });
+
+  // Any lexicon name can be saved (MedSearch suggests them all), and the guard matches whole words:
+  // the fixed instruction must not hold one, or AI would be off for every label ("Ery" in "every").
+  it('contains no medication name, brand or ingredient from the bundled lexicon as a whole word', () => {
+    const terms = [...new Set(lexicon.entries.flatMap((entry) => [entry.name, ...entry.ingredients]))];
+    expect(terms.length).toBeGreaterThan(10_000);
+    expect(termsIn(SYSTEM_INSTRUCTION, terms)).toEqual([]);
+  });
+
+  it('control: the lexicon scan finds a lexicon name placed in the instruction, and not one inside a word', () => {
+    expect(termsIn(`${SYSTEM_INSTRUCTION}
+Avoid Ery.`, ['Ery', 'iron'])).toEqual(['Ery']);
+    expect(termsIn(SYSTEM_INSTRUCTION, ['Ery'])).toEqual([]);
+    expect(SYSTEM_INSTRUCTION).toMatch(/every/);
   });
 
   it('control: the guard does see a stored term placed in the instruction', () => {

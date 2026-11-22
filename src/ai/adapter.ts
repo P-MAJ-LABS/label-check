@@ -5,13 +5,15 @@
  *   text contains a registered forbidden term (a stored or quick-check medication name, src/net's
  *   registry, compared blind to case, accents, spacing and hyphenated line breaks) is refused
  *   before the backend sees it, on every target. The label text is the person's to send; their
- *   medication list never is. The system instruction holds no supplement or drug names
+ *   medication list never is. While the saved list can't be read (src/net's fail-closed block),
+ *   every prompt is refused with its own code, so the reason says that rather than that the label
+ *   named a medication. The system instruction holds no supplement or drug names
  *   (src/extract), so checking it costs nothing and catches any future slip.
  * - Reported source (constitution 4): an answer whose reported inference source differs from the
  *   target asked for is not used (web's ONLY_ON_DEVICE, for one, can reach the cloud by itself).
  * - Empty answers are failures, not "no ingredients".
  */
-import { containsForbiddenTerm } from '../net';
+import { refusalFor } from '../net';
 import { AiError, toAiError } from './errors';
 import type { AiAdapter, AiBackend, GenerateRequest, GenerateResult } from './types';
 
@@ -34,9 +36,11 @@ export function createAdapter(backend: AiBackend): AiAdapter {
     },
 
     async generate(request: GenerateRequest): Promise<GenerateResult> {
-      if (containsForbiddenTerm('', { body: `${request.system}\n${request.prompt}` })) {
-        throw new AiError('ERR_PROMPT_REFUSED', `${request.target} prompt refused before sending`);
+      const refusal = refusalFor('', { body: `${request.system}\n${request.prompt}` });
+      if (refusal === 'ERR_TERMS_UNKNOWN') {
+        throw new AiError('ERR_MEDS_UNREADABLE', `${request.target} prompt not sent: the saved list can't be read`);
       }
+      if (refusal !== null) throw new AiError('ERR_PROMPT_REFUSED', `${request.target} prompt refused before sending`);
       let result: GenerateResult;
       try {
         result = await backend.call(request);

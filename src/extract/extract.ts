@@ -15,6 +15,7 @@ import { getConfig } from '../firebase';
 import { splitLabelText } from '../ingredients';
 import { getVocabulary, normaliseLabelIngredient } from '../rules';
 import type { Extraction, RanOn } from '../types';
+import { CLOUD_DEADLINE_MS, ON_DEVICE_DEADLINE_MS, StepStopped, withDeadline } from './deadline';
 import { isGrounded, labelKey, vocabularyHits } from './grounding';
 import { parseIngredientAnswer, SYSTEM_INSTRUCTION } from './prompt';
 import {
@@ -35,12 +36,26 @@ type Step = { ok: true; names: string[]; ranOn: AiTarget; ungrounded: number } |
  * One AI call. Any failure is a clause: an error, an answer that is not the JSON asked for, or one
  * with no name on the label (`label` is the full label in comparison form).
  */
-async function attempt(adapter: AiAdapter, target: AiTarget, prompt: string, label: string): Promise<Step> {
+async function attempt(
+  adapter: AiAdapter,
+  target: AiTarget,
+  prompt: string,
+  label: string,
+  cancel: AbortSignal | undefined,
+): Promise<Step> {
   let text: string;
   let ranOn: AiTarget;
+  const deadline = target === 'on-device' ? ON_DEVICE_DEADLINE_MS : CLOUD_DEADLINE_MS;
   try {
-    ({ text, ranOn } = await adapter.generate({ target, system: SYSTEM_INSTRUCTION, prompt }));
+    ({ text, ranOn } = await withDeadline(deadline, cancel, (signal) =>
+      adapter.generate({ target, system: SYSTEM_INSTRUCTION, prompt, signal }),
+    ));
   } catch (error) {
+    if (error instanceof StepStopped) {
+      if (error.why === 'cancelled') throw error;
+      console.warn(`Label reading: ${target} took longer than ${deadline} ms; falling back.`);
+      return { ok: false, clause: failureClause(target, 'timed-out'), ungrounded: 0 };
+    }
     const aiError = asAiError(error);
     // The detail is the SDK's own text; it never contains the prompt.
     console.warn(`Label reading: ${target} failed (${aiError.code}); falling back.`, aiError.detail ?? '');
@@ -51,6 +66,10 @@ async function attempt(adapter: AiAdapter, target: AiTarget, prompt: string, lab
     console.warn(`Label reading: the ${target} answer was not the JSON asked for; falling back.`);
     return { ok: false, clause: failureClause(target, 'unusable'), ungrounded: 0 };
   }
+  if (names.length === 0) {
+    console.warn(`Label reading: the ${target} answer listed no ingredients; falling back.`);
+    return { ok: false, clause: failureClause(target, 'no-ingredients'), ungrounded: 0 };
+  }
   const grounded = names.filter((name) => isGrounded(name, label));
   const ungrounded = names.length - grounded.length;
   if (ungrounded > 0) console.warn(`Label reading: dropped ${ungrounded} ${target} name(s) not on the label.`);
@@ -58,13 +77,15 @@ async function attempt(adapter: AiAdapter, target: AiTarget, prompt: string, lab
   return { ok: true, names: grounded, ranOn, ungrounded };
 }
 
-/** Why on-device was skipped, or null when the model is ready. */
-async function onDeviceSkipped(adapter: AiAdapter): Promise<string | null> {
+/** Why on-device was skipped, or null when the model is ready. The status check has the on-device deadline too. */
+async function onDeviceSkipped(adapter: AiAdapter, cancel: AbortSignal | undefined): Promise<string | null> {
   try {
-    const status = await adapter.status();
+    const status = await withDeadline(ON_DEVICE_DEADLINE_MS, cancel, () => adapter.status());
     return status === 'ready' ? null : statusClause(status);
   } catch (error) {
-    console.warn('Label reading: on-device status failed; skipping on-device.', asAiError(error).detail ?? '');
+    if (error instanceof StepStopped && error.why === 'cancelled') throw error;
+    const detail = error instanceof StepStopped ? error.message : (asAiError(error).detail ?? '');
+    console.warn('Label reading: on-device status failed; skipping on-device.', detail);
     return statusClause('unknown');
   }
 }
@@ -107,7 +128,17 @@ function result({ names, ranOn, reason, ungrounded }: Outcome, label: string): E
  */
 export type CloudUse = 'allowed' | 'ask' | 'declined';
 
-export type ExtractOptions = { cloud?: CloudUse; adapter?: AiAdapter };
+/**
+ * `signal`: the person cancelled the reading. The AI step running is stopped (or no longer waited
+ * for) and the call rejects with a `StepStopped` whose `why` is `cancelled` (`isReadingCancelled`);
+ * nothing it would have returned is used.
+ */
+export type ExtractOptions = { cloud?: CloudUse; adapter?: AiAdapter; signal?: AbortSignal };
+
+/** True for the rejection of a reading the caller cancelled (`ExtractOptions.signal`). */
+export function isReadingCancelled(error: unknown): boolean {
+  return error instanceof StepStopped && error.why === 'cancelled';
+}
 
 /** The reading stopped before the cloud: `labelText` is exactly what the cloud step would send. */
 export type CloudConsentNeeded = { needsCloudConsent: true; labelText: string };
@@ -125,7 +156,7 @@ export function extractIngredients(labelText: string, options?: ExtractOptions &
 export function extractIngredients(labelText: string, options?: ExtractOptions): Promise<Extraction | CloudConsentNeeded>;
 export async function extractIngredients(
   labelText: string,
-  { cloud: cloudUse = 'allowed', adapter = ai }: ExtractOptions = {},
+  { cloud: cloudUse = 'allowed', adapter = ai, signal }: ExtractOptions = {},
 ): Promise<Extraction | CloudConsentNeeded> {
   const text = labelText.trim();
   const label = labelKey(text);
@@ -134,10 +165,10 @@ export async function extractIngredients(
   const clauses: string[] = [];
   let ungrounded = 0;
 
-  const skipped = await onDeviceSkipped(adapter);
+  const skipped = await onDeviceSkipped(adapter, signal);
   if (skipped === null) {
     const cut = text.length > config.ondevice_max_chars;
-    const onDevice = await attempt(adapter, 'on-device', text.slice(0, config.ondevice_max_chars), label);
+    const onDevice = await attempt(adapter, 'on-device', text.slice(0, config.ondevice_max_chars), label, signal);
     ungrounded += onDevice.ungrounded;
     if (onDevice.ok) {
       const reason = cut ? truncatedNote(config.ondevice_max_chars) : null;
@@ -155,7 +186,7 @@ export async function extractIngredients(
   if (config.cloud_fallback_enabled && cloudUse === 'declined') {
     clauses.push(CLOUD_DECLINED_CLAUSE);
   } else if (config.cloud_fallback_enabled) {
-    const cloud = await attempt(adapter, 'cloud', text, label);
+    const cloud = await attempt(adapter, 'cloud', text, label, signal);
     ungrounded += cloud.ungrounded;
     if (cloud.ok) {
       return result({ names: cloud.names, ranOn: cloud.ranOn, reason: fallbackReason(clauses, READ_IN_CLOUD), ungrounded }, label);

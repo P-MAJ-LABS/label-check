@@ -177,6 +177,31 @@ describe('check flow', () => {
     expect(getCheckFlow().reading).toBeNull();
   });
 
+  it('Cancel on the type screen stops the reading: back to the text, and the late answer never lands', async () => {
+    await renderRoute(<TypeRoute />);
+    await fireEvent.changeText(screen.getByLabelText('Label ingredients'), VITAMIN_K_LABEL);
+    await fireEvent.press(screen.getByRole('button', { name: 'Read ingredients' }));
+    expect(screen.getByRole('button', { name: 'Reading label…' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Read ingredients' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    expect(screen.getByLabelText('Label ingredients').props.value).toBe(VITAMIN_K_LABEL);
+    // The twin answers after 300 ms on device.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    expect(getCheckFlow().reading).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('a cancelled readLabel is superseded, whenever its answer arrives', async () => {
+    const cancel = new AbortController();
+    const pending = readLabel(VITAMIN_K_LABEL, 'typed', getCheckFlow().id, 'allowed', cancel.signal);
+    cancel.abort();
+    expect(await pending).toEqual({ ok: 'superseded' });
+    expect(getCheckFlow().reading).toBeNull();
+  });
+
   it("home's three actions each start a fresh check", async () => {
     await renderRoute(<HomeRoute />);
     const actions: [string, string][] = [

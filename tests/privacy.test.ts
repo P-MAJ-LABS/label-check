@@ -476,6 +476,41 @@ describe.each<Platform>(['android', 'web'])('privacy on %s', (platform) => {
   );
 });
 
+describe('privacy on web with two tabs open', () => {
+  beforeEach(() => saveList('web'));
+
+  /** Tab B saves a medication: a write to the shared localStorage. No `storage` event reaches tab A. */
+  function saveInOtherTab(app: App): void {
+    const hit = app.meds.searchLexicon('metform').find((s) => s.name === 'metformin');
+    if (hit === undefined) throw new Error('lexicon has no metformin');
+    const stored = JSON.parse(webStorage.get('label-check.medications') ?? '') as { version: number; medications: unknown[] };
+    const record = { id: 'tab-b-0001', displayName: hit.label, rxcui: hit.rxcui, ingredients: hit.ingredients, addedAt: '2026-11-22T09:00:00.000Z' };
+    webStorage.set('label-check.medications', JSON.stringify({ ...stored, medications: [...stored.medications, record] }));
+  }
+
+  it('a medication saved in another tab after this one loaded never reaches a prompt or request, and the result sees it', async () => {
+    process.env.EXPO_PUBLIC_AI_MODE = 'twin';
+    process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE = 'unavailable';
+    process.env.EXPO_PUBLIC_AI_TWIN_CLOUD = 'ok';
+    const app = openApp('web'); // tab A: loaded before tab B's write
+    app.ai.resetTwin();
+    saveInOtherTab(app);
+
+    const result = await app.extract.extractIngredients(`${CLEAN_LABEL} Do not take with Metformin.`);
+    expect(result.ranOn).toBe('text-search');
+    expect(result.fallbackReason).toMatch(/name from your medication list, which never leaves this phone/);
+    await expect(app.net.netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=metformin')).rejects.toMatchObject({
+      code: 'ERR_FORBIDDEN_TERM',
+    });
+    expect(app.meds.medicationStore().list().map((m) => m.displayName)).toContain('metformin');
+    expect(app.ai.twinLog()).toEqual([]);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    const found = mockCaptured.filter(({ text }) => searchable(text).some((form) => form.includes('metformin')));
+    expectNone(found.map((c) => `${c.edge}: ${c.text.slice(0, 160)}`), 'A name saved in another tab crossed an edge:');
+    expectNoNameLeft(app);
+  });
+});
+
 // ---- Static: src/net is the only way out, and src/ai's adapter the only way to a model ---------
 
 /** Source files of the app (src/ and the local native module's TypeScript), tests excluded. */
@@ -532,7 +567,7 @@ describe('the only network path', () => {
     // Only the adapter calls a backend, and it checks the prompt first.
     expect(filesMatching(/\.call\(\s*request\b|backend\.call\(/)).toEqual(['src/ai/adapter.ts']);
     const adapter = codeOf(join(SRC, 'ai', 'adapter.ts'));
-    const guard = adapter.indexOf('containsForbiddenTerm(');
+    const guard = adapter.indexOf('refusalFor(');
     expect(guard).toBeGreaterThan(-1);
     expect(guard).toBeLessThan(adapter.indexOf('backend.call('));
   });
