@@ -14,10 +14,14 @@ import {
   INVALID_NUMBER,
   LOOKUPS_OFF,
   lookupsEnabled,
+  NAME_NOT_GIVEN,
   NOT_FOUND,
+  shownFailure,
+  SOME_INGREDIENTS_UNREADABLE,
   useBarcodeLookup,
 } from '../../dsld';
-import { whileSystemDialog } from '../../meds';
+import { displayNames, displayText } from '../../ingredients';
+import { useMedications, whileSystemDialog } from '../../meds';
 import { useTheme } from '../../theme';
 import { Banner, Button, RanOnBadge, Screen } from '../../ui';
 
@@ -43,17 +47,22 @@ function FoundProduct(props: { product: DsldProduct; ingredients: string[]; chec
   const router = useRouter();
   const body = { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
   const muted = { ...body, color: theme.colors.textMuted };
+  // The database's text, shown without bidi controls or emoji; what is checked is unchanged.
+  const name = displayText(product.productName);
+  const brand = displayText(product.brand);
+  const shown = displayNames(ingredients);
   return (
     <Screen title={TITLE}>
-      <Text style={[body, { fontWeight: '600' }]}>{product.productName === '' ? 'Unnamed product' : product.productName}</Text>
-      {product.brand === '' ? null : <Text style={muted}>{product.brand}</Text>}
+      <Text style={[body, { fontWeight: '600' }]}>{name === '' ? NAME_NOT_GIVEN : name}</Text>
+      {brand === '' ? null : <Text style={muted}>{brand}</Text>}
       <RanOnBadge ranOn="label-database" />
       <Text style={muted}>Ingredients listed for this product:</Text>
       <View style={{ gap: theme.space.xs }}>
-        {ingredients.map((name) => (
-          <Text key={name} style={body}>{name}</Text>
+        {shown.map((ingredient, i) => (
+          <Text key={`${i}:${ingredient}`} style={body}>{ingredient}</Text>
         ))}
       </View>
+      {(product.unreadableIngredients ?? 0) > 0 ? <Banner tone="notice" text={SOME_INGREDIENTS_UNREADABLE} /> : null}
       {ingredients.length === 0 ? <Text style={body}>The database lists no ingredients for this product. You can add them on the next screen.</Text> : null}
       <Button
         label="Check these ingredients"
@@ -70,6 +79,8 @@ function FoundProduct(props: { product: DsldProduct; ingredients: string[]; chec
 export default function ScanBarcodeRoute() {
   const theme = useTheme();
   const { state, lookUp, reset } = useBarcodeLookup();
+  // While the saved list can't be read, src/net refuses every request: a refusal says that.
+  const savedListUnreadable = useMedications().loadError !== null;
   const [number, setNumber] = useState('');
   const body = { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
   const muted = { ...body, color: theme.colors.textMuted };
@@ -97,7 +108,7 @@ export default function ScanBarcodeRoute() {
   if (state.status === 'failed') {
     return (
       <Screen title={TITLE}>
-        <Alternatives message={state.message} onRetry={reset} />
+        <Alternatives message={shownFailure(state.message, savedListUnreadable)} onRetry={reset} />
       </Screen>
     );
   }

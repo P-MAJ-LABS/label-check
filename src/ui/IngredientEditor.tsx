@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { displayText, withoutControlsOrEmoji } from '../ingredients';
 import { normaliseLabelIngredient } from '../rules';
 import { type Theme, useTheme } from '../theme';
 import { Button } from './Button';
@@ -89,7 +90,9 @@ function IngredientRow(props: { row: Row; position: number; origin: string | nul
       <View style={[styles.grow, { gap: theme.space.xs }]}>
         <TextInput
           accessibilityLabel={`Ingredient ${position}`}
-          value={row.name}
+          // Shown without bidi controls or emoji (they could make the name read as other words); the
+          // name itself is unchanged until the person edits it.
+          value={withoutControlsOrEmoji(row.name)}
           onChangeText={onType}
           onBlur={onFinish}
           onSubmitEditing={onFinish}
@@ -99,7 +102,7 @@ function IngredientRow(props: { row: Row; position: number; origin: string | nul
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Remove ${row.name}`}
+        accessibilityLabel={`Remove ${displayText(row.name)}`}
         onPress={onRemove}
         style={[styles.center, { minHeight: theme.minTouch, minWidth: theme.minTouch, paddingHorizontal: theme.space.s }]}
       >

@@ -6,7 +6,10 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import MedsRoute from '../src/app/meds';
-import { medicationStore } from '../src/meds';
+import { medicationStore, STORAGE_FULL } from '../src/meds';
+
+// True stands for a phone whose storage is full: inserts fail as SQLite does then.
+let mockDiskFull = false;
 
 // Jest resolves the storage pair to its Android side: an in-memory SQLite stands in for the device.
 jest.mock('expo-sqlite', () => {
@@ -22,7 +25,12 @@ jest.mock('expo-sqlite', () => {
         return row === undefined ? null : copy(row);
       },
       getAllSync: (sql: string) => sqlite.prepare(sql).all().map(copy),
-      runAsync: async (sql: string, params: (string | null)[]) => sqlite.prepare(sql).run(...params),
+      runAsync: async (sql: string, params: (string | null)[]) => {
+        if (mockDiskFull && sql.startsWith('INSERT')) {
+          throw new Error("Call to function 'NativeStatement.runAsync' has been rejected.", { cause: new Error('database or disk is full') });
+        }
+        return sqlite.prepare(sql).run(...params);
+      },
       withTransactionSync: (task: () => void) => {
         sqlite.exec('BEGIN');
         task();
@@ -76,5 +84,29 @@ describe('My medications screen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Yes, remove all' }));
     expect(screen.getByText(/No medications saved yet/)).toBeTruthy();
     expect(medicationStore().list()).toEqual([]);
+  });
+
+  it("storage full while adding: says the phone's storage is full and offers quick check", async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    mockDiskFull = true;
+    try {
+      await render(
+        <SafeAreaProvider initialMetrics={METRICS}>
+          <MedsRoute />
+        </SafeAreaProvider>,
+      );
+      await fireEvent.press(screen.getByRole('button', { name: 'Add' }));
+      await addByTyping('warf', 'warfarin');
+      await act(async () => undefined);
+      expect(screen.getByText(STORAGE_FULL)).toBeTruthy();
+      expect(STORAGE_FULL).toMatch(/storage is full/);
+      expect(STORAGE_FULL).toMatch(/Free up some space/);
+      expect(STORAGE_FULL).toMatch(/quick check/);
+      expect(screen.queryByText("That medication couldn't be saved on this phone. Try again.")).toBeNull();
+      expect(medicationStore().list()).toEqual([]);
+    } finally {
+      mockDiskFull = false;
+      jest.restoreAllMocks();
+    }
   });
 });

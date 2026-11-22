@@ -9,7 +9,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { startCheck } from '../check';
 import { useMedications } from '../meds';
 import { useTheme } from '../theme';
-import { Screen, TextLink } from '../ui';
+import { Banner, Screen, TextLink } from '../ui';
 
 /** One of the three big actions: a tall tile with a heading and a short line under it. */
 function BigAction({ label, hint, onPress }: { label: string; hint: string; onPress: () => void }) {
@@ -41,14 +41,17 @@ function BigAction({ label, hint, onPress }: { label: string; hint: string; onPr
   );
 }
 
-function medicationCount(count: number): string {
+/** The row's count. A list that can't be read is never "None saved yet": it may hold medications. */
+function medicationCount(count: number, unreadableList: boolean): string {
+  if (unreadableList) return "Can't be read";
   return count === 0 ? 'None saved yet' : count === 1 ? '1 saved' : `${count} saved`;
 }
 
 export default function HomeRoute() {
   const theme = useTheme();
   const router = useRouter();
-  const { medications } = useMedications();
+  const { medications, loadError } = useMedications();
+  const count = medicationCount(medications.length, loadError !== null);
   const begin = (href: Href) => {
     startCheck();
     router.push(href);
@@ -71,7 +74,7 @@ export default function HomeRoute() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`My medications, ${medicationCount(medications.length)}`}
+        accessibilityLabel={`My medications, ${count}`}
         onPress={() => router.push('/meds')}
         style={[
           styles.row,
@@ -79,8 +82,10 @@ export default function HomeRoute() {
         ]}
       >
         <Text style={[body, styles.grow, { color: theme.colors.text, fontWeight: '600' }]}>My medications</Text>
-        <Text style={[body, { color: theme.colors.textMuted }]}>{`${medicationCount(medications.length)}  ›`}</Text>
+        <Text style={[body, { color: theme.colors.textMuted }]}>{`${count}  ›`}</Text>
       </Pressable>
+      {/* The same sentence My medications shows: nothing is sent until the list can be read. */}
+      {loadError !== null ? <Banner tone="notice" text={loadError} /> : null}
 
       <TextLink href="/quick" label="Quick check for someone else" size="caption" align="center" />
     </Screen>

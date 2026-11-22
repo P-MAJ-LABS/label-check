@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { BLOCK_ALL_REQUESTS, containsForbiddenTerm, NetError, netFetch } from '../net';
 import type { StoredMedication } from '../types';
 import { openMedicationBackend, STORAGE_KEY, STORAGE_VERSION } from './store.web';
-import { type AddResult, createMedicationStore, medicationTerms } from './storeCore';
+import { type AddResult, createMedicationStore, isStorageFull, medicationTerms } from './storeCore';
 import type { MedicationBackend } from './storeTypes';
 import { useMedications } from './index';
 
@@ -257,5 +257,83 @@ describe('useMedications', () => {
       await store.add(coumadin);
     });
     expect(result.current.medications).toMatchObject([coumadin]);
+  });
+});
+
+/** A fresh copy of the store module and src/net, so a store that blocks for good blocks only there. */
+function isolatedCore(): { core: typeof import('./storeCore'); net: typeof import('../net') } {
+  let loaded: { core: typeof import('./storeCore'); net: typeof import('../net') } | null = null;
+  jest.isolateModules(() => {
+    loaded = { core: jest.requireActual('./storeCore'), net: jest.requireActual('../net') };
+  });
+  if (loaded === null) throw new Error('modules did not load');
+  return loaded;
+}
+
+describe('storage that cannot be opened at all', () => {
+  it('fails closed, says to restart then reinstall, and does not offer Remove all', async () => {
+    const { core, net } = isolatedCore();
+    let store = core.openMedicationStore(() => openMedicationBackend(memoryStorage()));
+    const logged = await errorsLogged(() => {
+      store = core.openMedicationStore(() => {
+        throw new Error('unable to open database file');
+      });
+    });
+    expect(logged).toEqual(['[meds] the saved medication list could not be read; blocking every request (Error)']);
+    const snapshot = store.getSnapshot();
+    expect(snapshot.storageUnavailable).toBe(true);
+    expect(snapshot.loadError).toContain('Close Label Check completely and open it again. If this keeps happening, reinstall the app.');
+    expect(snapshot.loadError).not.toMatch(/Remove all/);
+    expect(store.getSnapshot()).toBe(snapshot);
+    expect(store.forbiddenTerms()).toBe(net.BLOCK_ALL_REQUESTS);
+    expect(net.containsForbiddenTerm('https://api.example/')).toBe(true);
+    await expect(store.add(lanoxin)).rejects.toThrow('Medication storage could not be opened');
+    await expect(store.removeAll()).rejects.toThrow('Medication storage could not be opened');
+    expect(net.containsForbiddenTerm('https://api.example/')).toBe(true);
+  });
+
+  it('storage that opens but cannot be read still offers Remove all', async () => {
+    const storage = memoryStorage();
+    storage.setItem(STORAGE_KEY, 'not json');
+    const { core } = isolatedCore();
+    let store = core.openMedicationStore(() => openMedicationBackend(memoryStorage()));
+    await errorsLogged(() => {
+      store = core.openMedicationStore(() => openMedicationBackend(storage));
+    });
+    expect(store.getSnapshot().storageUnavailable).toBeUndefined();
+    expect(store.getSnapshot().loadError).toMatch(/use Remove all/);
+  });
+});
+
+describe('storage full while adding', () => {
+  /** localStorage whose writes fail as a full browser storage does. */
+  function fullStorage(): Storage {
+    const storage = memoryStorage();
+    storage.setItem = () => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    };
+    return storage;
+  }
+
+  it('web: the QuotaExceededError of a failed add is recognised, and nothing is kept', async () => {
+    const store = createMedicationStore(openMedicationBackend(fullStorage()));
+    const failure = await store.add(coumadin).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    expect(isStorageFull(failure)).toBe(true);
+    expect(store.list()).toEqual([]);
+  });
+
+  it('Android: SQLITE_FULL, directly or as the cause expo-sqlite wraps', () => {
+    expect(isStorageFull(new Error('database or disk is full'))).toBe(true);
+    expect(isStorageFull(new Error("Call to function 'NativeStatement.runAsync' has been rejected", { cause: new Error('SQLITE_FULL') }))).toBe(true);
+  });
+
+  it('any other failure is not called storage full', () => {
+    expect(isStorageFull(new Error('no database'))).toBe(false);
+    expect(isStorageFull(new DOMException('denied', 'SecurityError'))).toBe(false);
+    expect(isStorageFull('QuotaExceededError')).toBe(false);
+    expect(isStorageFull(undefined)).toBe(false);
   });
 });
