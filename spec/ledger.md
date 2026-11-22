@@ -128,4 +128,9 @@ cinnamon (NCCIH).
   _layout opens the saved store at module load before any screen can make a request. "Read the source" links reveal
   to the browser which fact sheet was opened (public URL, no medication name) — product note for the owner.
 
+- 2026-11-22 integration: npm run check green (657 tests); real build from main: web export OK, prebuild OK, gradle
+  :app:assembleDebug BUILD SUCCESSFUL (107 MB APK, x86_64); placeholder google-services.json and android/ removed.
+  The debug APK lists SYSTEM_ALERT_WINDOW from Expo's debug-only manifest (not in release). Break-it agents
+  (hostile, unlucky, auditor) and an emulator run of the real APK in flight.
+
 ## v2 list
