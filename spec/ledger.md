@@ -48,7 +48,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 |---|---|---|---|---|---|
 | 0 | foundation | foundation | green | 0 | ca6490a; check re-run by orchestrator; 8 gate probes failed as expected |
 | 1 | rule table | trunk | in-flight | 1 | 9edfcaa merged (0fa8c22): 77 rules, 35 supplements; HS200 follow-up merged (d142735); skeptic: salt-form misses (Lithobid), botanical label strings unrecognised; back to builder |
-| 2 | medication lexicon | trunk | in-flight | 1 | eaab639 merged; skeptic: pill brands missing, must-have test absent; back to builder |
+| 2 | medication lexicon | trunk | green | 1 | eaab639 + fix 65a5fbe merged; 11,194 entries incl. 212 pack brands; 31 must-haves enforced by build and tests (proven to fail) |
 | 5 | native module | trunk | green | 1 | 90326ea + rework 8d20f3d merged; skeptic findings fixed, 13 mutations caught; debug APK builds with no skipped tasks; judge: photo-label-android pending (chunk 8) |
 | 3 | my medications | trunk | in-flight | 2 | e68ece5 merged (3f9223a); web flow run for real; skeptic: fail-open on load error, log leak, short-term self-DoS; back to builder |
 | 4 | extraction + AI adapter | trunk | in-flight | 2 | |
