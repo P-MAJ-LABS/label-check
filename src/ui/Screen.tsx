@@ -20,7 +20,11 @@ export function Screen({ title, actions, children }: Props) {
   const theme = useTheme();
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: theme.colors.background }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: theme.space.m }]}>
+      {/* "handled": a tap on a suggestion under an open keyboard selects it instead of only closing the keyboard. */}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { padding: theme.space.m }]}
+      >
         <View style={[styles.column, { maxWidth: theme.webColumnWidth, gap: theme.space.m }]}>
           <View style={[styles.titleRow, { gap: theme.space.s }]}>
             <Text

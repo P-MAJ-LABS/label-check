@@ -9,18 +9,25 @@
  * - a quote that is not the source's own words: every quote must split into whole sentences or
  *   whole lines of the raw section text kept in data/sources/ (whitespace normalised only);
  * - a rule whose title or retrieval date disagrees with its source file;
- * - a missing anchor rule (Vitamin K with warfarin from ODS, St. John's wort with digoxin from NCCIH).
+ * - a missing anchor rule (Vitamin K with warfarin from ODS, St. John's wort with digoxin from NCCIH);
+ * - a rule drug that reaches no ingredient of data/rxnorm-lexicon.json (compared salt-insensitively,
+ *   src/rules/drugNames.ts), unless NOT_IN_LEXICON lists it with the reason it is absent.
  *
- * Usage: node scripts/check-rules.mjs [path/to/interactions.json]
+ * Usage: node scripts/check-rules.mjs [path/to/interactions.json] [--report]
+ *   --report prints every rule drug and whether it resolves.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { drugKey } from "../src/rules/drugNames.ts";
 import { PUBLISHER_HOSTS, isIsoDate, validateRuleTable } from "../src/rules/validate.ts";
 
 const REPO = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
-const TABLE = resolve(process.argv[2] ?? join(REPO, "data/interactions.json"));
+const ARGS = process.argv.slice(2);
+const REPORT = ARGS.includes("--report");
+const TABLE = resolve(ARGS.find((a) => !a.startsWith("--")) ?? join(REPO, "data/interactions.json"));
 const SOURCES = join(REPO, "data/sources");
+const LEXICON = join(REPO, "data/rxnorm-lexicon.json");
 
 const ANCHORS = [
 	{ supplement: "vitamin k", drug: "warfarin", publisher: "ODS" },
@@ -96,6 +103,42 @@ function checkAgainstSources(rules, sources, errors) {
 	}
 }
 
+/**
+ * Rule drugs genuinely absent from RxNorm Current Prescribable Content (so from the bundled lexicon):
+ * no stored medication can carry them. Each needs its reason; any other unresolvable drug fails.
+ */
+const NOT_IN_LEXICON = {
+	phenprocoumon: "not marketed in the US (named by ODS as used in some European countries)",
+	acenocoumarol: "not marketed in the US (named by ODS as used in some European countries)",
+	tioclomarol: "not marketed in the US (named by ODS as used in some European countries)",
+	cefoperazone: "withdrawn from the US market",
+	gemifloxacin: "withdrawn from the US market",
+	pivampicillin: "never marketed in the US",
+	indinavir: "discontinued in the US",
+};
+
+function lexiconIngredients() {
+	const lexicon = JSON.parse(readFileSync(LEXICON, "utf8"));
+	return new Set(lexicon.entries.flatMap((e) => e.ingredients).map(drugKey));
+}
+
+/** Every rule drug must reach a lexicon ingredient (salt-insensitively, as the matcher compares). */
+function checkLexicon(rules, errors) {
+	const known = lexiconIngredients();
+	const drugs = [...new Set(rules.flatMap((r) => r.drugIngredients))].sort();
+	const report = [];
+	for (const drug of drugs) {
+		const resolves = known.has(drugKey(drug));
+		const allowed = NOT_IN_LEXICON[drug];
+		if (resolves && allowed) errors.push(`${drug} is in NOT_IN_LEXICON but the lexicon has it: remove it from the list`);
+		if (!resolves && !allowed) errors.push(`${drug} resolves to no ingredient in data/rxnorm-lexicon.json`);
+		report.push(`${resolves ? "ok      " : "absent  "}${drug}${allowed ? `  (${allowed})` : ""}`);
+	}
+	for (const drug of Object.keys(NOT_IN_LEXICON))
+		if (!drugs.includes(drug)) errors.push(`${drug} is in NOT_IN_LEXICON but no rule names it`);
+	return report;
+}
+
 function checkAnchors(rules, errors) {
 	for (const a of ANCHORS) {
 		const hit = rules.some((r) => r.supplement === a.supplement && r.publisher === a.publisher && r.drugIngredients.includes(a.drug));
@@ -104,13 +147,16 @@ function checkAnchors(rules, errors) {
 }
 
 const errors = [];
+let drugReport = [];
 const result = validateRuleTable(JSON.parse(readFileSync(TABLE, "utf8")));
 if (!result.ok) errors.push(...result.errors);
 else {
 	checkAgainstSources(result.table.rules, loadSources(errors), errors);
 	checkAnchors(result.table.rules, errors);
+	drugReport = checkLexicon(result.table.rules, errors);
 }
 
+if (REPORT) console.log(`Rule drugs against data/rxnorm-lexicon.json:\n  ${drugReport.join("\n  ")}`);
 if (errors.length > 0) {
 	console.error(`check-rules: ${errors.length} problem(s) in ${TABLE}:\n  ${errors.join("\n  ")}`);
 	process.exit(1);

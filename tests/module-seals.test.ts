@@ -30,6 +30,7 @@ const SEALS: Seal[] = [
   { dir: 'theme', publicEntries: ['index'] },
   { dir: 'ui', publicEntries: ['index'] },
   { dir: 'onboarding', publicEntries: ['index'] },
+  { dir: 'meds', publicEntries: ['index'] },
   // Platform pair ai.native.ts / ai.web.ts: only index picks the backend.
   { dir: 'ai', publicEntries: ['index'] },
   { dir: 'extract', publicEntries: ['index'] },

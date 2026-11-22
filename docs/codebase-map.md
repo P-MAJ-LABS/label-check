@@ -5,24 +5,24 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 12 modules · 2 with no importer · 59 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 6 names exported from more than one file.
+**Totals:** 12 modules · 1 with no importer · 65 non-test source files · 3 loose files at the source root · 0 oversized · 1 nearing the size cap · 0 names declared in more than one root · 7 names exported from more than one file.
 
 ## Modules
 
 | Module | Importers | Files | Size | Oversized |
 |---|--:|--:|:--:|--:|
-| `src/ui/` | 12 | 4 | S |  |
+| `src/ui/` | 12 | 5 | S |  |
+| `src/theme/` | 6 | 2 | S |  |
 | `src/firebase/` | 5 | 11 | M |  |
-| `src/theme/` | 4 | 2 | S |  |
+| `src/meds/` | 3 | 6 | M |  |
 | `src/ai/` | 2 | 7 | M |  |
 | `src/ingredients/` | 2 | 2 | S |  |
-| `src/rules/` | 2 | 5 | M |  |
+| `src/net/` | 2 | 2 | S |  |
+| `src/rules/` | 2 | 6 | M |  |
 | `modules/label-ai/` *(entrypoint)* | 1 | 4 | M |  |
-| `src/net/` | 1 | 2 | S |  |
 | `src/onboarding/` | 1 | 1 | S |  |
 | `src/app/` *(entrypoint)* | 0 | 12 | S |  |
 | `src/extract/` | 0 | 4 | S |  |
-| `src/meds/` | 0 | 2 | S |  |
 
 ## Module dependencies
 
@@ -30,18 +30,18 @@ Which modules each module imports from. A new entry here is a new coupling — r
 
 | Module | Depends on |
 |---|---|
-| `src/ui/` | `src/theme/` |
-| `src/firebase/` | — |
+| `src/ui/` | `src/meds/`, `src/theme/` |
 | `src/theme/` | — |
+| `src/firebase/` | — |
+| `src/meds/` | `src/net/` |
 | `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |
 | `src/ingredients/` | — |
+| `src/net/` | — |
 | `src/rules/` | — |
 | `modules/label-ai/` | — |
-| `src/net/` | — |
 | `src/onboarding/` | — |
-| `src/app/` | `src/firebase/`, `src/onboarding/`, `src/theme/`, `src/ui/` |
+| `src/app/` | `src/firebase/`, `src/meds/`, `src/onboarding/`, `src/theme/`, `src/ui/` |
 | `src/extract/` | `src/ai/`, `src/firebase/`, `src/ingredients/`, `src/rules/` |
-| `src/meds/` | — |
 
 ## Module cycles
 
@@ -52,7 +52,6 @@ None.
 ## No live importer
 
 - `src/extract/` — dead, or reached at runtime (then pass `--entry src/extract`)
-- `src/meds/` — dead, or reached at runtime (then pass `--entry src/meds`)
 
 ## Oversized
 
@@ -64,7 +63,7 @@ None.
 
 In the warning band (a file over 320 code lines, a function over 60), largest first. Before adding to one, find the job that grew and move it to a module named after that job; comments are free, so never cut them to fit.
 
-None.
+- `src/ui/MedSearch.tsx#MedSearch` — 60+ own code lines (cap 100)
 
 ## Declared in more than one root
 
@@ -80,6 +79,7 @@ The same name exported from two files of one root: one owner and imports, or two
 - `checkAppCheckToken` — 2 files in `src/`
 - `fetchRemoteConfig` — 2 files in `src/`
 - `firebaseReady` — 2 files in `src/`
+- `openMedicationBackend` — 2 files in `src/`
 - `signInAnonymous` — 2 files in `src/`
 - `startFirebase` — 2 files in `src/`
 

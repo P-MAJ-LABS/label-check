@@ -5,5 +5,6 @@ backend src x2  # platform pair: src/ai/ai.native.ts (Android, modules/label-ai)
 checkAppCheckToken src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle
 fetchRemoteConfig src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle
 firebaseReady src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle
+openMedicationBackend src x2  # platform pair: src/meds/store.native.ts (SQLite, Android) and store.web.ts (localStorage, web), one per bundle
 signInAnonymous src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle
 startFirebase src x2  # platform pair: src/firebase/firebase.native.ts (Android) and firebase.web.ts (web), one per bundle

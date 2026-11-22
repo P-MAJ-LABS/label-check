@@ -47,10 +47,10 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | # | Name | Kind | Status | Wave | Notes |
 |---|---|---|---|---|---|
 | 0 | foundation | foundation | green | 0 | ca6490a; check re-run by orchestrator; 8 gate probes failed as expected |
-| 1 | rule table | trunk | in-flight | 1 | 9edfcaa merged (0fa8c22): 77 rules, 35 supplements; follow-up: VA HS200 contraceptives for St. John's wort; skeptic running |
-| 2 | medication lexicon | trunk | in-flight | 1 | eaab639 merged; skeptic: pill brands missing, must-have test absent; back to builder |
-| 5 | native module | trunk | in-flight | 1 | 90326ea merged (a928b01); debug APK built (x86_64, short path); skeptic: OCR errors not all coded, contract test not behavioural; back to builder |
-| 3 | my medications | trunk | in-flight | 2 | started on lexicon API (stable) while chunk 2 data fix runs |
+| 1 | rule table | trunk | green | 1 | 9edfcaa + 16557cf + 81a6270 merged; 79 rules, 35 supplements; skeptic false negatives fixed with tests; insulin detemir/efsitora not in VA:HS501 (Levemir discontinued in US) |
+| 2 | medication lexicon | trunk | green | 1 | eaab639 + fix 65a5fbe merged; 11,194 entries incl. 212 pack brands; 31 must-haves enforced by build and tests (proven to fail) |
+| 5 | native module | trunk | green | 1 | 90326ea + rework 8d20f3d merged; skeptic findings fixed, 13 mutations caught; debug APK builds with no skipped tasks; judge: photo-label-android pending (chunk 8) |
+| 3 | my medications | trunk | in-flight | 2 | e68ece5 merged (3f9223a); web flow run for real; skeptic: fail-open on load error, log leak, short-term self-DoS; back to builder |
 | 4 | extraction + AI adapter | trunk | in-flight | 2 | |
 | 6 | check flow | leaf | pending | 3 | |
 | 10 | welcome, sources, settings | leaf | pending | 3 | |
@@ -71,11 +71,24 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 
 - 2026-11-22 deps: pinned react-native-reanimated 4.3.1 / react-native-worklets 0.8.3 (Expo SDK 56 versions); npm had resolved 4.8.0/0.14.0 which fail Android builds on RN 0.85. Windows local Gradle builds need a short path (260-char CMake limit); EAS builds unaffected.
 
+- 2026-11-22 chunk 3: stored medication ingredients are forbidden network terms too. When a medication's
+  ingredient also appears on a label (e.g. niacin, potassium chloride), cloud extraction is refused and the check
+  falls back to on-device or text search. Constitution 1 outranks constitution 5's allowance for ingredient names.
+- 2026-11-22 Expo Router finds no routes when run from a worktree with a junctioned node_modules; judging and
+  real runs happen in the main checkout.
+
 ## Parked for the owner
 - Doses/timing inside verbatim source quotes (omega-3 "3–6 g/day", vitamin B6 "200 mg/day", vitamin E "400 IU/day",
   calcium/iron "within 4 hours", goldenseal "about 25 percent"). Orchestrator ruling meanwhile: quotes stay verbatim
   (ODS licence: unchanged), quoted and attributed; constitution 3 clarified to govern the app's own words. Owner may
   instead prefer dropping those rules or showing only the summary sentence.
+- Estradiol is in the VA:HS200 "birth control pills" expansion (St. John's wort, chamomile) because an oral
+  contraceptive contains it, so people on estradiol HRT also get that flag. Kept mechanically; owner or a
+  pharmacist decides whether to remove it by hand.
+- Contraceptive expansion leaves out ulipristal (Ella, emergency pill) via the hormone filter; and garlic's VA:BL110
+  "anticoagulants" class includes antiplatelets eptifibatide/tirofiban. Both kept mechanical pending owner.
+- "Other ingredients" excipients such as "calcium carbonate (coating)" are checked like actives (cautious extra
+  flag); DGL still flags licorice (NCCIH notes glycyrrhizin-free products differ). v2 candidates.
 - Rule-table gaps: NCCIH names no specific drug for turmeric, Asian ginseng, melatonin, probiotics (no rules).
   Class-only statements without a clean public class were skipped (niacin/antidiabetes, chamomile & valerian/sedatives,
   echinacea/immunosuppressants, vitamin E/chemotherapy, ashwagandha). The no-flag message says the list is incomplete.

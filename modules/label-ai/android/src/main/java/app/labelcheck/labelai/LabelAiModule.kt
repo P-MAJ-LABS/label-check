@@ -19,13 +19,16 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * The on-device output budget, in tokens. An extraction answer is a short JSON list of ingredient
- * names (`{"ingredients": [...]}`): even a 40-ingredient label is a few hundred tokens, so 512 has
- * room to spare. Kept modest on purpose: the on-device model's input and output share one token
- * capacity (about 4096 per request; ML Kit genai-prompt's getTokenLimit() fallback), so a small
- * output budget leaves the most room for label text (Remote Config `ondevice_max_chars`), and it
- * caps how long a runaway answer can keep the phone busy. The cloud model ignores OnDeviceConfig.
+ * names (`{"ingredients": [...]}`): a 40-ingredient label is a few hundred tokens, so 1024 fits it
+ * comfortably with room for long botanical names. Kept modest on purpose: the on-device model's
+ * input and output share one token capacity (about 4096 per request; ML Kit genai-prompt's
+ * getTokenLimit() fallback), and the input stays small through Remote Config
+ * `ondevice_max_chars`; a modest budget also caps how long a runaway answer keeps the phone busy.
+ * The cloud model ignores OnDeviceConfig. UNMEASURED: this value and the input budget must be
+ * measured together on the owner's Galaxy S26 Ultra (a long label must neither be refused nor
+ * have its answer cut off).
  */
-private const val ON_DEVICE_MAX_OUTPUT_TOKENS = 512
+private const val ON_DEVICE_MAX_OUTPUT_TOKENS = 1024
 
 /** Asks the cloud model for JSON output when the caller expects JSON (generate's responseJson). */
 private const val JSON_MIME_TYPE = "application/json"
@@ -139,18 +142,20 @@ class LabelAiModule : Module() {
 
     AsyncFunction("generate") Coroutine { target: String, prompt: String, system: String, cloudModel: String, responseJson: Boolean ->
       val mode = modeFor(target)
-      val response = try {
-        model(mode, cloudModel, system, responseJson).generateContent(prompt)
+      // Reading the answer is inside the try too: response.text can fail on a blocked or
+      // malformed answer, and every failure here must leave with a Contract code.
+      try {
+        val response = model(mode, cloudModel, system, responseJson).generateContent(prompt)
+        val text = response.text
+        if (text.isNullOrBlank()) {
+          throw LabelAiException(Contract.ERR_EMPTY_ANSWER, "The model returned no text (target $target)")
+        }
+        mapOf(Contract.RESULT_TEXT to text, Contract.RESULT_RAN_ON to ranOn(response.inferenceSource))
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
         throw generateError(target, e)
       }
-      val text = response.text
-      if (text.isNullOrBlank()) {
-        throw LabelAiException(Contract.ERR_EMPTY_ANSWER, "The model returned no text (target $target)")
-      }
-      mapOf(Contract.RESULT_TEXT to text, Contract.RESULT_RAN_ON to ranOn(response.inferenceSource))
     }
 
     AsyncFunction("recognizeText") Coroutine { imageUri: String ->

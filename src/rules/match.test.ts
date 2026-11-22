@@ -41,6 +41,27 @@ describe('matching', () => {
     expect(checkIngredients(['phytonadione'], [brandOnly]).flags.map((f) => f.rule.id)).toEqual(['vitamin-k-warfarin']);
   });
 
+  it("flags St. John's wort with a combination birth control pill stored by brand (Yaz)", () => {
+    const yaz = med('y1', 'Yaz (drospirenone / ethinyl estradiol)', ['drospirenone', 'ethinyl estradiol']);
+    const { flags } = checkIngredients(["St. John's wort 300 mg"], [yaz]);
+    expect(flags.map((f) => [f.rule.id, f.rule.rxClassId, f.drugIngredient, f.medicationId])).toEqual([
+      ['st-johns-wort-birth-control-pills', 'VA:HS200', 'drospirenone', 'y1'],
+    ]);
+    expect(flags[0]?.rule.sourceQuote).toContain('Birth control pills');
+  });
+
+  it('matches a salt form stored by the lexicon: Lithobid (lithium carbonate) with calcium', () => {
+    const lithobid = med('l1', 'Lithobid (lithium carbonate)', ['lithium carbonate']);
+    const { flags } = checkIngredients(['Calcium (as dicalcium phosphate) 200 mg'], [lithobid]);
+    expect(flags.map((f) => [f.rule.id, f.drugIngredient])).toEqual([['calcium-lithium', 'lithium carbonate']]);
+  });
+
+  it('matches a rule ester to a stored base name: garlic with dabigatran', () => {
+    const pradaxa = med('p1', 'Pradaxa (dabigatran)', ['dabigatran']);
+    const { flags } = checkIngredients(['Garlic bulb powder'], [pradaxa]);
+    expect(flags.map((f) => [f.rule.id, f.drugIngredient])).toEqual([['garlic-anticoagulants-aspirin', 'dabigatran']]);
+  });
+
   it('gives no flag for a pair no rule lists', () => {
     const result = checkIngredients(['Vitamin K2 (as menaquinone-7) 100 mcg'], [metformin]);
     expect(result.flags).toEqual([]);

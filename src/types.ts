@@ -17,6 +17,13 @@ export type StoredMedication = {
   addedAt: string;
 };
 
+/**
+ * A medication the person picked in the name search, before it is kept anywhere: a lexicon entry
+ * (its label, rxcui and ingredients) or a name not in the lexicon (`rxcui` null, `ingredients` []).
+ * The saved list and quick check's in-memory list both take these.
+ */
+export type MedicationChoice = Pick<StoredMedication, 'displayName' | 'rxcui' | 'ingredients'>;
+
 /** One entry of the bundled RxNorm lexicon (data/rxnorm-lexicon.json), searched on the phone. */
 export type LexiconEntry = {
   rxcui: string;

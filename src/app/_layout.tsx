@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { bootFirebase, startServices } from '../firebase';
+import { medicationStore } from '../meds';
 import { useFirstRunGate } from '../onboarding';
 import { useTheme } from '../theme';
 import { Banner, Screen } from '../ui';
@@ -10,6 +11,10 @@ import { Banner, Screen } from '../ui';
 // Evaluated when this module loads, before anything renders: the AI mode is decided (a release
 // build in twin mode refuses here) and App Check installation starts (constitution 5).
 const boot = bootFirebase();
+
+// Opened at load so every saved medication name is a forbidden network term before any screen can
+// send a request (constitution 1). A storage failure is held in the store and shown on My medications.
+medicationStore();
 
 /** The composition root: startup, theme, the first-run gate, and the route stack. */
 export default function RootLayout() {

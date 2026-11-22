@@ -30,9 +30,28 @@ describe('normaliseLabelIngredient (bundled table)', () => {
     ['CoQ10', 'coenzyme q10'],
     ['Folic Acid 400 mcg DFE', 'folate'],
     ['Pyridoxine HCl', 'vitamin b6'],
+    ['Ginkgo biloba leaf', 'ginkgo'],
+    ['Garlic bulb powder', 'garlic'],
+    ['Kava kava root', 'kava'],
+    ['Chamomile flower', 'chamomile'],
+    ['Rhodiola rosea root', 'rhodiola'],
+    ['Goldenseal root', 'goldenseal'],
+    ['Camellia sinensis leaf extract', 'green tea'],
+    ['Yohimbine HCl', 'yohimbe'],
+    ['DGL', 'licorice'],
+    ['Dicalcium phosphate', 'calcium'],
+    ['Hypericum perforatum aerial parts', "st. john's wort"],
+    ['Fish oil concentrate', 'omega-3 fatty acids'],
+    ['Licorice root', 'licorice'],
+    ['Ubiquinol', 'coenzyme q10'],
+    ['Zinc picolinate', 'zinc'],
+    ['Ferrous bisglycinate', 'iron'],
+    ['Potassium chloride', 'potassium'],
+    ['Methylcobalamin', 'vitamin b12'],
+    ['Niacinamide', 'niacin'],
   ])('%s → %s', (label, canonical) => expect(normaliseLabelIngredient(label)).toBe(canonical));
 
-  it.each(['Unobtainium', 'Turmeric', 'Beta-carotene', 'Vitamin', '', '250 mg'])('%s is not recognised', (label) => {
+  it.each(['Unobtainium', 'Turmeric', 'Beta-carotene', 'Vitamin', '', '250 mg', 'Magnesium stearate', 'Calcium stearate', 'Olive leaf extract', 'Coconut oil'])('%s is not recognised', (label) => {
     expect(normaliseLabelIngredient(label)).toBeNull();
   });
 });
