@@ -103,13 +103,6 @@ export type Extraction = ExtractedIngredients & {
 /** How the label's ingredients reached the check. */
 export type CheckInput = 'typed' | 'photo' | 'barcode';
 
-/** A check about to run (in memory only, never stored or sent). */
-export type CheckRequest = {
-  ingredients: string[];
-  input: CheckInput;
-  ranOn: RanOn;
-};
-
 /** One "Ask your pharmacist about …" card: a rule that matched a label ingredient and a medication. */
 export type CheckFlag = {
   rule: InteractionRule;

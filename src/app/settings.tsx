@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { ai, AiError, type ModelStatus } from '../ai';
+import { ai, AiError, aiErrorMessage, type ModelStatus } from '../ai';
 import { getConfig } from '../firebase';
 import { type Theme, useTheme } from '../theme';
 import { Banner, Button, Screen } from '../ui';
@@ -85,7 +85,7 @@ function useModel() {
     try {
       await ai.download(({ fraction }) => safeSet({ kind: 'known', status: 'downloading', progress: fraction }));
     } catch (error) {
-      const message = sentence(error, "The on-device model didn't finish downloading. Try again.");
+      const message = sentence(error, aiErrorMessage('ERR_DOWNLOAD_FAILED'));
       if (mounted.current) setDownloadError(message);
     }
     await refresh();

@@ -41,7 +41,12 @@ function firstOf<T>(items: T[]): T {
 
 describe('Sources screen', () => {
   const table = getRuleTable();
-  const first = table.rules.find((r) => r.id === 'biotin-anticonvulsants');
+  const first = firstOf(table.rules.filter((r) => r.id === 'biotin-anticonvulsants'));
+
+  it('has rules to show (the bundled table is not empty)', () => {
+    expect(table.rules.length).toBeGreaterThan(0);
+    expect(first.supplement).toBe('biotin');
+  });
 
   afterEach(() => {
     mockReviewed = false;
@@ -50,8 +55,6 @@ describe('Sources screen', () => {
 
   it('shows the version, the review notice, and a rule with its medicines, quote, source, link and date', async () => {
     await show();
-    expect(first).toBeDefined();
-    if (!first) return;
     expect(screen.getByText(new RegExp(`Rule table version ${table.version.replace(/\./g, '\\.')}, ${table.rules.length} rules`))).toBeTruthy();
     expect(screen.getByText(NOTICE)).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Biotin' })).toBeTruthy();

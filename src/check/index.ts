@@ -15,7 +15,7 @@ export {
   startCheck,
   useCheckFlow,
 } from './flow';
-export { NOTHING_TO_READ, READ_FAILED, readLabel, type ReadOutcome } from './read';
+export { labelDraft, NOTHING_TO_READ, READ_FAILED, readLabel, type ReadOutcome, setLabelDraft } from './read';
 export { type CheckOutcome, decideOutcome, type ListKind, useCheckOutcome } from './outcome';
 export {
   addedByPersonSentence,

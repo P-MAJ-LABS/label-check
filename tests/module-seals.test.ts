@@ -40,6 +40,8 @@ const SEALS: Seal[] = [
   { dir: 'ocr', publicEntries: ['index'] },
   // Platform pair scanner.native.tsx / scanner.web.tsx: only index picks the side.
   { dir: 'dsld', publicEntries: ['index'] },
+  // The camera permission flow, shared by the photo route and src/dsld's scanner.
+  { dir: 'camera', publicEntries: ['index'] },
 ];
 
 interface Boundary {
@@ -52,7 +54,7 @@ interface Boundary {
 
 const PURE_MATCHING = 'matching is pure code on the phone: no AI, no network (spec/architecture.md "Pipeline" step 3)';
 const MEDS_STAY = 'the medication list never reaches Firebase or an AI prompt (constitution 1)';
-const FEATURES = ['meds', 'rules', 'ai', 'extract', 'check', 'dsld', 'ocr', 'ui', 'app'];
+const FEATURES = ['meds', 'rules', 'ai', 'extract', 'check', 'dsld', 'ocr', 'camera', 'ui', 'app'];
 
 const FORBIDDEN: Boundary[] = [
   ...['net', 'ai', 'firebase', 'dsld', 'ocr', 'extract'].map((to) => ({ from: 'rules', to, why: PURE_MATCHING })),
@@ -81,6 +83,11 @@ const FORBIDDEN: Boundary[] = [
     from: 'dsld',
     to,
     why: 'the barcode lookup sends the barcode digits only and never sees the medication list (constitution 1, 5)',
+  })),
+  ...['meds', 'net', 'ai', 'firebase', 'extract', 'check', 'dsld', 'ocr'].map((to) => ({
+    from: 'camera',
+    to,
+    why: 'camera access knows no feature: src/dsld uses it, so it must not bring the medication list (or any sender) with it; the system-dialog pause is passed in',
   })),
   {
     from: 'extract',

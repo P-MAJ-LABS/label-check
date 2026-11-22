@@ -134,4 +134,15 @@ describe('Settings screen', () => {
     expect(screen.getByRole('button', { name: 'Download' })).toBeTruthy();
     expect(screen.queryByText(/ERR_/)).toBeNull();
   });
+
+  it("a download that fails with something other than an AiError says the adapter's download sentence", async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE = 'downloadable';
+    jest.spyOn(ai, 'download').mockRejectedValueOnce(new Error('socket closed'));
+    await show();
+    await fireEvent.press(screen.getByRole('button', { name: 'Download' }));
+    await act(async () => {});
+    expect(screen.getByText(new AiError('ERR_DOWNLOAD_FAILED').message)).toBeTruthy();
+    expect(screen.queryByText(/socket closed/)).toBeNull();
+  });
 });

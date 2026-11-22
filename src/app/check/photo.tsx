@@ -1,30 +1,36 @@
 /**
- * Check by label photo (spec/product.md done-list 4, flow 3). Android: ask for the camera, take a
- * photo, read its text on the phone (src/ocr, which deletes the photo), then read that text into
- * the check the photo was taken for (readLabel → src/extract) and review it. Web: label photos need
- * the Android app, so the screen offers typing or the barcode instead.
+ * Check by label photo (spec/product.md done-list 4, flow 3). Android: ask for the camera
+ * (src/camera), take a photo, read its text on the phone (src/ocr, which deletes the photo), then
+ * read that text into the check the photo was taken for (readLabel → src/extract) and review it.
+ * When reading it would need Google's cloud, the person first sees the text and decides: send it,
+ * use text search instead, or edit it on the type screen. Web: label photos need the Android app,
+ * so the screen offers typing or the barcode instead.
  */
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView } from 'expo-camera';
 import { useIsFocused, useRouter } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Linking, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
-import { getCheckFlow, readLabel } from '../../check';
+import { type CameraUse, useCameraAccess } from '../../camera';
+import { getCheckFlow, readLabel, type ReadOutcome, setLabelDraft } from '../../check';
 import { whileSystemDialog } from '../../meds';
 import { canReadPhotos, PHOTOS_NEED_ANDROID, readPhotoText } from '../../ocr';
 import { useTheme } from '../../theme';
 import { Banner, Button, Screen } from '../../ui';
 
 const TITLE = 'Scan label';
-const CAMERA_WHY =
-  'Label Check uses the camera to photograph the ingredients on a label. The photo is read on this phone and then deleted.';
-const CAMERA_OFF =
-  "Camera access is off for Label Check. Turn it on in your phone's settings to photograph a label, or type the ingredients instead.";
-const CAMERA_FAILED = "The photo couldn't be taken. Try again, or type the ingredients instead.";
+const PHOTOGRAPHING: CameraUse = {
+  purpose: 'photograph the ingredients on a label',
+  kept: 'The photo is read on this phone and then deleted.',
+  otherWay: 'type the ingredients instead',
+};
+const PHOTO_FAILED = "The photo couldn't be taken. Try again, or type the ingredients instead.";
 const CAMERA_NOT_STARTED = "The camera couldn't start. Close other camera apps and try again, or type the ingredients instead.";
-const SETTINGS_FAILED = "Settings couldn't be opened. Open them from your phone's home screen.";
-const ASK_FAILED = "The camera permission couldn't be asked for. Try again, or type the ingredients instead.";
 const READING = 'Reading label…';
+/** Security review M2: a label photo can carry a patient's name, so its text is shown before it is sent. */
+const CLOUD_QUESTION =
+  "Your phone can't read this label itself. To read it in Google's cloud, Label Check will send the text below. " +
+  "Check it doesn't include your name or other personal details.";
 /** Enough detail for text recognition (modules/label-ai decodes at most 2560 px); no EXIF is read or added. */
 const PICTURE_OPTIONS = { quality: 0.8, exif: false } as const;
 
@@ -63,59 +69,72 @@ function PhotoOnWeb() {
   );
 }
 
-type Phase = { kind: 'camera' } | { kind: 'busy'; reading: boolean } | { kind: 'failed'; message: string };
+type Phase =
+  | { kind: 'camera' }
+  | { kind: 'busy'; reading: boolean }
+  | { kind: 'failed'; message: string }
+  | { kind: 'consent'; text: string; checkId: number };
 
 function CameraCheck() {
-  const [permission, requestPermission, getPermission] = useCameraPermissions();
-  const [message, setMessage] = useState<string | null>(null);
-  const mounted = useMounted();
+  // The permission dialog sends the app to the background; quick check's list must survive it.
+  const camera = useCameraAccess(PHOTOGRAPHING, whileSystemDialog);
   const body = useBodyStyle();
   const router = useRouter();
   const typeInstead = (
     <Button label="Type ingredients instead" variant="secondary" onPress={() => router.replace('/check/type')} />
   );
 
-  // The hook reads the permission on mount only: read it again when the person returns (from Settings).
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (next) => {
-      if (next !== 'active') return;
-      getPermission().catch((error: unknown) => console.warn('[photo] reading the camera permission failed:', errorClass(error)));
-    });
-    return () => subscription.remove();
-  }, [getPermission]);
-
-  if (permission === null) {
+  if (camera.state === 'checking') {
     return (
       <Screen title={TITLE}>
         <ActivityIndicator accessibilityLabel="Getting the camera ready" />
       </Screen>
     );
   }
-  if (permission.granted) return <TakePhoto typeInstead={typeInstead} />;
+  if (camera.state === 'granted') return <TakePhoto typeInstead={typeInstead} />;
 
   // Android lets the app ask again after one refusal; only a refusal it may not ask past needs Settings.
-  const canAsk = permission.status === 'undetermined' || permission.canAskAgain;
-  const ask = () => {
-    setMessage(null);
-    // The permission dialog sends the app to the background; quick check's list must survive it.
-    whileSystemDialog(() => requestPermission()).catch((error: unknown) => {
-      console.warn('[photo] asking for the camera failed:', errorClass(error));
-      if (mounted.current) setMessage(ASK_FAILED);
-    });
-  };
-  const openSettings = () => {
-    setMessage(null);
-    Linking.openSettings().catch((error: unknown) => {
-      console.warn('[photo] opening settings failed:', errorClass(error));
-      if (mounted.current) setMessage(SETTINGS_FAILED);
-    });
-  };
+  const canAsk = camera.state !== 'denied-final';
   return (
     <Screen title={TITLE}>
-      <Text style={body}>{canAsk ? CAMERA_WHY : CAMERA_OFF}</Text>
-      {message !== null ? <Banner tone="notice" text={message} /> : null}
-      {canAsk ? <Button label="Allow camera" onPress={ask} /> : <Button label="Open settings" onPress={openSettings} />}
+      <Text style={body}>{camera.message}</Text>
+      {camera.error !== null ? <Banner tone="notice" text={camera.error} /> : null}
+      {canAsk ? (
+        <Button label="Allow camera" onPress={camera.ask} />
+      ) : (
+        <Button label="Open settings" onPress={camera.openSettings} />
+      )}
       {typeInstead}
+    </Screen>
+  );
+}
+
+/** The photo's text and the three ways on; nothing has been sent yet. */
+function CloudConsent(props: { text: string; onSend: () => void; onTextSearch: () => void; onEdit: () => void }) {
+  const theme = useTheme();
+  const body = useBodyStyle();
+  return (
+    <Screen title={TITLE}>
+      <Text style={body}>{CLOUD_QUESTION}</Text>
+      <Text
+        selectable
+        accessibilityLabel="Text that would be sent"
+        style={[
+          body,
+          {
+            padding: theme.space.m,
+            borderWidth: 1,
+            borderRadius: theme.radius.control,
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.surface,
+          },
+        ]}
+      >
+        {props.text}
+      </Text>
+      <Button label="Send to Google's cloud" onPress={props.onSend} />
+      <Button label="Use text search instead (no AI)" variant="secondary" onPress={props.onTextSearch} />
+      <Button label="Edit text first" variant="secondary" onPress={props.onEdit} />
     </Screen>
   );
 }
@@ -134,9 +153,20 @@ function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
     focusedNow.current = focused;
   }, [focused]);
 
+  /** Where a reading of the photo's text leads. */
+  const settle = (outcome: ReadOutcome, checkId: number) => {
+    if (!mounted.current) return;
+    if (outcome.ok === false) return setPhase({ kind: 'failed', message: outcome.message });
+    if (outcome.ok === 'needs-consent') return setPhase({ kind: 'consent', text: outcome.text, checkId });
+    setPhase({ kind: 'camera' });
+    // 'superseded': another check started meanwhile and this reading was dropped. Review is never
+    // pushed over a screen the person has moved on to.
+    if (outcome.ok === true && focusedNow.current) router.push('/check/review');
+  };
+
   const take = async () => {
     const view = camera.current;
-    if (view === null) return setPhase({ kind: 'failed', message: CAMERA_FAILED });
+    if (view === null) return setPhase({ kind: 'failed', message: PHOTO_FAILED });
     // The photo belongs to the check that is current when it is taken, and to no later one.
     const checkId = getCheckFlow().id;
     setPhase({ kind: 'busy', reading: false });
@@ -145,7 +175,7 @@ function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
       uri = (await view.takePictureAsync(PICTURE_OPTIONS)).uri;
     } catch (error) {
       console.warn('[photo] taking the photo failed:', errorClass(error));
-      if (mounted.current) setPhase({ kind: 'failed', message: CAMERA_FAILED });
+      if (mounted.current) setPhase({ kind: 'failed', message: PHOTO_FAILED });
       return;
     }
     if (mounted.current) setPhase({ kind: 'busy', reading: true });
@@ -155,15 +185,30 @@ function TakePhoto({ typeInstead }: { typeInstead: ReactNode }) {
     // Another check started meanwhile: its text is not read into it.
     if (getCheckFlow().id !== checkId) return setPhase({ kind: 'camera' });
     if (!photo.ok) return setPhase({ kind: 'failed', message: photo.message });
-    const outcome = await readLabel(photo.text, 'photo', checkId);
-    if (!mounted.current) return;
-    if (outcome.ok === false) return setPhase({ kind: 'failed', message: outcome.message });
-    setPhase({ kind: 'camera' });
-    // 'superseded': another check started meanwhile and this reading was dropped. Review is never
-    // pushed over a screen the person has moved on to.
-    if (outcome.ok === true && focusedNow.current) router.push('/check/review');
+    // A photo's text asks before it goes to the cloud (readLabel's default for 'photo').
+    settle(await readLabel(photo.text, 'photo', checkId), checkId);
   };
 
+  /** The person's answer: read exactly the text they saw, sending it (`allowed`) or not (`declined`). */
+  const answer = async (text: string, checkId: number, cloud: 'allowed' | 'declined') => {
+    setPhase({ kind: 'busy', reading: true });
+    settle(await readLabel(text, 'photo', checkId, cloud), checkId);
+  };
+
+  if (phase.kind === 'consent') {
+    const { text, checkId } = phase;
+    return (
+      <CloudConsent
+        text={text}
+        onSend={() => void answer(text, checkId, 'allowed')}
+        onTextSearch={() => void answer(text, checkId, 'declined')}
+        onEdit={() => {
+          setLabelDraft(text, checkId);
+          router.replace('/check/type');
+        }}
+      />
+    );
+  }
   if (phase.kind === 'failed') {
     return (
       <Screen title={TITLE}>

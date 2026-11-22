@@ -1,34 +1,51 @@
 /**
- * Label text → the check's reading (spec/product.md flow 5; photo text in chunk 8 comes the same
- * way). `extractIngredients` never rejects for an AI failure; anything else that goes wrong becomes
- * a sentence the person can act on (constitution 6).
+ * Label text → the check's reading (spec/product.md flow 3 and 5). `extractIngredients` never
+ * rejects for an AI failure; anything else that goes wrong becomes a sentence the person can act on
+ * (constitution 6). A photo's text reaches Google's cloud only after the person has seen it and
+ * agreed (`needs-consent`); typed text is the person's own and keeps going.
  */
-import { extractIngredients } from '../extract';
+import { type CloudUse, extractIngredients, needsCloudConsent } from '../extract';
 import type { CheckInput } from '../types';
 import { getCheckFlow, setReading } from './flow';
 
 /**
  * `superseded`: the person started another check while this label was being read; the reading was
- * dropped and the caller must not move on with it.
+ * dropped and the caller must not move on with it. `needs-consent`: nothing was read or sent; the
+ * screen shows `text` (exactly what the cloud would receive) and reads it again with the person's
+ * answer (`allowed` or `declined`).
  */
-export type ReadOutcome = { ok: true } | { ok: false; message: string } | { ok: 'superseded' };
+export type ReadOutcome =
+  | { ok: true }
+  | { ok: false; message: string }
+  | { ok: 'superseded' }
+  | { ok: 'needs-consent'; text: string };
 
-export const NOTHING_TO_READ = 'Type or paste the ingredients from the label first.';
+/** Label text waiting for the person to edit it on the type screen, for one check only. In memory. */
+let draft: { text: string; checkId: number } | null = null;
+
+export const NOTHING_TO_READ ='Type or paste the ingredients from the label first.';
 export const READ_FAILED = "The label couldn't be read. Try again, or check the text and try once more.";
 
 /**
  * Reads label text into check `checkId`: by default the check that is current now; an input that
  * captured the label earlier (a photo, read on the phone first) passes the id it took at capture, so
  * a label from a check the person has since left is dropped. On success the review screen has a list.
+ * `cloud` defaults to asking first for a photo and to allowed for typed text.
  */
 export async function readLabel(
   labelText: string,
   input: Exclude<CheckInput, 'barcode'>,
   checkId: number = getCheckFlow().id,
+  cloud: CloudUse = input === 'photo' ? 'ask' : 'allowed',
 ): Promise<ReadOutcome> {
   if (labelText.trim() === '') return { ok: false, message: NOTHING_TO_READ };
+  // A draft is for the next read only: once any label is read, it is not kept.
+  draft = null;
   try {
-    const extraction = await extractIngredients(labelText);
+    const extraction = await extractIngredients(labelText, { cloud });
+    if (needsCloudConsent(extraction)) {
+      return getCheckFlow().id === checkId ? { ok: 'needs-consent', text: extraction.labelText } : { ok: 'superseded' };
+    }
     const kept = setReading({
       input,
       ingredients: extraction.ingredients,
@@ -43,4 +60,18 @@ export async function readLabel(
     console.error('[check] reading the label failed:', error instanceof Error ? error.name : typeof error);
     return { ok: false, message: READ_FAILED };
   }
+}
+
+/** Hands `text` to the type screen to edit before anything reads it ("Edit text first"). */
+export function setLabelDraft(text: string, checkId: number = getCheckFlow().id): void {
+  draft = { text, checkId };
+}
+
+/** The text to start the type screen with: the draft for the current check, else empty. */
+export function labelDraft(): string {
+  if (draft === null || draft.checkId !== getCheckFlow().id) {
+    draft = null;
+    return '';
+  }
+  return draft.text;
 }
