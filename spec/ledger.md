@@ -60,6 +60,9 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 12a | security hardening | trunk | green | 6 | d94bee4+4c92183 merged (9010802): analytics excluded + off, secret patterns, config allow-list (gemini-3.5-flash-lite default) and clamps, disclaimer versioning, blocked permissions; L3 parked |
 | 12b | quality + photo cloud consent | leaf | green | 6 | 4d47aae merged; photo consent before cloud, src/camera hook, single amount stripper, dead exports gone, vacuous tests fixed; web run; Kotlin/Java compile ok (full APK blocked by path length in scratch) |
 | 11 | privacy proof | trunk | green | 5 | c5f684d merged; 20 end-to-end tests on both platforms; mutation-proven (store registration off → 12 fail; prompt guard off → 12 fail); no hole found |
+| 13a | rule-table integrity | trunk | in-flight | 7 | auditor F1-F3, F7 |
+| 13b | privacy guard, cross-tab, reading timeouts | trunk | in-flight | 7 | hostile + unlucky |
+| 13c | barcode errors, display, storage messages | leaf | in-flight | 7 | hostile + unlucky |
 
 ## Decisions (engineering, made by the orchestrator)
 - 2026-11-21 rule table: a rule exists for a (supplement, drug) pair only when the drug is listed under that
@@ -147,5 +150,12 @@ cinnamon (NCCIH).
   permission re-ask, consent screen, real DSLD lookup, quick-check clears on background; 16k logcat lines contain
   no medication name. Issue: when a cloud answer has no ingredients the reason says it "couldn't be used" → 13b.
   The owner's physical phone was connected and was not touched.
+
+- 2026-11-22 break-it (unlucky): HIGH network drop on one DSLD label fetch reported as "not found"; HIGH label
+  reading has no timeout/cancel; MEDIUM blocked store shows "None saved yet" and blames the label; MEDIUM odd DSLD
+  entries dropped silently; LOW SQLite-open failure advice can't work; LOW storage-full advice. Held: DSLD 30 s
+  deadline and Cancel, disclaimer save failure, no-AI fallback, fail-closed result, reload mid-flow.
+- Break-it fixes in flight: 13a (rule table integrity), 13b (privacy guard, cross-tab, reading timeouts),
+  13c (barcode errors, display sanitising, storage messages).
 
 ## v2 list
