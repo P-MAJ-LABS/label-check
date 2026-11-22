@@ -1,0 +1,52 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { MedSearch, SEARCH_DEBOUNCE_MS } from './MedSearch';
+
+async function typeName(text: string) {
+  await fireEvent.changeText(screen.getByLabelText('Medication name'), text);
+  await act(async () => {
+    jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+  });
+}
+
+describe('MedSearch', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('suggests from the bundled list once typing settles, and picks a generic', async () => {
+    const onPick = jest.fn();
+    await render(<MedSearch onPick={onPick} />);
+    await fireEvent.changeText(screen.getByLabelText('Medication name'), 'warf');
+    expect(screen.queryByRole('button', { name: 'warfarin' })).toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'warfarin' }));
+    expect(onPick).toHaveBeenCalledWith({ displayName: 'warfarin', rxcui: expect.any(String), ingredients: ['warfarin'] });
+    expect(screen.getByLabelText('Medication name')).toHaveProp('value', '');
+  });
+
+  it('shows a brand as "Brand (generic)" and picks it with its ingredients', async () => {
+    const onPick = jest.fn();
+    await render(<MedSearch onPick={onPick} />);
+    await typeName('Lanox');
+    await fireEvent.press(screen.getByRole('button', { name: 'Lanoxin (digoxin)' }));
+    expect(onPick).toHaveBeenCalledWith({ displayName: 'Lanoxin (digoxin)', rxcui: expect.any(String), ingredients: ['digoxin'] });
+  });
+
+  it('offers to save a name that is not in the list, with no rxcui and no ingredients', async () => {
+    const onPick = jest.fn();
+    await render(<MedSearch onPick={onPick} />);
+    await typeName('  zzqx ');
+    expect(screen.getByText(/can't be checked/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save as not recognised' }));
+    expect(onPick).toHaveBeenCalledWith({ displayName: 'zzqx', rxcui: null, ingredients: [] });
+  });
+
+  it('does not offer "not recognised" while there are suggestions or nothing typed', async () => {
+    await render(<MedSearch onPick={jest.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Save as not recognised' })).toBeNull();
+    await typeName('warf');
+    expect(screen.queryByRole('button', { name: 'Save as not recognised' })).toBeNull();
+  });
+});
