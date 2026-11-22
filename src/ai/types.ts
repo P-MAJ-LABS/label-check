@@ -16,7 +16,7 @@ export type DownloadProgress = { fraction: number | null };
 
 export type GenerateRequest = {
   target: AiTarget;
-  /** System instruction: what to do and the vocabulary. Holds no label or medication data. */
+  /** System instruction: the task only. Holds no supplement, drug, label or medication names. */
   system: string;
   /** The user part: the label text only (spec/architecture.md "Pipeline" step 2). */
   prompt: string;
@@ -34,8 +34,8 @@ export interface AiAdapter {
   /** Downloads the on-device model; resolves when done. A generate call never starts a download. */
   download(onProgress?: (progress: DownloadProgress) => void): Promise<void>;
   /**
-   * One call on `request.target`. Refused before sending (ERR_PROMPT_REFUSED) when the prompt
-   * text contains a registered forbidden term (src/net). Rejects ERR_WRONG_TARGET when the
+   * One call on `request.target`. Refused before sending (ERR_PROMPT_REFUSED) when the system or
+   * prompt text contains a registered forbidden term (src/net). Rejects ERR_WRONG_TARGET when the
    * SDK reports a different inference source than the one asked for.
    */
   generate(request: GenerateRequest): Promise<GenerateResult>;
