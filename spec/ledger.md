@@ -49,7 +49,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 0 | foundation | foundation | green | 0 | ca6490a; check re-run by orchestrator; 8 gate probes failed as expected |
 | 1 | rule table | trunk | in-flight | 1 | 9edfcaa merged (0fa8c22): 77 rules, 35 supplements; HS200 follow-up merged (d142735); skeptic: salt-form misses (Lithobid), botanical label strings unrecognised; back to builder |
 | 2 | medication lexicon | trunk | in-flight | 1 | eaab639 merged; skeptic: pill brands missing, must-have test absent; back to builder |
-| 5 | native module | trunk | in-flight | 1 | 90326ea merged (a928b01); debug APK built (x86_64, short path); skeptic: OCR errors not all coded, contract test not behavioural; back to builder |
+| 5 | native module | trunk | green | 1 | 90326ea + rework 8d20f3d merged; skeptic findings fixed, 13 mutations caught; debug APK builds with no skipped tasks; judge: photo-label-android pending (chunk 8) |
 | 3 | my medications | trunk | in-flight | 2 | started on lexicon API (stable) while chunk 2 data fix runs |
 | 4 | extraction + AI adapter | trunk | in-flight | 2 | |
 | 6 | check flow | leaf | pending | 3 | |
