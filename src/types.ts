@@ -74,6 +74,24 @@ export type ExtractedIngredients = {
   ranOn: RanOn;
 };
 
+/**
+ * What reading label text produced (src/extract): the names, where the reading ran, and why it
+ * fell back when it did. `ingredients` is in label order, without duplicates: each name is the
+ * rule table's canonical supplement name when it normalises to one, otherwise as the label wrote it.
+ */
+export type Extraction = ExtractedIngredients & {
+  /** Canonical supplement names found (a subset of `ingredients`). */
+  recognised: string[];
+  /** Names not in the rule table's vocabulary, as written: kept, never guessed into it. */
+  unrecognised: string[];
+  /**
+   * A sentence for the person when the reading did not run where it was meant to (on device first),
+   * e.g. "The on-device model isn't available on this phone, so the label was read in Google's
+   * cloud." Null when the on-device model read it, or when there was no text to read.
+   */
+  fallbackReason: string | null;
+};
+
 /** How the label's ingredients reached the check. */
 export type CheckInput = 'typed' | 'photo' | 'barcode';
 
