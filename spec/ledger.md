@@ -54,7 +54,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 4 | extraction + AI adapter | trunk | green | 2 | d13acd9 + rework e40f919 merged; grounding, full-text vocabulary scan, normalised guard, no vocabulary in prompts; 385 tests |
 | 6 | check flow | leaf | green | 3 | db6415e + rework 37010a5 merged; 8 skeptic findings fixed with tests; browser pass of empty/unrecognised/hand-edit cases |
 | 10 | welcome, sources, settings | leaf | green | 3 | 7b25e3b + rework 60559c2 merged; no protected-screen mount before ack (test proven to fail on old layout); cloud-aware wording; save-failure notice |
-| 7 | barcode | leaf | in-flight | 4 | ea36771 merged; skeptic: privacy holds; UPC-E unexpanded, scanner live while unfocused, permission detour, no overall deadline; back to builder |
+| 7 | barcode | leaf | green | 4 | 76bd107 + rework cc4c0ea merged; privacy held under skeptic; UPC-E expansion, focus-gated scanner, permission re-ask via whileSystemDialog, 30 s deadline + cancel; live DSLD re-run |
 | 8 | label photo | leaf | in-flight | 4 | 2b89b16 merged; back to builder for stale photo, superseded handling, permission re-ask + whileSystemDialog, focus |
 | 9 | quick check | leaf | green | 4 | a58905b + rework 746c899 merged; privacy held under skeptic; whileSystemDialog pause; real-navigator tests mutation-checked; real tab-switch on web not yet observed (judge) |
 | 11 | privacy proof | trunk | in-flight | 5 | started with chunk 7 rework in flight (dsld request code stable) |
