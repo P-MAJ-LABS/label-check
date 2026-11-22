@@ -61,7 +61,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 12b | quality + photo cloud consent | leaf | green | 6 | 4d47aae merged; photo consent before cloud, src/camera hook, single amount stripper, dead exports gone, vacuous tests fixed; web run; Kotlin/Java compile ok (full APK blocked by path length in scratch) |
 | 11 | privacy proof | trunk | green | 5 | c5f684d merged; 20 end-to-end tests on both platforms; mutation-proven (store registration off → 12 fail; prompt guard off → 12 fail); no hole found |
 | 13a | rule-table integrity | trunk | green | 7 | adb41e0 merged; table 2026-11-21.4: 61 quotes gap-marked, drug coverage checked vs quote/brand/salt/class snapshots (8 classes captured live), every rule reaches Sources; old checker passed all 3 mutations, new one fails them |
-| 13b | privacy guard, cross-tab, reading timeouts | trunk | in-flight | 7 | hostile + unlucky |
+| 13b | privacy guard, cross-tab, reading timeouts | trunk | green | 7 | 68209ab merged; two-tab leak test failed on old store, passes now; whole-word guard scanned against 10k lexicon terms; deadlines 20 s/30 s + cancel |
 | 13c | barcode errors, display, storage messages | leaf | green | 7 | ffbbaf6 merged; 16 new tests fail on the old code; display-only sanitising (matching unchanged) |
 
 ## Decisions (engineering, made by the orchestrator)
