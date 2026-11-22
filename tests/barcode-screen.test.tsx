@@ -4,7 +4,8 @@
  * and Remote Config switching lookups off. Jest resolves the scanner pair to its Android side.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import type { ReactElement } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ScanBarcodeRoute from '../src/app/check/barcode';
@@ -28,30 +29,58 @@ jest.mock('../src/firebase', () => {
 
 type Permission = { granted: boolean; canAskAgain: boolean; status: 'granted' | 'denied' | 'undetermined' };
 let mockPermission: Permission = { granted: true, canAskAgain: true, status: 'granted' };
-const mockScan: { current: ((result: { data: string }) => void) | null } = { current: null };
+type ScanEvent = { data: string; type: string };
+const mockScan: { current: ((result: ScanEvent) => void) | null } = { current: null };
+const mockRequestPermission = jest.fn(async () => mockPermission);
+const mockGetPermission = jest.fn(async () => mockPermission);
 jest.mock('expo-camera', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    useCameraPermissions: () => [mockPermission, jest.fn()],
-    CameraView: ({ onBarcodeScanned }: { onBarcodeScanned: (result: { data: string }) => void }) => {
+    useCameraPermissions: () => [mockPermission, mockRequestPermission, mockGetPermission],
+    CameraView: ({ onBarcodeScanned }: { onBarcodeScanned: (result: ScanEvent) => void }) => {
       mockScan.current = onBarcodeScanned;
       return <View testID="camera" />;
     },
   };
 });
 
+const mockWhileSystemDialog = jest.fn(<T,>(dialog: () => Promise<T>) => dialog());
+jest.mock('../src/meds', () => ({
+  ...jest.requireActual<typeof import('../src/meds')>('../src/meds'),
+  whileSystemDialog: <T,>(dialog: () => Promise<T>) => mockWhileSystemDialog(dialog),
+}));
+
+// Focus as expo-router reports it: useFocusEffect runs its effect while focused and cleans up on blur.
+let mockFocused = true;
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockPush }) }));
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+  return {
+    useRouter: () => ({ push: mockPush, replace: mockPush }),
+    useIsFocused: () => mockFocused,
+    useFocusEffect: (effect: () => undefined | (() => void)) => {
+      const focused = mockFocused;
+      useEffect(() => (focused ? effect() : undefined), [effect, focused]);
+    },
+  };
+});
 
 const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
+const tree = (): ReactElement => (
+  <SafeAreaProvider initialMetrics={METRICS}>
+    <ScanBarcodeRoute />
+  </SafeAreaProvider>
+);
+
 async function renderScreen(): Promise<void> {
-  const tree: ReactNode = (
-    <SafeAreaProvider initialMetrics={METRICS}>
-      <ScanBarcodeRoute />
-    </SafeAreaProvider>
-  );
-  await render(tree);
+  await render(tree());
+}
+
+/** Moves focus away from (or back to) the screen, as pushing or popping a screen above it does. */
+async function setFocused(focused: boolean): Promise<void> {
+  mockFocused = focused;
+  await screen.rerender(tree());
 }
 
 async function typeAndLookUp(number: string): Promise<void> {
@@ -67,6 +96,11 @@ beforeEach(() => {
   process.env.EXPO_PUBLIC_DSLD_MODE = 'twin';
   mockLookupsEnabled = true;
   mockPermission = { granted: true, canAskAgain: true, status: 'granted' };
+  mockFocused = true;
+  mockScan.current = null;
+  mockRequestPermission.mockClear();
+  mockGetPermission.mockClear();
+  mockWhileSystemDialog.mockClear();
   mockPush.mockReset();
   fetchMock.mockReset();
   jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock);
@@ -109,9 +143,71 @@ describe('barcode screen', () => {
     await renderScreen();
     expect(screen.getByTestId('camera')).toBeTruthy();
     await act(async () => {
-      mockScan.current?.({ data: '0000000000031' });
+      mockScan.current?.({ data: '0000000000031', type: 'ean13' });
     });
     expect(screen.getByText('Twin Plain Fish Oil')).toBeTruthy();
+  });
+
+  it('while another screen is on top, the camera is off and a late scan event does nothing; refocus scans again', async () => {
+    await renderScreen();
+    const staleHandler = mockScan.current;
+    await setFocused(false);
+    expect(screen.queryByTestId('camera')).toBeNull();
+    await act(async () => {
+      staleHandler?.({ data: '0000000000031', type: 'ean13' });
+    });
+    expect(screen.queryByText('Twin Plain Fish Oil')).toBeNull();
+    expect(screen.queryByText('Looking up…')).toBeNull();
+
+    await setFocused(true);
+    expect(screen.getByTestId('camera')).toBeTruthy();
+    await act(async () => {
+      mockScan.current?.({ data: '0000000000031', type: 'ean13' });
+    });
+    expect(screen.getByText('Twin Plain Fish Oil')).toBeTruthy();
+  });
+
+  it('a scanned UPC-E is expanded to its UPC-A before the search', async () => {
+    process.env.EXPO_PUBLIC_DSLD_MODE = '';
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ hits: [] }), { status: 200 }));
+    await renderScreen();
+    await act(async () => {
+      mockScan.current?.({ data: '01234565', type: 'upc_e' });
+    });
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('q=%220+12345+00006+5%22&');
+    expect(screen.getByText(NOT_FOUND)).toBeTruthy();
+  });
+
+  it('a typed number may carry a UPC / EAN label and dashes', async () => {
+    await renderScreen();
+    await typeAndLookUp('UPC-A: 0000-0000-0001-7');
+    expect(screen.getByText('Twin Vitamin K2 Plus')).toBeTruthy();
+  });
+
+  it('Cancel stops a lookup in flight and goes back to the number field', async () => {
+    process.env.EXPO_PUBLIC_DSLD_MODE = '';
+    fetchMock.mockImplementation((_url, init) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    }));
+    await renderScreen();
+    await typeAndLookUp('669439857311');
+    expect(screen.getByText('Looking up…')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Cancel'));
+    await act(async () => undefined);
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(screen.getByText('Look up')).toBeTruthy();
+    expect(screen.queryByText(UNREACHABLE)).toBeNull();
+  });
+
+  it('leaving the screen mid-lookup aborts its requests', async () => {
+    process.env.EXPO_PUBLIC_DSLD_MODE = '';
+    fetchMock.mockImplementation((_url, init) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    }));
+    await renderScreen();
+    await typeAndLookUp('669439857311');
+    await screen.unmount();
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
   });
 
   it('not found: says so and offers the label photo or typing', async () => {
@@ -166,13 +262,37 @@ describe('barcode screen', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('camera denied: plain explanation, Open settings, Type the number instead', async () => {
+  it('camera denied for good: plain explanation, Open settings, Type the number instead', async () => {
     mockPermission = { granted: false, canAskAgain: false, status: 'denied' };
     await renderScreen();
     expect(screen.getByText(/can't use the camera/)).toBeTruthy();
     expect(screen.getByText('Open settings')).toBeTruthy();
+    expect(screen.queryByText('Allow camera')).toBeNull();
     await fireEvent.press(screen.getByText('Type the number instead'));
     expect(screen.queryByText('Open settings')).toBeNull();
     expect(screen.getByLabelText('Type the barcode number')).toBeTruthy();
+  });
+
+  it('camera denied but askable again: Allow camera asks again (through whileSystemDialog), no Open settings', async () => {
+    mockPermission = { granted: false, canAskAgain: true, status: 'denied' };
+    await renderScreen();
+    expect(screen.queryByText('Open settings')).toBeNull();
+    expect(screen.getByText('Type the number instead')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Allow camera'));
+    expect(mockWhileSystemDialog).toHaveBeenCalledTimes(1);
+    expect(mockRequestPermission).toHaveBeenCalledTimes(1);
+  });
+
+  it('coming back to the app (from Settings) re-reads the camera permission', async () => {
+    const listeners: ((state: AppStateStatus) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      listeners.push(listener);
+      return { remove: () => undefined };
+    });
+    mockPermission = { granted: false, canAskAgain: false, status: 'denied' };
+    await renderScreen();
+    expect(mockGetPermission).not.toHaveBeenCalled();
+    await act(async () => listeners.forEach((listener) => listener('active')));
+    expect(mockGetPermission).toHaveBeenCalled();
   });
 });

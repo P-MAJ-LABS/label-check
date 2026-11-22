@@ -3,12 +3,12 @@
  * found product's ingredients to the check flow. Every failure is a sentence the person can act on
  * (constitution 6); a raw error code is never shown.
  */
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getCheckFlow, setReading } from '../check';
 import { getConfig } from '../firebase';
 import { normaliseLabelIngredient } from '../rules';
-import { barcodeDigits } from './barcode';
+import { barcodeDigits, lookupDigits, type Symbology } from './barcode';
 import { lookupBarcode } from './lookup';
 import { type DsldProduct, DsldError } from './types';
 
@@ -56,17 +56,30 @@ export function useBarcodeLookup() {
   const [state, setState] = useState<LookupState>({ status: 'idle' });
   // A lookup that finishes after a newer one started (or after reset) is ignored.
   const latest = useRef(0);
+  // The running lookup's controller: cancel, reset and leaving the screen stop its requests.
+  const running = useRef<AbortController | null>(null);
 
-  const lookUp = useCallback((typedOrScanned: string) => {
+  const stop = useCallback(() => {
+    latest.current += 1;
+    running.current?.abort();
+    running.current = null;
+  }, []);
+
+  useEffect(() => stop, [stop]);
+
+  const lookUp = useCallback((typedOrScanned: string, symbology?: Symbology) => {
     const digits = barcodeDigits(typedOrScanned);
     if (digits === null) {
       setState({ status: 'invalid' });
       return;
     }
-    const run = ++latest.current;
+    stop();
+    const run = latest.current;
+    const controller = new AbortController();
+    running.current = controller;
     const checkId = getCheckFlow().id;
     setState({ status: 'looking' });
-    lookupBarcode(digits).then(
+    lookupBarcode(lookupDigits(digits, symbology), controller.signal).then(
       (result) => {
         if (run !== latest.current) return;
         setState(
@@ -82,12 +95,13 @@ export function useBarcodeLookup() {
         setState({ status: 'failed', message: failureMessage(error) });
       },
     );
-  }, []);
+  }, [stop]);
 
+  /** Back to the number field; a running lookup is stopped (the "Cancel" button, "Try another number"). */
   const reset = useCallback(() => {
-    latest.current += 1;
+    stop();
     setState({ status: 'idle' });
-  }, []);
+  }, [stop]);
 
   return { state, lookUp, reset };
 }
