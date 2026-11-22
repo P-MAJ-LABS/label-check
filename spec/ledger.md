@@ -59,7 +59,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 9 | quick check | leaf | green | 4 | a58905b + rework 746c899 merged; privacy held under skeptic; whileSystemDialog pause; real-navigator tests mutation-checked; real tab-switch on web not yet observed (judge) |
 | 12a | security hardening | trunk | in-flight | 6 | from security review |
 | 12b | quality + photo cloud consent | leaf | in-flight | 6 | from quality sweep + security M2 |
-| 11 | privacy proof | trunk | in-flight | 5 | started with chunk 7 rework in flight (dsld request code stable) |
+| 11 | privacy proof | trunk | green | 5 | c5f684d merged; 20 end-to-end tests on both platforms; mutation-proven (store registration off → 12 fail; prompt guard off → 12 fail); no hole found |
 
 ## Decisions (engineering, made by the orchestrator)
 - 2026-11-21 rule table: a rule exists for a (supplement, drug) pair only when the drug is listed under that
@@ -120,5 +120,9 @@ cinnamon (NCCIH).
   carries a patient name) → decided: a photo's text goes to the cloud only after the person confirms it (12b).
   Low: secret-scan patterns, Remote Config bounds/allow-list, acknowledgement tied to disclaimer version,
   decode-uri-component override, Android blockedPermissions (12a). History clean of secrets.
+
+- 2026-11-22 chunk 11 notes: src/net does not refuse requests made before any store registers; safe because
+  _layout opens the saved store at module load before any screen can make a request. "Read the source" links reveal
+  to the browser which fact sheet was opened (public URL, no medication name) — product note for the owner.
 
 ## v2 list
