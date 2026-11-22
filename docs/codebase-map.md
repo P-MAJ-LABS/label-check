@@ -5,7 +5,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 16 modules · 0 with no importer · 101 non-test source files · 3 loose files at the source root · 0 oversized · 3 nearing the size cap · 0 names declared in more than one root · 11 names exported from more than one file.
+**Totals:** 16 modules · 0 with no importer · 102 non-test source files · 3 loose files at the source root · 0 oversized · 3 nearing the size cap · 0 names declared in more than one root · 11 names exported from more than one file.
 
 ## Modules
 
@@ -24,7 +24,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 | `modules/label-ai/` *(entrypoint)* | 2 | 4 | M |  |
 | `src/onboarding/` | 2 | 5 | S |  |
 | `src/dsld/` | 1 | 10 | M |  |
-| `src/extract/` | 1 | 5 | M |  |
+| `src/extract/` | 1 | 6 | M |  |
 | `src/ocr/` | 1 | 5 | S |  |
 | `src/app/` *(entrypoint)* | 0 | 12 | L |  |
 
@@ -71,7 +71,7 @@ None.
 
 In the warning band (a file over 320 code lines, a function over 60), largest first. Before adding to one, find the job that grew and move it to a module named after that job; comments are free, so never cut them to fit.
 
-- `src/app/check/photo.tsx#TakePhoto` — 70+ own code lines (cap 100)
+- `src/app/check/photo.tsx#TakePhoto` — 80+ own code lines (cap 100)
 - `src/app/check/barcode.tsx#ScanBarcodeRoute` — 60+ own code lines (cap 100)
 - `src/ui/MedSearch.tsx#MedSearch` — 60+ own code lines (cap 100)
 
@@ -101,4 +101,4 @@ The same name exported from two files of one root: one owner and imports, or two
 
 "Mirrors X", "same as", "keep in sync": a coupling written down instead of tested. Each is a candidate for a shared module or a test.
 
-None.
+- `src/meds/storeTypes.ts`
