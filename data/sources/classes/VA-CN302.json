@@ -1,0 +1,24 @@
+{
+  "classId": "VA:CN302",
+  "className": "BENZODIAZEPINE DERIVATIVE SEDATIVES/HYPNOTICS",
+  "retrieved": "2026-11-21",
+  "url": "https://rxnav.nlm.nih.gov/REST/rxclass/classMembers.json?classId=CN302&relaSource=VA&rela=has_VAclass",
+  "method": "Every product in the class; members are their RxNorm ingredients (https://rxnav.nlm.nih.gov/REST/rxcui/{product rxcui}/related.json?tty=IN), combination products included.",
+  "productCount": 85,
+  "members": [
+    "alprazolam",
+    "chlordiazepoxide",
+    "clonazepam",
+    "clorazepate",
+    "diazepam",
+    "estazolam",
+    "flurazepam",
+    "lorazepam",
+    "midazolam",
+    "oxazepam",
+    "quazepam",
+    "remimazolam",
+    "temazepam",
+    "triazolam"
+  ]
+}

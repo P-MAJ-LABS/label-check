@@ -15,6 +15,7 @@
  * whether it changed each time src/net asks for the terms.
  */
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 
 import { BLOCK_ALL_REQUESTS, registerForbiddenTerms } from '../net';
 import type { MedicationChoice, StoredMedication } from '../types';
@@ -28,6 +29,11 @@ export type MedicationsSnapshot = {
   loadError: string | null;
   /** How many saved records could not be read; they are not listed, and "Remove all" clears them. */
   unreadable: number;
+  /**
+   * True when the storage could not even be opened: "Remove all" would fail too, so it is not
+   * offered, and `loadError` says to restart (or reinstall) instead. Left out otherwise.
+   */
+  storageUnavailable?: true;
 };
 
 /**
@@ -214,20 +220,62 @@ function unavailableBackend(cause: unknown): MedicationBackend {
   return { loadAll: fail, insert: async () => fail(), remove: async () => fail(), removeAll: async () => fail(), newId: fail };
 }
 
-function openBackend(): MedicationBackend {
+/** When the storage can't be opened, Remove all can't run either: the advice is to restart, then reinstall. */
+const STORAGE_UNAVAILABLE =
+  "Your saved medications can't be read on this phone right now, so Label Check isn't sending anything over the " +
+  'network. ' +
+  (Platform.OS === 'web'
+    ? 'Close Label Check completely and open it again. If this keeps happening, check that this browser lets sites store data.'
+    : 'Close Label Check completely and open it again. If this keeps happening, reinstall the app.');
+
+/**
+ * A store over storage that could not be opened at all: it fails closed like any unreadable list
+ * (every request blocked, every write rejects), and its snapshot says Remove all can't help.
+ */
+function unavailableStore(cause: unknown): MedicationStore {
+  const store = createMedicationStore(unavailableBackend(cause));
+  const snapshot: MedicationsSnapshot = { ...store.getSnapshot(), loadError: STORAGE_UNAVAILABLE, storageUnavailable: true };
+  return { ...store, getSnapshot: () => snapshot };
+}
+
+/** Opens the platform's storage (`open`) and a store over it; storage that won't open gives `unavailableStore`. */
+export function openMedicationStore(open: () => MedicationBackend = openMedicationBackend): MedicationStore {
+  let backend: MedicationBackend;
   try {
-    return openMedicationBackend();
+    backend = open();
   } catch (error) {
-    return unavailableBackend(error);
+    return unavailableStore(error);
   }
+  return createMedicationStore(backend);
 }
 
 let appStore: MedicationStore | null = null;
 
 /** The app's one medication store, opened on first use. The root layout opens it at startup. */
 export function medicationStore(): MedicationStore {
-  appStore ??= createMedicationStore(openBackend());
+  appStore ??= openMedicationStore();
   return appStore;
+}
+
+/** Adding a medication when the phone's storage is full. */
+export const STORAGE_FULL =
+  "This phone's storage is full, so that medication couldn't be saved. Free up some space and try again, or use quick check for now.";
+
+/**
+ * True when a failed write failed because storage is full: localStorage's QuotaExceededError on
+ * web, SQLITE_FULL ("database or disk is full") on Android. Looks through `cause` too. The
+ * message is only tested here, never logged or shown.
+ */
+export function isStorageFull(error: unknown): boolean {
+  // Not `instanceof Error`: a DOMException is not an Error in every engine.
+  let current: unknown = error;
+  for (let depth = 0; typeof current === 'object' && current !== null && depth < 5; depth += 1) {
+    const { name, message, cause }: { name?: unknown; message?: unknown; cause?: unknown } = current;
+    if (name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED') return true;
+    if (typeof message === 'string' && /SQLITE_FULL|database or disk is full/i.test(message)) return true;
+    current = cause;
+  }
+  return false;
 }
 
 /** The saved list, any load error and the unreadable count; re-renders when they change. */

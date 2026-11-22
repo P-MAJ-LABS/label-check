@@ -1,0 +1,14 @@
+{
+  "classId": "VA:CN602",
+  "className": "MONAMINE OXIDASE INHIBITOR ANTIDEPRESSANTS",
+  "retrieved": "2026-11-21",
+  "url": "https://rxnav.nlm.nih.gov/REST/rxclass/classMembers.json?classId=CN602&relaSource=VA&rela=has_VAclass",
+  "method": "Every product in the class; members are their RxNorm ingredients (https://rxnav.nlm.nih.gov/REST/rxcui/{product rxcui}/related.json?tty=IN), combination products included.",
+  "productCount": 6,
+  "members": [
+    "isocarboxazid",
+    "phenelzine",
+    "selegiline",
+    "tranylcypromine"
+  ]
+}

@@ -19,6 +19,7 @@ import {
   useCheckFlow,
   useCheckOutcome,
 } from '../check';
+import { displayNames, displayText } from '../ingredients';
 import { type Theme, useTheme } from '../theme';
 import { Button, DisclaimerFooter, FlagCard, RanOnBadge, Screen, TextLink } from '../ui';
 
@@ -53,7 +54,7 @@ function CheckedBody({ outcome, theme }: { outcome: Checked; theme: Theme }) {
   const s = textStyles(theme);
   const { result, checkedCount, unreadable } = outcome;
   const notChecked = notCheckedSentence(
-    result.notChecked.map((m) => m.medicationName),
+    displayNames(result.notChecked.map((m) => m.medicationName)),
     unreadable,
   );
   return (
@@ -73,11 +74,11 @@ function CheckedBody({ outcome, theme }: { outcome: Checked; theme: Theme }) {
       {notChecked !== null ? <Section title="Medications not checked" text={notChecked} theme={theme} /> : null}
       <Section
         title="Ingredients checked"
-        text={result.recognised.length > 0 ? result.recognised.join(', ') : "None of these ingredients are in Label Check's list."}
+        text={result.recognised.length > 0 ? displayNames(result.recognised).join(', ') : "None of these ingredients are in Label Check's list."}
         theme={theme}
       />
       {result.unrecognised.length > 0 ? (
-        <Section title="Not recognised (not checked)" text={unrecognisedSentence(result.unrecognised)} theme={theme} />
+        <Section title="Not recognised (not checked)" text={unrecognisedSentence(displayNames(result.unrecognised))} theme={theme} />
       ) : null}
     </>
   );
@@ -123,16 +124,15 @@ export default function ResultRoute() {
   const outcome = useCheckOutcome();
   const quick = useCheckFlow().medications.kind === 'quick';
   const reading = outcome.kind === 'nothing-read' ? null : outcome.reading;
+  // Names as read or typed, shown without bidi controls or emoji (they could spoof a sentence).
+  const addedByPerson = reading === null ? null : addedByPersonSentence(displayNames(reading.addedByPerson));
+  const productName = reading === null || reading.productName === null ? '' : displayText(reading.productName);
   return (
     <Screen title="Result" footer={<DisclaimerFooter />}>
       {reading !== null ? <RanOnBadge ranOn={reading.ranOn} /> : null}
       {/* The badge covers what was read; names the person typed are said to be theirs (constitution 4). */}
-      {reading !== null && addedByPersonSentence(reading.addedByPerson) !== null ? (
-        <Text style={textStyles(theme).body}>{addedByPersonSentence(reading.addedByPerson)}</Text>
-      ) : null}
-      {reading !== null && reading.productName !== null ? (
-        <Text style={textStyles(theme).body}>{reading.productName}</Text>
-      ) : null}
+      {addedByPerson !== null ? <Text style={textStyles(theme).body}>{addedByPerson}</Text> : null}
+      {productName !== '' ? <Text style={textStyles(theme).body}>{productName}</Text> : null}
       {outcome.kind === 'checked' ? (
         <CheckedBody outcome={outcome} theme={theme} />
       ) : (

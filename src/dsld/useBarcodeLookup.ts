@@ -18,6 +18,22 @@ export const NOT_FOUND = "We couldn't find this product in the NIH label databas
 export const UNREACHABLE = "The NIH label database couldn't be reached right now.";
 export const REFUSED = "Label Check didn't send this lookup to protect your medication list.";
 export const UNREADABLE = "The NIH label database sent an answer Label Check couldn't read. Try again later.";
+/** A refusal while the saved list can't be read: every request is held back, whatever the list holds. */
+export const REFUSED_LIST_UNREADABLE =
+  "Your saved medications couldn't be read on this phone, so Label Check didn't send this lookup. Nothing was sent. Open My medications to fix this.";
+/** A found product whose name the database does not give as text. */
+export const NAME_NOT_GIVEN = 'Name not given in the database';
+/** A found product with ingredient entries that could not be read. */
+export const SOME_INGREDIENTS_UNREADABLE = "Some ingredients on this record couldn't be read. Check the label itself.";
+
+/**
+ * The sentence to show for a failed lookup. `savedListUnreadable`: src/meds could not read the
+ * saved list, so src/net refuses every request; a refusal then says so rather than suggesting the
+ * lookup held a medication name.
+ */
+export function shownFailure(message: string, savedListUnreadable: boolean): string {
+  return savedListUnreadable && message === REFUSED ? REFUSED_LIST_UNREADABLE : message;
+}
 
 export type LookupState =
   | { status: 'idle' }

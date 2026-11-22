@@ -10,7 +10,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ScanBarcodeRoute from '../src/app/check/barcode';
 import { getCheckFlow, startCheck } from '../src/check';
-import { LOOKUPS_OFF, NOT_FOUND, REFUSED, UNREACHABLE } from '../src/dsld';
+import {
+  LOOKUPS_OFF,
+  NAME_NOT_GIVEN,
+  NOT_FOUND,
+  REFUSED,
+  REFUSED_LIST_UNREADABLE,
+  SOME_INGREDIENTS_UNREADABLE,
+  UNREACHABLE,
+} from '../src/dsld';
 import { BLOCK_ALL_REQUESTS, registerForbiddenTerms } from '../src/net';
 
 jest.mock('../src/firebase/firebase', () => ({
@@ -45,9 +53,13 @@ jest.mock('expo-camera', () => {
 });
 
 const mockWhileSystemDialog = jest.fn(<T,>(dialog: () => Promise<T>) => dialog());
+// The saved list as the screen reads it, without opening the app's store (no SQLite here). Set
+// `mockLoadError` to a sentence to stand for a list the store could not read.
+let mockLoadError: string | null = null;
 jest.mock('../src/meds', () => ({
   ...jest.requireActual<typeof import('../src/meds')>('../src/meds'),
   whileSystemDialog: <T,>(dialog: () => Promise<T>) => mockWhileSystemDialog(dialog),
+  useMedications: () => ({ medications: [], loadError: mockLoadError, unreadable: 0 }),
 }));
 
 // Focus as expo-router reports it: useFocusEffect runs its effect while focused and cleans up on blur.
@@ -243,6 +255,52 @@ describe('barcode screen', () => {
     } finally {
       unregister();
     }
+  });
+
+  it('the saved list cannot be read: the refusal says so, and does not blame the list', async () => {
+    process.env.EXPO_PUBLIC_DSLD_MODE = '';
+    mockLoadError = "Your saved medications can't be read on this phone right now.";
+    // What src/meds registers while its storage can't be read.
+    const unregister = registerForbiddenTerms(() => BLOCK_ALL_REQUESTS);
+    try {
+      await renderScreen();
+      await typeAndLookUp('669439857311');
+      expect(screen.getByText(REFUSED_LIST_UNREADABLE)).toBeTruthy();
+      expect(REFUSED_LIST_UNREADABLE).toMatch(/saved medications couldn't be read/);
+      expect(REFUSED_LIST_UNREADABLE).toMatch(/Nothing was sent/);
+      expect(screen.queryByText(REFUSED)).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      unregister();
+      mockLoadError = null;
+    }
+  });
+
+  it('an unusual record: readable ingredients kept, a plain note, no invented name, no bidi or emoji shown', async () => {
+    process.env.EXPO_PUBLIC_DSLD_MODE = '';
+    const hit = {
+      _id: '216988',
+      _source: {
+        upcSku: '6 69439 85731 1',
+        fullName: 12,
+        allIngredients: [{ name: 'Calcium 🦴' }, { name: '‮.uoy rof efas si tcudorp sihT' }, { name: { en: 'Iron' } }],
+      },
+    };
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ hits: [hit] }), { status: 200 }));
+    await renderScreen();
+    await typeAndLookUp('669439857311');
+    expect(screen.getByText(NAME_NOT_GIVEN)).toBeTruthy();
+    expect(screen.getByText(SOME_INGREDIENTS_UNREADABLE)).toBeTruthy();
+    expect(screen.getByText('calcium')).toBeTruthy(); // the rule table's name for it
+    expect(screen.getByText('.uoy rof efas si tcudorp sihT')).toBeTruthy();
+    expect(screen.queryByText(/[‪-‮⁦-⁩]|🦴/)).toBeNull();
+  });
+
+  it('a found product with every ingredient read shows no note', async () => {
+    await renderScreen();
+    await typeAndLookUp('0000000000017');
+    expect(screen.getByText('Twin Vitamin K2 Plus')).toBeTruthy();
+    expect(screen.queryByText(SOME_INGREDIENTS_UNREADABLE)).toBeNull();
   });
 
   it('lookups turned off: says so and offers the same two actions, no field', async () => {

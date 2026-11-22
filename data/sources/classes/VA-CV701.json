@@ -1,0 +1,15 @@
+{
+  "classId": "VA:CV701",
+  "className": "THIAZIDES/RELATED DIURETICS",
+  "retrieved": "2026-11-21",
+  "url": "https://rxnav.nlm.nih.gov/REST/rxclass/classMembers.json?classId=CV701&relaSource=VA&rela=has_VAclass",
+  "method": "Every product in the class; members are their RxNorm ingredients (https://rxnav.nlm.nih.gov/REST/rxcui/{product rxcui}/related.json?tty=IN), combination products included.",
+  "productCount": 16,
+  "members": [
+    "chlorothiazide",
+    "chlorthalidone",
+    "hydrochlorothiazide",
+    "indapamide",
+    "metolazone"
+  ]
+}

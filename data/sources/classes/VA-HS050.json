@@ -1,0 +1,22 @@
+{
+  "classId": "VA:HS050",
+  "className": "ADRENAL CORTICOSTERIODS",
+  "retrieved": "2026-11-21",
+  "url": "https://rxnav.nlm.nih.gov/REST/rxclass/classMembers.json?classId=HS050&relaSource=VA&rela=has_VAclass",
+  "method": "Every product in the class; members are their RxNorm ingredients (https://rxnav.nlm.nih.gov/REST/rxcui/{product rxcui}/related.json?tty=IN), combination products included.",
+  "productCount": 92,
+  "members": [
+    "betamethasone",
+    "budesonide",
+    "cortisone",
+    "deflazacort",
+    "dexamethasone",
+    "fludrocortisone",
+    "hydrocortisone",
+    "methylprednisolone",
+    "prednisolone",
+    "prednisone",
+    "triamcinolone",
+    "vamorolone"
+  ]
+}
