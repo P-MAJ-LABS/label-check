@@ -22,6 +22,7 @@
     "node_modules",
     "android",
     "ios",
-    "dist"
+    "dist",
+    ".claude"
   ]
 }
