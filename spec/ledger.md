@@ -49,7 +49,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 0 | foundation | foundation | green | 0 | ca6490a; check re-run by orchestrator; 8 gate probes failed as expected |
 | 1 | rule table | trunk | in-flight | 1 | |
 | 2 | medication lexicon | trunk | in-flight | 1 | eaab639 merged; skeptic: pill brands missing, must-have test absent; back to builder |
-| 5 | native module | trunk | in-flight | 1 | 90326ea merged (a928b01); debug APK built (x86_64, short path); skeptic running |
+| 5 | native module | trunk | in-flight | 1 | 90326ea merged (a928b01); debug APK built (x86_64, short path); skeptic: OCR errors not all coded, contract test not behavioural; back to builder |
 | 3 | my medications | trunk | in-flight | 2 | started on lexicon API (stable) while chunk 2 data fix runs |
 | 4 | extraction + AI adapter | trunk | pending | 2 | |
 | 6 | check flow | leaf | pending | 3 | |
