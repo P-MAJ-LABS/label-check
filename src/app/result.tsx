@@ -63,17 +63,10 @@ function CheckedBody({ outcome, theme }: { outcome: Checked; theme: Theme }) {
       {result.flags.map((flag) => (
         <FlagCard key={`${flag.medicationId}:${flag.rule.id}`} flag={flag} />
       ))}
-      {mayShowNoFlags(result.flags.length, result.recognised.length, checkedCount) ? (
-        <View style={{ gap: theme.space.s }}>
-          <Text style={s.heading}>{NO_FLAGS}</Text>
-          <Text style={s.body}>{NOT_COMPLETE}</Text>
-        </View>
-      ) : null}
+      {mayShowNoFlags(result.flags.length, checkedCount) ? <Text style={s.heading}>{NO_FLAGS}</Text> : null}
       {result.recognised.length === 0 ? <Text style={s.heading}>{NONE_RECOGNISED}</Text> : null}
       {checkedCount === 0 ? <Text style={s.heading}>{NONE_CHECKABLE}</Text> : null}
-      {result.flags.length === 0 && !mayShowNoFlags(0, result.recognised.length, checkedCount) ? (
-        <Text style={s.body}>{NOT_COMPLETE}</Text>
-      ) : null}
+      {result.flags.length === 0 ? <Text style={s.body}>{NOT_COMPLETE}</Text> : null}
       {notChecked !== null ? <Section title="Medications not checked" text={notChecked} theme={theme} /> : null}
       {result.recognised.length > 0 ? (
         <Section title="Ingredients checked" text={displayNames(result.recognised).join(', ')} theme={theme} />

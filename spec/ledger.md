@@ -4,8 +4,9 @@ Mode: AUTONOMOUS. Tier target: ready to deploy (see spec/architecture.md, "Where
 The ledger, not the conversation, is the state of the build.
 
 ## Phase
-Phase 8 (finish gates) done except the sealed-suite judging, which waits for the owner to start the judging
-session (card "Label Check: judge the sealed scenarios"). Phase 9 walkthrough pending with the owner.
+Phase 8 (finish gates) done. Sealed-suite judging: run 1 10/13 pass + panel 3-0 on both judgment scenarios;
+after fixes (cdf3230, then the owner's no-flags wording call) re-judge pending for no-flags-never-safe.
+photo-label-android not-run on web (needs the emulator or the owner's phone). Phase 9 walkthrough pending.
 All chunks 0-13c green on main; 758 tests; real build (web export + Android debug APK) passed; emulator run passed.
 
 ## Data source decision (2026-11-21, owner approved)
@@ -163,5 +164,11 @@ cinnamon (NCCIH).
 
 - 2026-11-22 live re-check of break-it fixes (web): cross-tab leak, Ery false trip, dsld path block, bidi spoof,
   reading Cancel, unreadable-store wording all fixed in the running app.
+
+- 2026-11-21 sealed-suite judging run 1 (main 506dfe1): 10 pass, 2 fail (no-flags-never-safe 5, sources-screen 8),
+  1 not-run (photo-label-android). Panel (3 judges): first-impression and flag-wording pass 3-0.
+- Run 2 (cdf3230): sources-screen pass 9; no-flags-never-safe fail 7. Owner decided (2026-11-21, "Yes, add it"):
+  show "No interactions found in Label Check's list..." when no ingredient is recognised, alongside "nothing
+  could be checked" and the not-safe line. Spec done-list 7 updated.
 
 ## v2 list

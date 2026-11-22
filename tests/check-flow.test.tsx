@@ -250,11 +250,11 @@ describe('check flow', () => {
     expectNoReassurance([]);
   });
 
-  it('never says "no interactions" when no label ingredient is recognised', async () => {
+  it('when no label ingredient is recognised, says the list found nothing and that nothing could be checked', async () => {
     await saveMedications([choice('warfarin')]);
     read(['Gelatin', 'glycerin', 'purified water']);
     await renderRoute(<ResultRoute />);
-    expect(screen.queryByText(NO_FLAGS)).toBeNull();
+    expect(screen.getByText(NO_FLAGS)).toBeTruthy();
     // Nothing was compared, yet the person is still told that finding nothing is not "safe".
     expect(screen.getByText(NOT_COMPLETE)).toBeTruthy();
     expect(screen.getByText(NONE_RECOGNISED)).toBeTruthy();

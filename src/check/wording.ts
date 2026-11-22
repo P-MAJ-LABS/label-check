@@ -5,11 +5,13 @@
  */
 
 /**
- * Whether the no-flags sentences may be shown: no flags, and at least one recognised label
- * ingredient was compared with at least one checkable medication.
+ * Whether the no-flags sentence may be shown: no flags, and at least one checkable medication.
+ * When no label ingredient is recognised it is still true that the list found nothing, so it is
+ * shown alongside NONE_RECOGNISED (owner decision, 2026-11-21); with no checkable medication it
+ * is not, since "your medications" were not looked at.
  */
-export function mayShowNoFlags(flags: number, recognised: number, checkedMedications: number): boolean {
-  return flags === 0 && recognised > 0 && checkedMedications > 0;
+export function mayShowNoFlags(flags: number, checkedMedications: number): boolean {
+  return flags === 0 && checkedMedications > 0;
 }
 
 /** "You added or changed: gelatin, zinc." for names the person typed into the list themselves. */
