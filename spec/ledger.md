@@ -5,7 +5,7 @@ The ledger, not the conversation, is the state of the build.
 
 ## Phase
 Phase 8 (finish gates) done. Sealed-suite judging: run 1 10/13 pass + panel 3-0 on both judgment scenarios;
-after fixes (cdf3230, then the owner's no-flags wording call) re-judge pending for no-flags-never-safe.
+after fixes all 12 web-judgeable scenarios pass (run 3 at a0c386d: no-flags-never-safe pass 9).
 photo-label-android not-run on web (needs the emulator or the owner's phone). Phase 9 walkthrough pending.
 All chunks 0-13c green on main; 758 tests; real build (web export + Android debug APK) passed; emulator run passed.
 
@@ -170,5 +170,6 @@ cinnamon (NCCIH).
 - Run 2 (cdf3230): sources-screen pass 9; no-flags-never-safe fail 7. Owner decided (2026-11-21, "Yes, add it"):
   show "No interactions found in Label Check's list..." when no ingredient is recognised, alongside "nothing
   could be checked" and the not-safe line. Spec done-list 7 updated.
+- Run 3 (a0c386d): no-flags-never-safe pass 9, no gap.
 
 ## v2 list
