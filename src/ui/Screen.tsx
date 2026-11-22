@@ -10,13 +10,15 @@ type Props = {
   /** Small actions on the title row (design.md: Sources and Settings in the home header). */
   actions?: ReactNode;
   children?: ReactNode;
+  /** Pinned under the scrolling content, always visible (design.md: the disclaimer footer on every result). */
+  footer?: ReactNode;
 };
 
 /**
  * Every screen's frame: safe area, theme background, 16 dp gutters, scrolling content, and on the
  * web a centred 480 px column (design.md).
  */
-export function Screen({ title, actions, children }: Props) {
+export function Screen({ title, actions, children, footer }: Props) {
   const theme = useTheme();
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: theme.colors.background }]}>
@@ -41,6 +43,11 @@ export function Screen({ title, actions, children }: Props) {
           {children}
         </View>
       </ScrollView>
+      {footer === undefined ? null : (
+        <View style={styles.footer}>
+          <View style={[styles.column, { maxWidth: theme.webColumnWidth }]}>{footer}</View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -49,6 +56,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { flexGrow: 1, alignItems: 'center' },
   column: { width: '100%' },
+  footer: { alignItems: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1, fontWeight: '700' },
 });
