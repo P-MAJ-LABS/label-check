@@ -9,8 +9,9 @@ NIH Office of Dietary Supplements and NCCIH fact sheets. Each match is shown as 
 about …" with the source's own sentence and link. The app never diagnoses and never says a product
 is safe.
 
-Status: foundation (chunk 0). The routes exist as stubs; features land chunk by chunk
-(`spec/plan.md`). Android is the main target; Chrome is a secondary target for typed and barcode checks.
+Status: every planned feature is built and tested (`spec/ledger.md` has the chunk-by-chunk record). It runs
+against stand-ins for Firebase until the owner's Firebase project is added (see below). Android is the main
+target; Chrome is a secondary target for typed and barcode checks.
 
 ## Run it
 

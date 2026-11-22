@@ -17,6 +17,7 @@ Feel: a calm, clean pharmacy counter. Trustworthy and plain, never alarming, nev
   "Read in Google's cloud", "Matched by text search (no AI)", "From NIH label database".
 - **Disclaimer footer** on every result: one line, always visible, links to the full disclaimer.
 - **Tone:** plain English, short sentences, second person ("your medications"). "Ask your pharmacist
-  about …" is the only call to action in a flag.
+  about …" is the app's only call to action in a flag. A quoted source sentence may contain the source's own
+  advice; it stays unchanged (constitution 2), inside quotation marks and attributed.
 - **Quick check** uses a distinct banner (light blue `#EFF6FF`) saying "Not saved. Cleared when you leave."
 - Phone-first (Galaxy S26 Ultra, portrait). Web is a centred 480 px column.
