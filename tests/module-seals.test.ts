@@ -38,6 +38,8 @@ const SEALS: Seal[] = [
   { dir: 'check', publicEntries: ['index'] },
   // Platform pair ocr.native.ts / ocr.web.ts: callers get whichever side their bundle resolves.
   { dir: 'ocr', publicEntries: ['index'] },
+  // Platform pair scanner.native.tsx / scanner.web.tsx: only index picks the side.
+  { dir: 'dsld', publicEntries: ['index'] },
 ];
 
 interface Boundary {
@@ -74,6 +76,11 @@ const FORBIDDEN: Boundary[] = [
     from: 'ocr',
     to,
     why: 'a label photo is read on the phone and its text goes back to the caller only; it reaches src/extract through the check flow (constitution 1, 5)',
+  })),
+  ...['meds', 'ai', 'extract'].map((to) => ({
+    from: 'dsld',
+    to,
+    why: 'the barcode lookup sends the barcode digits only and never sees the medication list (constitution 1, 5)',
   })),
   {
     from: 'extract',

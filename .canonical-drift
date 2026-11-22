@@ -11,3 +11,4 @@ startFirebase src x2  # platform pair: src/firebase/firebase.native.ts (Android)
 openAcknowledgementStorage src x2  # platform pair: src/onboarding/storage.native.ts (expo-sqlite key-value, Android) and storage.web.ts (localStorage, web), one per bundle
 canReadPhotos src x2  # platform pair: src/ocr/ocr.native.ts (Android, ML Kit via modules/label-ai) and ocr.web.ts (web, not available), one per bundle
 readPhotoText src x2  # platform pair: src/ocr/ocr.native.ts (Android, ML Kit via modules/label-ai) and ocr.web.ts (web, not available), one per bundle
+BarcodeScanner src x2  # platform pair: src/dsld/scanner.native.tsx (expo-camera scanning, Android) and scanner.web.tsx (no camera on web), one per bundle

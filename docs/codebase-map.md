@@ -5,23 +5,24 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 14 modules · 0 with no importer · 86 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 10 names exported from more than one file.
+**Totals:** 15 modules · 0 with no importer · 96 non-test source files · 3 loose files at the source root · 0 oversized · 1 nearing the size cap · 0 names declared in more than one root · 11 names exported from more than one file.
 
 ## Modules
 
 | Module | Importers | Files | Size | Oversized |
 |---|--:|--:|:--:|--:|
-| `src/theme/` | 20 | 2 | S |  |
-| `src/ui/` | 12 | 10 | M |  |
-| `src/firebase/` | 8 | 11 | M |  |
+| `src/theme/` | 22 | 2 | S |  |
+| `src/ui/` | 13 | 10 | M |  |
+| `src/firebase/` | 9 | 11 | M |  |
+| `src/check/` | 7 | 5 | S |  |
 | `src/meds/` | 7 | 7 | M |  |
-| `src/check/` | 6 | 5 | S |  |
-| `src/rules/` | 5 | 6 | M |  |
+| `src/rules/` | 6 | 6 | M |  |
+| `src/net/` | 4 | 2 | S |  |
 | `src/ai/` | 3 | 7 | M |  |
 | `src/ingredients/` | 3 | 2 | S |  |
-| `src/net/` | 3 | 2 | S |  |
 | `modules/label-ai/` *(entrypoint)* | 2 | 4 | M |  |
 | `src/onboarding/` | 2 | 5 | S |  |
+| `src/dsld/` | 1 | 10 | M |  |
 | `src/extract/` | 1 | 5 | S |  |
 | `src/ocr/` | 1 | 5 | S |  |
 | `src/app/` *(entrypoint)* | 0 | 12 | L |  |
@@ -35,17 +36,18 @@ Which modules each module imports from. A new entry here is a new coupling — r
 | `src/theme/` | — |
 | `src/ui/` | `src/meds/`, `src/rules/`, `src/theme/` |
 | `src/firebase/` | — |
-| `src/meds/` | `src/net/` |
 | `src/check/` | `src/extract/`, `src/meds/`, `src/rules/` |
+| `src/meds/` | `src/net/` |
 | `src/rules/` | — |
+| `src/net/` | — |
 | `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |
 | `src/ingredients/` | — |
-| `src/net/` | — |
 | `modules/label-ai/` | — |
 | `src/onboarding/` | — |
+| `src/dsld/` | `src/check/`, `src/firebase/`, `src/net/`, `src/rules/`, `src/theme/`, `src/ui/` |
 | `src/extract/` | `src/ai/`, `src/firebase/`, `src/ingredients/`, `src/rules/` |
 | `src/ocr/` | `modules/label-ai/` |
-| `src/app/` | `src/ai/`, `src/check/`, `src/firebase/`, `src/meds/`, `src/ocr/`, `src/onboarding/`, `src/rules/`, `src/theme/`, `src/ui/` |
+| `src/app/` | `src/ai/`, `src/check/`, `src/dsld/`, `src/firebase/`, `src/meds/`, `src/ocr/`, `src/onboarding/`, `src/rules/`, `src/theme/`, `src/ui/` |
 
 ## Module cycles
 
@@ -67,7 +69,7 @@ None.
 
 In the warning band (a file over 320 code lines, a function over 60), largest first. Before adding to one, find the job that grew and move it to a module named after that job; comments are free, so never cut them to fit.
 
-None.
+- `src/app/check/barcode.tsx#ScanBarcodeRoute` — 60+ own code lines (cap 100)
 
 ## Declared in more than one root
 
@@ -79,6 +81,7 @@ None.
 
 The same name exported from two files of one root: one owner and imports, or two jobs that need names saying how they differ. check-canonical fails on a new one and on a new copy of a listed one.
 
+- `BarcodeScanner` — 2 files in `src/`
 - `backend` — 2 files in `src/`
 - `canReadPhotos` — 2 files in `src/`
 - `checkAppCheckToken` — 2 files in `src/`

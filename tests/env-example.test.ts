@@ -14,9 +14,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
  * Documented now, read by the chunk named. When that chunk reads the variable, it removes the name
  * here (the last test fails until it does).
  */
-const PLANNED: Record<string, string> = {
-  EXPO_PUBLIC_DSLD_MODE: 'chunk 7 (src/dsld)',
-};
+const PLANNED: Record<string, string> = {};
 
 /** Mode switches with harmless development defaults; everything else in .env.example stays empty. */
 const MAY_HOLD_A_VALUE = ['EXPO_PUBLIC_AI_MODE', 'EXPO_PUBLIC_AI_TWIN_ON_DEVICE', 'EXPO_PUBLIC_AI_TWIN_CLOUD'];
