@@ -43,11 +43,15 @@ twins/              contracts for the AI and DSLD twins
 ## Pipeline
 
 1. Input arrives as label text (typed, or OCR on device), or as DSLD ingredients (barcode).
-2. `src/extract` asks the AI adapter to turn label text into ingredient names, with a system instruction
-   that lists the canonical vocabulary (rule-table supplements and synonyms) and asks for JSON. Output is
-   parsed and validated; names not in the vocabulary are kept as "unrecognised", never guessed into it.
+2. `src/extract` asks the AI adapter to turn label text into ingredient names, with a fixed system
+   instruction asking for JSON names as written (no vocabulary in the prompt). Output is parsed, and every
+   name must be grounded in the label text (its words appear there after normalisation); ungrounded names
+   are dropped. Names are normalised deterministically by `src/rules`; names not in the vocabulary are kept
+   as "unrecognised", never guessed into it. A deterministic scan of the full label text for vocabulary
+   terms is always unioned in, so a truncated or incomplete AI answer cannot lose a known ingredient.
    Route: on-device first; cloud only if Remote Config `cloud_fallback_enabled` and the on-device call
-   failed or is unavailable; otherwise the deterministic splitter. The prompt holds label text only.
+   failed or is unavailable; otherwise the deterministic splitter. The prompt holds label text only, and the
+   privacy guard checks the whole prompt.
 3. `src/rules` matches canonical ingredient names against the medications' RxNorm ingredients using
    the rule table. Pure code, on the phone, no AI, no network.
 4. The result screen renders flags with their citations and the where-it-ran badges.
