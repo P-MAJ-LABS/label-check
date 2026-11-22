@@ -18,6 +18,26 @@ type Props = {
   onPick: (choice: MedicationChoice) => void;
   /** Focus the field when it appears (the person just asked to add a medication). */
   autoFocus?: boolean;
+  /**
+   * How a name not in the list is offered. `save` (default): My medications keeps it. `use`: quick
+   * check, where nothing is saved, uses it for this check only.
+   */
+  unrecognised?: 'save' | 'use';
+};
+
+/** The words for a name not in the list, by what the caller does with it. */
+const UNRECOGNISED_WORDS = {
+  save: {
+    tooShort: "Type at least 3 letters to save a name that isn't in the list.",
+    offer: (name: string) => `"${name}" is not in Label Check's medication list. You can still save it, but it can't be checked.`,
+    button: 'Save as not recognised',
+  },
+  use: {
+    tooShort: "Type at least 3 letters to use a name that isn't in the list.",
+    offer: (name: string) =>
+      `"${name}" is not in Label Check's medication list. You can still use it for this check, but it can't be checked against the list.`,
+    button: 'Use it anyway',
+  },
 };
 
 function fromSuggestion(s: LexiconSuggestion): MedicationChoice {
@@ -29,7 +49,7 @@ function fromSuggestion(s: LexiconSuggestion): MedicationChoice {
  * (no network, no AI: constitution 1). When nothing matches, the typed name can be saved as not
  * recognised.
  */
-export function MedSearch({ onPick, autoFocus = false }: Props) {
+export function MedSearch({ onPick, autoFocus = false, unrecognised = 'save' }: Props) {
   const theme = useTheme();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -95,25 +115,37 @@ export function MedSearch({ onPick, autoFocus = false }: Props) {
         </Pressable>
       ))}
       {settled !== '' && suggestions.length === 0 ? (
-        <NotRecognised name={settled} onSave={() => pick({ displayName: settled, rxcui: null, ingredients: [] })} />
+        <NotRecognised
+          name={settled}
+          words={UNRECOGNISED_WORDS[unrecognised]}
+          onSave={() => pick({ displayName: settled, rxcui: null, ingredients: [] })}
+        />
       ) : null}
     </View>
   );
 }
 
-/** Offered when nothing matches: save the typed name as not recognised, if it has at least 3 letters. */
-function NotRecognised({ name, onSave }: { name: string; onSave: () => void }) {
+/** Offered when nothing matches: keep the typed name as not recognised, if it has at least 3 letters. */
+function NotRecognised({
+  name,
+  words,
+  onSave,
+}: {
+  name: string;
+  words: (typeof UNRECOGNISED_WORDS)['save'];
+  onSave: () => void;
+}) {
   const theme = useTheme();
   const muted = { color: theme.colors.textMuted, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
   if (!canSaveUnrecognised(name)) {
-    return <Text style={muted}>Type at least 3 letters to save a name that isn&apos;t in the list.</Text>;
+    return <Text style={muted}>{words.tooShort}</Text>;
   }
   return (
     <View style={{ gap: theme.space.s }}>
       <Text style={muted}>
-        {`"${name}" is not in Label Check's medication list. You can still save it, but it can't be checked.`}
+        {words.offer(name)}
       </Text>
-      <Button label="Save as not recognised" variant="secondary" onPress={onSave} />
+      <Button label={words.button} variant="secondary" onPress={onSave} />
     </View>
   );
 }

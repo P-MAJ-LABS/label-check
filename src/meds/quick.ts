@@ -10,6 +10,12 @@
  * - when a check against the saved list starts (src/check `startCheck`);
  * - when the app goes to the background (AppState `background` / `inactive`; on web,
  *   react-native-web reports a hidden document, `visibilityState === 'hidden'`, as `background`).
+ *
+ * One narrow exception: a system dialog the app itself opens (the camera permission prompt) pauses
+ * the app too (Android: `background`, iOS: `inactive`). `whileSystemDialog(fn)` suspends
+ * background-clearing only while `fn` is pending, for at most `SYSTEM_DIALOG_CAP_MS`; if the app
+ * is still not in the foreground shortly after it ends, the list is cleared then. Opening the
+ * system Settings app is leaving, so it is never wrapped.
  */
 import { useSyncExternalStore } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
@@ -28,13 +34,26 @@ export type QuickCheckList = {
   remove(id: string): void;
   /** Forgets every entry and drops their forbidden terms. */
   clear(): void;
+  /** Runs `fn` (a system dialog the app opens) without clearing on the pause it causes; see the file comment. */
+  whileSystemDialog<T>(fn: () => Promise<T>): Promise<T>;
 };
+
+/** The longest a system dialog may hold off background-clearing. */
+export const SYSTEM_DIALOG_CAP_MS = 60_000;
+/**
+ * After a dialog ends, how long the app has to report it is in the foreground again before the
+ * list is cleared. Android delivers a permission result before the activity resumes, so AppState
+ * can still say `background` at the moment the request's promise settles.
+ */
+export const RESUME_GRACE_MS = 1_000;
 
 export type QuickCheckDeps = {
   newId: () => string;
   now: () => Date;
   /** Calls `onBackground` each time the app leaves the foreground, until the returned function is called. */
   watchBackground: (onBackground: () => void) => () => void;
+  /** Whether the app is out of the foreground right now. */
+  isInBackground: () => boolean;
 };
 
 /**
@@ -46,14 +65,23 @@ function memoryId(): string {
   return uuidV4FromBytes(Uint8Array.from({ length: 16 }, () => Math.floor(Math.random() * 256)));
 }
 
+function isAway(state: AppStateStatus): boolean {
+  return state === 'background' || state === 'inactive';
+}
+
 function watchAppState(onBackground: () => void): () => void {
   const subscription = AppState.addEventListener('change', (state: AppStateStatus) => {
-    if (state === 'background' || state === 'inactive') onBackground();
+    if (isAway(state)) onBackground();
   });
   return () => subscription.remove();
 }
 
-const DEFAULT_DEPS: QuickCheckDeps = { newId: memoryId, now: () => new Date(), watchBackground: watchAppState };
+const DEFAULT_DEPS: QuickCheckDeps = {
+  newId: memoryId,
+  now: () => new Date(),
+  watchBackground: watchAppState,
+  isInBackground: () => isAway(AppState.currentState),
+};
 
 /** A quick-check list. Nothing is registered or watched until the first entry is added. */
 export function createQuickCheckList(deps: QuickCheckDeps = DEFAULT_DEPS): QuickCheckList {
@@ -61,12 +89,16 @@ export function createQuickCheckList(deps: QuickCheckDeps = DEFAULT_DEPS): Quick
   // Present exactly while the list holds anything.
   let release: (() => void) | null = null;
   const listeners = new Set<() => void>();
+  // How many system dialogs are open right now; while any is, going to the background does not clear.
+  let dialogs = 0;
 
   function set(next: readonly StoredMedication[]): void {
     if (next.length > 0 && release === null) {
       // Forbidden before the entry is visible to anything else (the provider reads `entries` live).
       const unregister = registerForbiddenTerms(() => medicationTerms(entries));
-      const unwatch = deps.watchBackground(clear);
+      const unwatch = deps.watchBackground(() => {
+        if (dialogs === 0) clear();
+      });
       release = () => {
         unregister();
         unwatch();
@@ -82,6 +114,32 @@ export function createQuickCheckList(deps: QuickCheckDeps = DEFAULT_DEPS): Quick
 
   function clear(): void {
     if (entries.length > 0) set([]);
+  }
+
+  /** Ends one dialog's pause (once); if the app is still away shortly after, it was a real departure. */
+  function endDialog(): void {
+    dialogs -= 1;
+    if (dialogs > 0 || !deps.isInBackground()) return;
+    setTimeout(() => {
+      if (dialogs === 0 && deps.isInBackground()) clear();
+    }, RESUME_GRACE_MS);
+  }
+
+  async function whileSystemDialog<T>(fn: () => Promise<T>): Promise<T> {
+    dialogs += 1;
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      clearTimeout(cap);
+      endDialog();
+    };
+    const cap = setTimeout(end, SYSTEM_DIALOG_CAP_MS);
+    try {
+      return await fn();
+    } finally {
+      end();
+    }
   }
 
   return {
@@ -108,6 +166,7 @@ export function createQuickCheckList(deps: QuickCheckDeps = DEFAULT_DEPS): Quick
     },
     remove: (id) => set(entries.filter((m) => m.id !== id)),
     clear,
+    whileSystemDialog,
   };
 }
 
@@ -117,6 +176,14 @@ let appList: QuickCheckList | null = null;
 export function quickCheckList(): QuickCheckList {
   appList ??= createQuickCheckList();
   return appList;
+}
+
+/**
+ * Runs `fn`, a system dialog the app opens from quick check (the camera permission request),
+ * without the pause it causes clearing the customer's list. Never wrap leaving the app (Settings).
+ */
+export function whileSystemDialog<T>(fn: () => Promise<T>): Promise<T> {
+  return quickCheckList().whileSystemDialog(fn);
 }
 
 /** The quick-check list's entries; re-renders when they change. */
@@ -130,8 +197,9 @@ const CHECK_STEPS = new Set(['check/photo', 'check/barcode', 'check/type', 'chec
 /**
  * Whether the person is still in quick check, from the root stack's route names, bottom to top:
  * the quick-check screen is in the stack and every screen above it is a step of a check. Going
- * back from a result to quick check stays in; landing on home (back, or the result's "Check
- * another label", which replaces the result with home) or any other screen leaves.
+ * back from a result to quick check (back, or the result's "Check another label" / "Back to quick
+ * check", which return to the quick-check screen in the stack) stays in; home or any other screen
+ * opened above it leaves.
  */
 export function stillInQuickCheck(routeNames: readonly string[]): boolean {
   const quick = routeNames.lastIndexOf('quick');
