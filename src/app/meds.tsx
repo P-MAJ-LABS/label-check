@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type AddResult, logMedsError, medicationStore, useMedications } from '../meds';
+import { type AddResult, isStorageFull, logMedsError, medicationStore, STORAGE_FULL, useMedications } from '../meds';
 import { type Theme, useTheme } from '../theme';
 import type { MedicationChoice, StoredMedication } from '../types';
 import { Banner, Button, MedSearch, Screen } from '../ui';
@@ -25,7 +25,10 @@ function unreadableMessage(count: number): string {
   return `${what} couldn't be read and ${count === 1 ? "isn't" : "aren't"} shown. Remove all clears ${count === 1 ? 'it' : 'them'}; then add your medications again.`;
 }
 
-/** Runs a store write and shows `message(result)`; on failure logs a fixed line (never the name) and shows `failed`. */
+/**
+ * Runs a store write and shows `message(result)`; on failure logs a fixed line (never the name) and
+ * shows `failed`, or that the phone's storage is full when it is.
+ */
 function writer(setMessage: (message: string | null) => void) {
   return <T,>(write: Promise<T>, failed: string, message: (result: T) => string | null = () => null) => {
     setMessage(null);
@@ -33,7 +36,7 @@ function writer(setMessage: (message: string | null) => void) {
       (result) => setMessage(message(result)),
       (error: unknown) => {
         logMedsError('a medication list change could not be written', error);
-        setMessage(failed);
+        setMessage(isStorageFull(error) ? STORAGE_FULL : failed);
       },
     );
   };
@@ -42,7 +45,7 @@ function writer(setMessage: (message: string | null) => void) {
 export default function MedsRoute() {
   const theme = useTheme();
   const store = medicationStore();
-  const { medications, loadError, unreadable } = useMedications(store);
+  const { medications, loadError, unreadable, storageUnavailable } = useMedications(store);
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const run = writer(setMessage);
@@ -78,10 +81,13 @@ export default function MedsRoute() {
           {medications.map((m) => (
             <MedRow key={m.id} medication={m} onRemove={() => remove(m.id)} />
           ))}
-          <RemoveAll
-            count={unreadable === 0 && loadError === null ? medications.length : null}
-            onConfirm={() => run(store.removeAll(), REMOVE_FAILED)}
-          />
+          {/* Storage that won't open can't be cleared either: loadError says what to do instead. */}
+          {storageUnavailable === true ? null : (
+            <RemoveAll
+              count={unreadable === 0 && loadError === null ? medications.length : null}
+              onConfirm={() => run(store.removeAll(), REMOVE_FAILED)}
+            />
+          )}
         </View>
       )}
     </Screen>

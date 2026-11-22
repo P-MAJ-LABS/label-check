@@ -5,7 +5,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 16 modules · 0 with no importer · 99 non-test source files · 3 loose files at the source root · 0 oversized · 3 nearing the size cap · 0 names declared in more than one root · 11 names exported from more than one file.
+**Totals:** 16 modules · 0 with no importer · 100 non-test source files · 3 loose files at the source root · 0 oversized · 3 nearing the size cap · 0 names declared in more than one root · 11 names exported from more than one file.
 
 ## Modules
 
@@ -16,8 +16,8 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 | `src/firebase/` | 9 | 11 | M |  |
 | `src/meds/` | 9 | 7 | M |  |
 | `src/check/` | 7 | 5 | S |  |
+| `src/ingredients/` | 7 | 3 | S |  |
 | `src/rules/` | 6 | 6 | M |  |
-| `src/ingredients/` | 4 | 2 | S |  |
 | `src/net/` | 4 | 2 | S |  |
 | `src/ai/` | 3 | 7 | M |  |
 | `src/camera/` | 3 | 3 | S |  |
@@ -35,12 +35,12 @@ Which modules each module imports from. A new entry here is a new coupling — r
 | Module | Depends on |
 |---|---|
 | `src/theme/` | — |
-| `src/ui/` | `src/meds/`, `src/rules/`, `src/theme/` |
+| `src/ui/` | `src/ingredients/`, `src/meds/`, `src/rules/`, `src/theme/` |
 | `src/firebase/` | — |
 | `src/meds/` | `src/net/` |
 | `src/check/` | `src/extract/`, `src/meds/`, `src/rules/` |
-| `src/rules/` | `src/ingredients/` |
 | `src/ingredients/` | — |
+| `src/rules/` | `src/ingredients/` |
 | `src/net/` | — |
 | `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |
 | `src/camera/` | — |
@@ -49,7 +49,7 @@ Which modules each module imports from. A new entry here is a new coupling — r
 | `src/dsld/` | `src/camera/`, `src/check/`, `src/firebase/`, `src/net/`, `src/rules/`, `src/theme/`, `src/ui/` |
 | `src/extract/` | `src/ai/`, `src/firebase/`, `src/ingredients/`, `src/rules/` |
 | `src/ocr/` | `modules/label-ai/` |
-| `src/app/` | `src/ai/`, `src/camera/`, `src/check/`, `src/dsld/`, `src/firebase/`, `src/meds/`, `src/ocr/`, `src/onboarding/`, `src/rules/`, `src/theme/`, `src/ui/` |
+| `src/app/` | `src/ai/`, `src/camera/`, `src/check/`, `src/dsld/`, `src/firebase/`, `src/ingredients/`, `src/meds/`, `src/ocr/`, `src/onboarding/`, `src/rules/`, `src/theme/`, `src/ui/` |
 
 ## Module cycles
 

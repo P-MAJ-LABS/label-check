@@ -64,25 +64,47 @@ function hitsOf(body: unknown): Hit[] {
   });
 }
 
-/** Names of a list of `{name}` objects, skipping anything else. */
-const names = (list: unknown): string[] => (Array.isArray(list) ? list.filter(isRecord).map((i) => text(i.name)) : []);
+/** Ingredient names read from the database, and how many entries had no name that could be read. */
+type Names = { names: string[]; skipped: number };
+
+/**
+ * The names in a list of `{name}` objects (a bare string entry counts as its name). An entry
+ * whose name is missing or not text is skipped and counted, so the screen can say so; a
+ * field that is there but is not a list counts as one skipped entry.
+ */
+function names(list: unknown): Names {
+  if (list === undefined || list === null) return { names: [], skipped: 0 };
+  if (!Array.isArray(list)) return { names: [], skipped: 1 };
+  const read: Names = { names: [], skipped: 0 };
+  for (const entry of list) {
+    const name = typeof entry === 'string' ? entry : isRecord(entry) ? entry.name : undefined;
+    // A blank name is an empty row, not a lost ingredient: dropped without counting.
+    if (typeof name !== 'string') read.skipped += 1;
+    else if (name.trim() !== '') read.names.push(name.trim());
+  }
+  return read;
+}
 
 /** The label's ingredients when a search hit has none: its ingredient rows, then its other ingredients. */
-function labelIngredients(label: Json): string[] {
+function labelIngredients(label: Json): Names {
   const other = isRecord(label.otheringredients) ? label.otheringredients.ingredients : undefined;
-  return [...names(label.ingredientRows), ...names(other)];
+  const rows = names(label.ingredientRows);
+  const rest = names(other);
+  return { names: [...rows.names, ...rest.names], skipped: rows.skipped + rest.skipped };
 }
 
 function product(id: string, fields: Json, label: Json | null): DsldProduct {
   const fromHit = names(fields.allIngredients);
-  const ingredients = fromHit.length > 0 || label === null ? fromHit : labelIngredients(label);
-  return {
+  const read = fromHit.names.length > 0 || label === null ? fromHit : labelIngredients(label);
+  const found: DsldProduct = {
     found: true,
+    // Empty when the database gives no name as text: the screen says so rather than inventing one.
     productName: text(fields.fullName) || (label === null ? '' : text(label.fullName)),
     brand: text(fields.brandName) || (label === null ? '' : text(label.brandName)),
-    ingredients: [...new Set(ingredients.filter((name) => name !== ''))],
+    ingredients: [...new Set(read.names)],
     dsldId: id,
   };
+  return read.skipped > 0 ? { ...found, unreadableIngredients: read.skipped } : found;
 }
 
 /** The label's record, or null when DSLD has none for this id (it answers an array then). */
@@ -108,13 +130,16 @@ function lookupSignal(outer: AbortSignal | undefined): { signal: AbortSignal; do
   };
 }
 
-/** The hit whose label has these digits, or null. A label that fails to load skips its hit. */
+/**
+ * The hit whose label has these digits. A label that fails to load skips its hit, so a later hit
+ * can still match; but when none matched and any label failed, the product may be the one that
+ * could not be checked, so the lookup fails (with a network failure when there was one) instead
+ * of answering "not found".
+ */
 async function confirmedHit(hits: Hit[], digits: string, signal: AbortSignal): Promise<LookupResult> {
   let failed: DsldError | null = null;
-  let answered = 0;
   for (const { id, fields } of hits) {
     if (typeof fields.upcSku === 'string') {
-      answered += 1;
       if (comparableDigits(fields.upcSku) === digits) return product(id, fields, null);
       continue;
     }
@@ -127,15 +152,14 @@ async function confirmedHit(hits: Hit[], digits: string, signal: AbortSignal): P
       // 5xx, a broken answer) skips this hit; the lookup fails only if every label failed.
       if (!(error instanceof DsldError) || error.refused || signal.aborted) throw error;
       console.warn(`[dsld] a label could not be read (${error.code}); trying the next hit.`);
-      failed = error;
+      if (failed === null || failed.code !== 'ERR_NETWORK') failed = error;
       continue;
     }
-    answered += 1;
     if (label !== null && typeof label.upcSku === 'string' && comparableDigits(label.upcSku) === digits) {
       return product(id, fields, label);
     }
   }
-  if (failed !== null && answered === 0) throw failed;
+  if (failed !== null) throw failed;
   return { found: false };
 }
 

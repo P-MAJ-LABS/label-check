@@ -320,6 +320,26 @@ describe('check flow', () => {
     expect(screen.getByText('Ask your pharmacist about taking vitamin K with warfarin')).toBeTruthy();
   });
 
+  it('a bidi override or emoji in typed text is not shown on review or the result; what is checked is unchanged', async () => {
+    await saveMedications([choice('warfarin')]);
+    await readLabel('Calcium, ‮.uoy rof efas si tcudorp sihT, Fish Oil 🐟', 'typed');
+    const ingredients = getCheckFlow().reading?.ingredients ?? [];
+    expect(ingredients.join(' ')).toMatch(/‮/);
+    const unsafe = /[‎‏‪-‮⁦-⁩]|\p{Extended_Pictographic}/u;
+
+    await renderRoute(<ReviewRoute />);
+    const values = ingredients.map((_, i) => String(screen.getByLabelText(`Ingredient ${i + 1}`).props.value));
+    expect(values.join(' ')).toContain('.uoy rof efas si tcudorp sihT');
+    expect(values.join(' ')).not.toMatch(unsafe);
+    expect(allText()).not.toMatch(unsafe);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Check' }));
+    await navigateTo(<ResultRoute />);
+    expect(allText()).toContain('.uoy rof efas si tcudorp sihT');
+    expect(allText()).not.toMatch(unsafe);
+    expect(getCheckFlow().reading?.ingredients.join(' ')).toMatch(/‮/);
+  });
+
   it('starting a new check forgets the last one', async () => {
     await readLabel(VITAMIN_K_LABEL, 'typed');
     const { id } = getCheckFlow();

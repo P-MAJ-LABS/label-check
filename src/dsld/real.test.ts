@@ -110,6 +110,40 @@ describe('real DSLD lookup: live shape (hits without upcSku)', () => {
   });
 });
 
+describe('real DSLD lookup: unusual records', () => {
+  const odd = (source: Record<string, unknown>) => ({ hits: [{ _id: '216988', _source: { upcSku: '6 69439 85731 1', ...source } }] });
+
+  it('keeps the names it can read and counts the entries it could not', async () => {
+    answer(
+      json(
+        odd({
+          fullName: 'Vitamin K2',
+          allIngredients: [{ name: 'Vitamin K2' }, { name: 42 }, { name: { en: 'Calcium' } }, 'Silica', null, { category: 'other' }, { name: 'HPMC' }],
+        }),
+      ),
+    );
+    await expect(realLookup('669439857311')).resolves.toEqual({
+      found: true,
+      productName: 'Vitamin K2',
+      brand: '',
+      ingredients: ['Vitamin K2', 'Silica', 'HPMC'],
+      dsldId: '216988',
+      unreadableIngredients: 4,
+    });
+  });
+
+  it('an ingredient list that is not a list counts as unreadable', async () => {
+    answer(json(odd({ fullName: 'X', allIngredients: { name: 'Calcium' } })));
+    const result = await realLookup('669439857311');
+    expect(result.found && result.unreadableIngredients).toBe(1);
+  });
+
+  it('a product name that is not text is left empty, never invented', async () => {
+    answer(json(odd({ fullName: { en: 'Vitamin K2' }, brandName: 7, allIngredients: [{ name: 'Iron' }] })));
+    await expect(realLookup('669439857311')).resolves.toEqual({ found: true, productName: '', brand: '', ingredients: ['Iron'], dsldId: '216988' });
+  });
+});
+
 describe('real DSLD lookup: UPC-E and EAN-8', () => {
   it('searches an expanded UPC-E as its UPC-A phrase', async () => {
     answer(json({ hits: [] }));
@@ -139,13 +173,27 @@ describe('real DSLD lookup: label failures, deadline, cancel', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
-  it('a failed label among labels that answered is simply not found', async () => {
-    answer(json({ hits: [other, WOODSTOCK_K2] }), json({}, 503), json(liveLabel(216988, '0 12345 67890 5')));
-    await expect(realLookup('669439857311')).resolves.toEqual({ found: false });
+  it('no hit matched and a label fetch dropped: unreachable, never "not found"', async () => {
+    // The first label answers with a different UPC; the second fetch fails on the network.
+    fetchMock
+      .mockResolvedValueOnce(json({ hits: [other, WOODSTOCK_K2] }))
+      .mockResolvedValueOnce(json(liveLabel(277429, '0 12345 67890 5')))
+      .mockRejectedValueOnce(new TypeError('Network request failed'));
+    await expect(codeOf(realLookup('669439857311'))).resolves.toBe('ERR_NETWORK');
   });
 
-  it('fails only when every label failed', async () => {
+  it('a label that failed before one that answered with a different UPC: still not "not found"', async () => {
+    answer(json({ hits: [other, WOODSTOCK_K2] }), json({}, 503), json(liveLabel(216988, '0 12345 67890 5')));
+    await expect(codeOf(realLookup('669439857311'))).resolves.toBe('ERR_NETWORK');
+  });
+
+  it('every label failed: a network failure is reported over an unreadable answer', async () => {
     answer(json({ hits: [other, WOODSTOCK_K2] }), json({}, 503), new Response('not json', { status: 200 }));
+    await expect(codeOf(realLookup('669439857311'))).resolves.toBe('ERR_NETWORK');
+  });
+
+  it('only unreadable label answers: the unreadable failure', async () => {
+    answer(json({ hits: [other] }), new Response('not json', { status: 200 }));
     await expect(codeOf(realLookup('669439857311'))).resolves.toBe('ERR_BAD_RESPONSE');
   });
 

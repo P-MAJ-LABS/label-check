@@ -9,6 +9,11 @@ export type DsldProduct = {
   /** Ingredient names as the database lists them, in label order. */
   ingredients: string[];
   dsldId: string;
+  /**
+   * How many of the database's ingredient entries had no name that could be read (not text, or
+   * missing); left out when every entry was read. The screen says some couldn't be read.
+   */
+  unreadableIngredients?: number;
 };
 
 export type LookupResult = DsldProduct | { found: false };

@@ -9,10 +9,12 @@ export { DEFAULT_SUGGESTION_LIMIT, lexiconLabel, type LexiconSuggestion, searchL
 export {
   type AddResult,
   canSaveUnrecognised,
+  isStorageFull,
   medicationStore,
   type MedicationsSnapshot,
   type MedicationStore,
   medicationTerms,
+  STORAGE_FULL,
   useMedications,
 } from './storeCore';
 export {
