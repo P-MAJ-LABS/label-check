@@ -47,9 +47,9 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | # | Name | Kind | Status | Wave | Notes |
 |---|---|---|---|---|---|
 | 0 | foundation | foundation | green | 0 | ca6490a; check re-run by orchestrator; 8 gate probes failed as expected |
-| 1 | rule table | trunk | pending | 1 | |
-| 2 | medication lexicon | trunk | pending | 1 | |
-| 5 | native module | trunk | pending | 1 | |
+| 1 | rule table | trunk | in-flight | 1 | |
+| 2 | medication lexicon | trunk | in-flight | 1 | |
+| 5 | native module | trunk | in-flight | 1 | |
 | 3 | my medications | trunk | pending | 2 | |
 | 4 | extraction + AI adapter | trunk | pending | 2 | |
 | 6 | check flow | leaf | pending | 3 | |
