@@ -52,8 +52,8 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 5 | native module | trunk | green | 1 | 90326ea + rework 8d20f3d merged; skeptic findings fixed, 13 mutations caught; debug APK builds with no skipped tasks; judge: photo-label-android pending (chunk 8) |
 | 3 | my medications | trunk | green | 2 | e68ece5 + fix 93989a4 merged; skeptic findings fixed (fail closed incl. AI prompt guard, safe logs, 3-letter minimum, net skips scheme+host, dedupe); browser walk not re-run after fix (judge will) |
 | 4 | extraction + AI adapter | trunk | in-flight | 2 | d13acd9+f77e288 merged; twin runs in all 4 configs; skeptic running |
-| 6 | check flow | leaf | pending | 3 | |
-| 10 | welcome, sources, settings | leaf | pending | 3 | |
+| 6 | check flow | leaf | in-flight | 3 | started while chunk 4 skeptic runs (API stable) |
+| 10 | welcome, sources, settings | leaf | in-flight | 3 | |
 | 7 | barcode | leaf | pending | 4 | |
 | 8 | label photo | leaf | pending | 4 | |
 | 9 | quick check | leaf | pending | 4 | |
