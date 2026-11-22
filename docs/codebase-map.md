@@ -5,7 +5,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 6 modules · 1 with no importer · 35 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 5 names exported from more than one file.
+**Totals:** 7 modules · 2 with no importer · 40 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 5 names exported from more than one file.
 
 ## Modules
 
@@ -17,6 +17,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 | `src/onboarding/` | 1 | 1 | S |  |
 | `src/app/` *(entrypoint)* | 0 | 12 | S |  |
 | `src/net/` | 0 | 2 | S |  |
+| `src/rules/` | 0 | 5 | M |  |
 
 ## Module dependencies
 
@@ -30,6 +31,7 @@ Which modules each module imports from. A new entry here is a new coupling — r
 | `src/onboarding/` | — |
 | `src/app/` | `src/firebase/`, `src/onboarding/`, `src/theme/`, `src/ui/` |
 | `src/net/` | — |
+| `src/rules/` | — |
 
 ## Module cycles
 
@@ -40,6 +42,7 @@ None.
 ## No live importer
 
 - `src/net/` — dead, or reached at runtime (then pass `--entry src/net`)
+- `src/rules/` — dead, or reached at runtime (then pass `--entry src/rules`)
 
 ## Oversized
 

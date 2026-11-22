@@ -1,0 +1,1778 @@
+{
+  "version": "2026-11-21.1",
+  "retrieved": "2026-11-21",
+  "rules": [
+    {
+      "id": "vitamin-k-warfarin",
+      "supplement": "vitamin k",
+      "supplementSynonyms": [
+        "phytonadione",
+        "phylloquinone",
+        "menaquinone",
+        "menaquinone-4",
+        "menaquinone-7",
+        "mk-4",
+        "mk-7",
+        "vitamin k1",
+        "vitamin k2"
+      ],
+      "drugIngredients": [
+        "warfarin",
+        "phenprocoumon",
+        "acenocoumarol",
+        "tioclomarol"
+      ],
+      "drugClassLabel": "Warfarin (Coumadin) and similar anticoagulants",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin K can interact with certain medications, such as warfarin and other anticoagulants. Vitamin K can have a serious and potentially dangerous interaction with anticoagulants such as warfarin (Coumadin) as well as phenprocoumon, acenocoumarol, and tioclomarol, which are commonly used in some European countries [7,8].",
+      "sourceTitle": "Vitamin K: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-k-cephalosporins",
+      "supplement": "vitamin k",
+      "supplementSynonyms": [
+        "phytonadione",
+        "phylloquinone",
+        "menaquinone",
+        "menaquinone-4",
+        "menaquinone-7",
+        "mk-4",
+        "mk-7",
+        "vitamin k1",
+        "vitamin k2"
+      ],
+      "drugIngredients": [
+        "cefoperazone"
+      ],
+      "drugClassLabel": "cephalosporin antibiotics, such as cefoperazone (Cefobid)",
+      "rxClassId": null,
+      "sourceQuote": "Other medications, including antibiotics, bile acid sequestrants, and orlistat, can have adverse effects on vitamin K levels. Antibiotics can destroy vitamin K-producing bacteria in the gut, potentially decreasing vitamin K status. This effect might be more pronounced with cephalosporin antibiotics, such as cefoperazone (Cefobid), because these antibiotics might also inhibit the action of vitamin K in the body [6,46].",
+      "sourceTitle": "Vitamin K: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-k-bile-acid-sequestrants",
+      "supplement": "vitamin k",
+      "supplementSynonyms": [
+        "phytonadione",
+        "phylloquinone",
+        "menaquinone",
+        "menaquinone-4",
+        "menaquinone-7",
+        "mk-4",
+        "mk-7",
+        "vitamin k1",
+        "vitamin k2"
+      ],
+      "drugIngredients": [
+        "cholestyramine resin",
+        "colestipol"
+      ],
+      "drugClassLabel": "Bile acid sequestrants, such as cholestyramine (Questran) and colestipol (Colestid)",
+      "rxClassId": null,
+      "sourceQuote": "Other medications, including antibiotics, bile acid sequestrants, and orlistat, can have adverse effects on vitamin K levels. Bile acid sequestrants, such as cholestyramine (Questran) and colestipol (Colestid), are used to reduce cholesterol levels by preventing reabsorption of bile acids. They can also reduce the absorption of vitamin K and other fat-soluble vitamins, although the clinical significance of this effect is not clear [46,47].",
+      "sourceTitle": "Vitamin K: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-k-orlistat",
+      "supplement": "vitamin k",
+      "supplementSynonyms": [
+        "phytonadione",
+        "phylloquinone",
+        "menaquinone",
+        "menaquinone-4",
+        "menaquinone-7",
+        "mk-4",
+        "mk-7",
+        "vitamin k1",
+        "vitamin k2"
+      ],
+      "drugIngredients": [
+        "orlistat"
+      ],
+      "drugClassLabel": "Orlistat",
+      "rxClassId": null,
+      "sourceQuote": "Other medications, including antibiotics, bile acid sequestrants, and orlistat, can have adverse effects on vitamin K levels. Orlistat is a weight-loss drug that is available as both an over-the-counter (Alli) and prescription (Xenical) medication. It reduces the body's absorption of dietary fat and in doing so, it can also reduce the absorption of fat-soluble vitamins, such as vitamin K.",
+      "sourceTitle": "Vitamin K: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "calcium-dolutegravir",
+      "supplement": "calcium",
+      "supplementSynonyms": [
+        "calcium carbonate",
+        "calcium citrate",
+        "calcium citrate malate",
+        "calcium phosphate",
+        "tricalcium phosphate",
+        "calcium gluconate",
+        "calcium lactate"
+      ],
+      "drugIngredients": [
+        "dolutegravir"
+      ],
+      "drugClassLabel": "Dolutegravir (Dovato, Tivicay)",
+      "rxClassId": null,
+      "sourceQuote": "Calcium supplements may interact with medications, and some medications may affect calcium levels. These medications include dolutegravir, levothyroxine, lithium, and quinolone antibiotics. Concomitant use of calcium supplements and dolutegravir can reduce blood levels of dolutegravir substantially, apparently through chelation [100,101].",
+      "sourceTitle": "Calcium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "calcium-levothyroxine",
+      "supplement": "calcium",
+      "supplementSynonyms": [
+        "calcium carbonate",
+        "calcium citrate",
+        "calcium citrate malate",
+        "calcium phosphate",
+        "tricalcium phosphate",
+        "calcium gluconate",
+        "calcium lactate"
+      ],
+      "drugIngredients": [
+        "levothyroxine"
+      ],
+      "drugClassLabel": "levothyroxine (Synthroid, Levoxyl, and others)",
+      "rxClassId": null,
+      "sourceQuote": "Calcium supplements may interact with medications, and some medications may affect calcium levels. These medications include dolutegravir, levothyroxine, lithium, and quinolone antibiotics. Calcium carbonate supplements can interfere with the absorption of levothyroxine (Synthroid, Levoxyl, and others), a thyroid hormone used to treat hypothyroidism and thyroid cancer [104-106].",
+      "sourceTitle": "Calcium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "calcium-lithium",
+      "supplement": "calcium",
+      "supplementSynonyms": [
+        "calcium carbonate",
+        "calcium citrate",
+        "calcium citrate malate",
+        "calcium phosphate",
+        "tricalcium phosphate",
+        "calcium gluconate",
+        "calcium lactate"
+      ],
+      "drugIngredients": [
+        "lithium"
+      ],
+      "drugClassLabel": "lithium (Eskalith, Lithobid)",
+      "rxClassId": null,
+      "sourceQuote": "Calcium supplements may interact with medications, and some medications may affect calcium levels. These medications include dolutegravir, levothyroxine, lithium, and quinolone antibiotics. Long-term use of lithium (Eskalith, Lithobid), a treatment for bipolar disorder, can lead to hypercalcemia, and use of both lithium and calcium supplements could increase this risk [108].",
+      "sourceTitle": "Calcium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "calcium-quinolones",
+      "supplement": "calcium",
+      "supplementSynonyms": [
+        "calcium carbonate",
+        "calcium citrate",
+        "calcium citrate malate",
+        "calcium phosphate",
+        "tricalcium phosphate",
+        "calcium gluconate",
+        "calcium lactate"
+      ],
+      "drugIngredients": [
+        "ciprofloxacin",
+        "gemifloxacin",
+        "moxifloxacin"
+      ],
+      "drugClassLabel": "quinolone antibiotics—such as ciprofloxacin (Cipro), gemifloxacin (Factive), and moxifloxacin (Avelox)",
+      "rxClassId": null,
+      "sourceQuote": "Calcium supplements may interact with medications, and some medications may affect calcium levels. These medications include dolutegravir, levothyroxine, lithium, and quinolone antibiotics. Simultaneous use of calcium supplements and quinolone antibiotics—such as ciprofloxacin (Cipro), gemifloxacin (Factive), and moxifloxacin (Avelox)—can reduce the absorption of quinolones [109,110].",
+      "sourceTitle": "Calcium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "magnesium-bisphosphonates",
+      "supplement": "magnesium",
+      "supplementSynonyms": [
+        "magnesium oxide",
+        "magnesium citrate",
+        "magnesium glycinate",
+        "magnesium bisglycinate",
+        "magnesium chloride",
+        "magnesium aspartate",
+        "magnesium lactate",
+        "magnesium malate",
+        "magnesium sulfate",
+        "magnesium l-threonate"
+      ],
+      "drugIngredients": [
+        "alendronate"
+      ],
+      "drugClassLabel": "oral bisphosphonates, such as alendronate (Fosamax)",
+      "rxClassId": null,
+      "sourceQuote": "Magnesium may interact with certain medications, such as oral bisphosphonates, tetracyclines, and quinolone antibiotics. Magnesium-rich supplements or medications can decrease the absorption of oral bisphosphonates, such as alendronate (Fosamax), that are used to treat osteoporosis [61].",
+      "sourceTitle": "Magnesium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "magnesium-antibiotics",
+      "supplement": "magnesium",
+      "supplementSynonyms": [
+        "magnesium oxide",
+        "magnesium citrate",
+        "magnesium glycinate",
+        "magnesium bisglycinate",
+        "magnesium chloride",
+        "magnesium aspartate",
+        "magnesium lactate",
+        "magnesium malate",
+        "magnesium sulfate",
+        "magnesium l-threonate"
+      ],
+      "drugIngredients": [
+        "demeclocycline",
+        "doxycycline",
+        "ciprofloxacin",
+        "levofloxacin"
+      ],
+      "drugClassLabel": "tetracyclines and quinolone antibiotics",
+      "rxClassId": null,
+      "sourceQuote": "Magnesium may interact with certain medications, such as oral bisphosphonates, tetracyclines, and quinolone antibiotics. Magnesium can form insoluble complexes with tetracyclines, such as demeclocycline (Declomycin) and doxycycline (Vibramycin), and with quinolone antibiotics, such as ciprofloxacin (Cipro) and levofloxacin (Levaquin).",
+      "sourceTitle": "Magnesium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "magnesium-diuretics",
+      "supplement": "magnesium",
+      "supplementSynonyms": [
+        "magnesium oxide",
+        "magnesium citrate",
+        "magnesium glycinate",
+        "magnesium bisglycinate",
+        "magnesium chloride",
+        "magnesium aspartate",
+        "magnesium lactate",
+        "magnesium malate",
+        "magnesium sulfate",
+        "magnesium l-threonate"
+      ],
+      "drugIngredients": [
+        "furosemide",
+        "bumetanide",
+        "hydrochlorothiazide",
+        "ethacrynate",
+        "amiloride",
+        "spironolactone"
+      ],
+      "drugClassLabel": "loop, thiazide and potassium-sparing diuretics",
+      "rxClassId": null,
+      "sourceQuote": "In addition, some medications, including diuretics and proton pump inhibitors, can affect magnesium status. Chronic treatment with loop diuretics, such as furosemide (Lasix) and bumetanide (Bumex), and thiazide diuretics, such as hydrochlorothiazide (Aquazide H) and ethacrynic acid (Edecrin), can increase the loss of magnesium in urine and lead to magnesium depletion [63]. In contrast, potassium-sparing diuretics, such as amiloride (Midamor) and spironolactone (Aldactone), reduce magnesium excretion [63].",
+      "sourceTitle": "Magnesium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "magnesium-proton-pump-inhibitors",
+      "supplement": "magnesium",
+      "supplementSynonyms": [
+        "magnesium oxide",
+        "magnesium citrate",
+        "magnesium glycinate",
+        "magnesium bisglycinate",
+        "magnesium chloride",
+        "magnesium aspartate",
+        "magnesium lactate",
+        "magnesium malate",
+        "magnesium sulfate",
+        "magnesium l-threonate"
+      ],
+      "drugIngredients": [
+        "esomeprazole",
+        "lansoprazole"
+      ],
+      "drugClassLabel": "Prescription proton pump inhibitor (PPI) drugs",
+      "rxClassId": null,
+      "sourceQuote": "In addition, some medications, including diuretics and proton pump inhibitors, can affect magnesium status. Prescription proton pump inhibitor (PPI) drugs, such as esomeprazole magnesium (Nexium) and lansoprazole (Prevacid), can cause hypomagnesemia when taken for prolonged periods (typically more than a year) [64].",
+      "sourceTitle": "Magnesium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "iron-levodopa",
+      "supplement": "iron",
+      "supplementSynonyms": [
+        "ferrous sulfate",
+        "ferrous gluconate",
+        "ferrous fumarate",
+        "ferrous bisglycinate",
+        "ferric citrate",
+        "iron bisglycinate",
+        "carbonyl iron"
+      ],
+      "drugIngredients": [
+        "levodopa"
+      ],
+      "drugClassLabel": "levodopa (found in Sinemet and Stalevo)",
+      "rxClassId": null,
+      "sourceQuote": "Iron supplements may interact with medications, including levodopa and levothyroxine. Some evidence indicates that in healthy people, iron supplements reduce the absorption of levodopa (found in Sinemet and Stalevo), used to treat Parkinson’s disease and restless leg syndrome, possibly through chelation [101-103].",
+      "sourceTitle": "Iron: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "iron-levothyroxine",
+      "supplement": "iron",
+      "supplementSynonyms": [
+        "ferrous sulfate",
+        "ferrous gluconate",
+        "ferrous fumarate",
+        "ferrous bisglycinate",
+        "ferric citrate",
+        "iron bisglycinate",
+        "carbonyl iron"
+      ],
+      "drugIngredients": [
+        "levothyroxine"
+      ],
+      "drugClassLabel": "Levothyroxine (Levothroid, Levoxyl, Synthroid, Tirosint, and Unithroid)",
+      "rxClassId": null,
+      "sourceQuote": "Iron supplements may interact with medications, including levodopa and levothyroxine. The simultaneous ingestion of iron and levothyroxine can result in clinically significant reductions in levothyroxine efficacy in some patients [106].",
+      "sourceTitle": "Iron: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "iron-proton-pump-inhibitors",
+      "supplement": "iron",
+      "supplementSynonyms": [
+        "ferrous sulfate",
+        "ferrous gluconate",
+        "ferrous fumarate",
+        "ferrous bisglycinate",
+        "ferric citrate",
+        "iron bisglycinate",
+        "carbonyl iron"
+      ],
+      "drugIngredients": [
+        "lansoprazole",
+        "omeprazole"
+      ],
+      "drugClassLabel": "proton pump inhibitors, such as lansoprazole (Prevacid) and omeprazole (Prilosec)",
+      "rxClassId": null,
+      "sourceQuote": "In addition, proton pump inhibitors can potentially reduce iron absorption. Because proton pump inhibitors, such as lansoprazole (Prevacid) and omeprazole (Prilosec), reduce the acidity of stomach contents, they can reduce iron absorption [3].",
+      "sourceTitle": "Iron: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "zinc-antibiotics",
+      "supplement": "zinc",
+      "supplementSynonyms": [
+        "zinc gluconate",
+        "zinc sulfate",
+        "zinc acetate",
+        "zinc oxide",
+        "zinc citrate",
+        "zinc picolinate"
+      ],
+      "drugIngredients": [
+        "ciprofloxacin",
+        "tetracycline"
+      ],
+      "drugClassLabel": "quinolone antibiotics (such as Cipro) and tetracycline antibiotics (such as Achromycin and Sumycin)",
+      "rxClassId": null,
+      "sourceQuote": "Zinc may interact with certain medications, such as quinolone antibiotics, tetracycline antibiotics, and penicillamine. Both quinolone antibiotics (such as Cipro) and tetracycline antibiotics (such as Achromycin and Sumycin) might interact with zinc in the gastrointestinal tract, which could inhibit the absorption of both zinc and the antibiotic if they are taken at the same time [103,104].",
+      "sourceTitle": "Zinc: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "zinc-penicillamine",
+      "supplement": "zinc",
+      "supplementSynonyms": [
+        "zinc gluconate",
+        "zinc sulfate",
+        "zinc acetate",
+        "zinc oxide",
+        "zinc citrate",
+        "zinc picolinate"
+      ],
+      "drugIngredients": [
+        "penicillamine"
+      ],
+      "drugClassLabel": "penicillamine",
+      "rxClassId": null,
+      "sourceQuote": "Zinc may interact with certain medications, such as quinolone antibiotics, tetracycline antibiotics, and penicillamine. Zinc can reduce the absorption and action of penicillamine, a drug used to treat rheumatoid arthritis and Wilson disease [105].",
+      "sourceTitle": "Zinc: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "zinc-thiazide-diuretics",
+      "supplement": "zinc",
+      "supplementSynonyms": [
+        "zinc gluconate",
+        "zinc sulfate",
+        "zinc acetate",
+        "zinc oxide",
+        "zinc citrate",
+        "zinc picolinate"
+      ],
+      "drugIngredients": [
+        "chlorthalidone",
+        "hydrochlorothiazide"
+      ],
+      "drugClassLabel": "Thiazide diuretics, such as chlorthalidone and hydrochlorothiazide",
+      "rxClassId": null,
+      "sourceQuote": "In addition, some diuretics can decrease serum zinc concentrations by increasing zinc excretion in urine. Thiazide diuretics, such as chlorthalidone (e.g., Hygroton, Thalitone) and hydrochlorothiazide (e.g., Esidrix, HydroDIURIL), increase zinc excretion in the urine.",
+      "sourceTitle": "Zinc: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "potassium-ace-inhibitors-arbs",
+      "supplement": "potassium",
+      "supplementSynonyms": [
+        "potassium chloride",
+        "potassium citrate",
+        "potassium gluconate",
+        "potassium bicarbonate",
+        "potassium aspartate"
+      ],
+      "drugIngredients": [
+        "benazepril",
+        "losartan"
+      ],
+      "drugClassLabel": "ACE inhibitors, such as benazepril (Lotensin), and angiotensin receptor blockers (ARBs) such as losartan (Cozaar)",
+      "rxClassId": null,
+      "sourceQuote": "Several types of medications have the potential to affect potassium status in ways that could be dangerous. ACE inhibitors, such as benazepril (Lotensin), and angiotensin receptor blockers (ARBs) such as losartan (Cozaar), are used to treat hypertension and heart failure, slow progression of kidney disease in patients with chronic kidney disease and type 2 diabetes, and decrease morbidity and mortality after myocardial infarction [75-77]. These medications reduce urinary potassium excretion, which can lead to hyperkalemia.",
+      "sourceTitle": "Potassium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Potassium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "potassium-potassium-sparing-diuretics",
+      "supplement": "potassium",
+      "supplementSynonyms": [
+        "potassium chloride",
+        "potassium citrate",
+        "potassium gluconate",
+        "potassium bicarbonate",
+        "potassium aspartate"
+      ],
+      "drugIngredients": [
+        "amiloride",
+        "spironolactone"
+      ],
+      "drugClassLabel": "Potassium-sparing diuretics, such as amiloride (Midamor) and spironolactone (Aldactone)",
+      "rxClassId": null,
+      "sourceQuote": "Several types of medications have the potential to affect potassium status in ways that could be dangerous. Potassium-sparing diuretics, such as amiloride (Midamor) and spironolactone (Aldactone), reduce the excretion of potassium in the urine and can cause hyperkalemia [77,78].",
+      "sourceTitle": "Potassium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Potassium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "potassium-loop-thiazide-diuretics",
+      "supplement": "potassium",
+      "supplementSynonyms": [
+        "potassium chloride",
+        "potassium citrate",
+        "potassium gluconate",
+        "potassium bicarbonate",
+        "potassium aspartate"
+      ],
+      "drugIngredients": [
+        "furosemide",
+        "bumetanide",
+        "chlorothiazide",
+        "metolazone"
+      ],
+      "drugClassLabel": "Loop and thiazide diuretics",
+      "rxClassId": null,
+      "sourceQuote": "Several types of medications have the potential to affect potassium status in ways that could be dangerous. Treatment with loop diuretics, such as furosemide (Lasix) and bumetanide (Bumex), and thiazide diuretics, such as chlorothiazide (Diuril) and metolazone (Zaroxolyn), increases urinary potassium excretion and can lead to hypokalemia [77,78].",
+      "sourceTitle": "Potassium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Potassium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-e-anticoagulants",
+      "supplement": "vitamin e",
+      "supplementSynonyms": [
+        "alpha-tocopherol",
+        "d-alpha-tocopherol",
+        "dl-alpha-tocopherol",
+        "d-alpha-tocopheryl acetate",
+        "d-alpha-tocopheryl succinate",
+        "dl-alpha-tocopheryl acetate",
+        "tocopherol",
+        "mixed tocopherols"
+      ],
+      "drugIngredients": [
+        "warfarin"
+      ],
+      "drugClassLabel": "anticoagulant or antiplatelet medications, such as warfarin (Coumadin)",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin E supplements can interact with certain medications, including anticoagulants, antiplatelets, simvastatin, and niacin. Vitamin E can inhibit platelet aggregation and antagonize vitamin K-dependent clotting factors. As a result, taking large doses of vitamin E with anticoagulant or antiplatelet medications, such as warfarin (Coumadin), can increase the risk of bleeding, especially in conjunction with low vitamin K intake.",
+      "sourceTitle": "Vitamin E: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-e-simvastatin-niacin",
+      "supplement": "vitamin e",
+      "supplementSynonyms": [
+        "alpha-tocopherol",
+        "d-alpha-tocopherol",
+        "dl-alpha-tocopherol",
+        "d-alpha-tocopheryl acetate",
+        "d-alpha-tocopheryl succinate",
+        "dl-alpha-tocopheryl acetate",
+        "tocopherol",
+        "mixed tocopherols"
+      ],
+      "drugIngredients": [
+        "simvastatin",
+        "niacin"
+      ],
+      "drugClassLabel": "simvastatin (brand name Zocor) and niacin",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin E supplements can interact with certain medications, including anticoagulants, antiplatelets, simvastatin, and niacin. Some people take vitamin E supplements with other antioxidants, such as vitamin C, selenium, and beta-carotene. This collection of antioxidant ingredients blunted the rise in high-density lipoprotein (HDL) cholesterol levels among people who were treated with a combination of simvastatin (brand name Zocor) and niacin [64,65].",
+      "sourceTitle": "Vitamin E: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-d-orlistat",
+      "supplement": "vitamin d",
+      "supplementSynonyms": [
+        "vitamin d2",
+        "vitamin d3",
+        "cholecalciferol",
+        "ergocalciferol"
+      ],
+      "drugIngredients": [
+        "orlistat"
+      ],
+      "drugClassLabel": "orlistat (Xenical and alli)",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin D supplements may interact with medications, and some medications may affect vitamin D levels. These medications include orlistat, statins, steroids, and thiazide diuretics. The weight-loss drug orlistat (Xenical and alli), together with a reduced-fat diet, can reduce the absorption of vitamin D from food and supplements, leading to lower 25(OH)D levels [167-170].",
+      "sourceTitle": "Vitamin D: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-d-statins",
+      "supplement": "vitamin d",
+      "supplementSynonyms": [
+        "vitamin d2",
+        "vitamin d3",
+        "cholecalciferol",
+        "ergocalciferol"
+      ],
+      "drugIngredients": [
+        "atorvastatin",
+        "lovastatin",
+        "simvastatin"
+      ],
+      "drugClassLabel": "atorvastatin (Lipitor), lovastatin (Altoprev and Mevacor), and simvastatin (FloLipid and Zocor)",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin D supplements may interact with medications, and some medications may affect vitamin D levels. These medications include orlistat, statins, steroids, and thiazide diuretics. In addition, high intakes of vitamin D, especially from supplements, might reduce the potency of atorvastatin (Lipitor), lovastatin (Altoprev and Mevacor), and simvastatin (FloLipid and Zocor), because these statins and vitamin D appear to compete for the same metabolizing enzyme [170-173].",
+      "sourceTitle": "Vitamin D: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-d-prednisone",
+      "supplement": "vitamin d",
+      "supplementSynonyms": [
+        "vitamin d2",
+        "vitamin d3",
+        "cholecalciferol",
+        "ergocalciferol"
+      ],
+      "drugIngredients": [
+        "prednisone"
+      ],
+      "drugClassLabel": "Corticosteroid medications, such as prednisone (Deltasone, Rayos, and Sterapred)",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin D supplements may interact with medications, and some medications may affect vitamin D levels. These medications include orlistat, statins, steroids, and thiazide diuretics. Corticosteroid medications, such as prednisone (Deltasone, Rayos, and Sterapred), are often prescribed to reduce inflammation. These medications can reduce calcium absorption and impair vitamin D metabolism [174-176].",
+      "sourceTitle": "Vitamin D: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-d-thiazide-diuretics",
+      "supplement": "vitamin d",
+      "supplementSynonyms": [
+        "vitamin d2",
+        "vitamin d3",
+        "cholecalciferol",
+        "ergocalciferol"
+      ],
+      "drugIngredients": [
+        "chlorthalidone",
+        "indapamide",
+        "hydrochlorothiazide"
+      ],
+      "drugClassLabel": "Thiazide diuretics (e.g., Hygroton, Lozol, and Microzide)",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin D supplements may interact with medications, and some medications may affect vitamin D levels. These medications include orlistat, statins, steroids, and thiazide diuretics. Thiazide diuretics (e.g., Hygroton, Lozol, and Microzide) decrease urinary calcium excretion. The combination of these diuretics with vitamin D supplements (which increase intestinal calcium absorption) might lead to hypercalcemia, especially among older adults and individuals with compromised renal function or hyperparathyroidism [170,178,179].",
+      "sourceTitle": "Vitamin D: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-a-orlistat",
+      "supplement": "vitamin a",
+      "supplementSynonyms": [
+        "retinol",
+        "retinyl palmitate",
+        "retinyl acetate"
+      ],
+      "drugIngredients": [
+        "orlistat"
+      ],
+      "drugClassLabel": "Orlistat (Alli, Xenical)",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin A has the potential to interact with certain medications. Orlistat (Alli, Xenical), a weight-loss treatment, can decrease the absorption of vitamin A, other fat-soluble vitamins, and beta-carotene, resulting in low plasma levels in some patients [86,87].",
+      "sourceTitle": "Vitamin A and Carotenoids: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminA-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-a-retinoids",
+      "supplement": "vitamin a",
+      "supplementSynonyms": [
+        "retinol",
+        "retinyl palmitate",
+        "retinyl acetate"
+      ],
+      "drugIngredients": [
+        "acitretin",
+        "bexarotene"
+      ],
+      "drugClassLabel": "Retinoids: acitretin (Soriatane) and bexarotene (Targretin)",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin A has the potential to interact with certain medications. Examples include the psoriasis treatment acitretin (Soriatane) and bexarotene (Targretin), used to treat the skin effects of T-cell lymphoma. Retinoids can increase the risk of hypervitaminosis A when taken in combination with vitamin A supplements [87].",
+      "sourceTitle": "Vitamin A and Carotenoids: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminA-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-b6-cycloserine",
+      "supplement": "vitamin b6",
+      "supplementSynonyms": [
+        "pyridoxine",
+        "pyridoxine hydrochloride",
+        "pyridoxine hcl",
+        "pyridoxal 5'-phosphate",
+        "pyridoxal-5-phosphate",
+        "pyridoxal phosphate",
+        "p5p"
+      ],
+      "drugIngredients": [
+        "cycloserine"
+      ],
+      "drugClassLabel": "Cycloserine (Seromycin)",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin B6 can interact with certain medications, and several types of medications might adversely affect vitamin B6 levels. Cycloserine (Seromycin) is a broad-spectrum antibiotic used to treat tuberculosis. In combination with pyridoxal phosphate, cycloserine increases urinary excretion of pyridoxine [9].",
+      "sourceTitle": "Vitamin B6: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-b6-antiepileptics",
+      "supplement": "vitamin b6",
+      "supplementSynonyms": [
+        "pyridoxine",
+        "pyridoxine hydrochloride",
+        "pyridoxine hcl",
+        "pyridoxal 5'-phosphate",
+        "pyridoxal-5-phosphate",
+        "pyridoxal phosphate",
+        "p5p"
+      ],
+      "drugIngredients": [
+        "valproate",
+        "carbamazepine",
+        "phenytoin",
+        "phenobarbital",
+        "levetiracetam"
+      ],
+      "drugClassLabel": "Antiepileptic medications",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin B6 can interact with certain medications, and several types of medications might adversely affect vitamin B6 levels. Some antiepileptic drugs, including valproic acid (Depakene, Stavzor), carbamazepine (Carbatrol, Epitol, Tegretol, and others), and phenytoin (Dilantin) increase the catabolism rate of vitamin B6 vitamers, resulting in low plasma PLP concentrations and hyperhomocysteinemia [36,37]. Some research also indicates that pyridoxine supplementation (200 mg/day for 12–120 days) can reduce serum concentrations of phenytoin and phenobarbital, possibly by increasing the drugs' metabolism [33,38]. Levetiracetam (Keppra) is an antiepileptic medication with behavioral side effects that include irritability, agitation, and depression [39-41]. Preliminary evidence suggests that vitamin B6 supplementation—at such doses as 50–350 mg/day in children [40-42] and 50–100 mg/day in adults [39]—might reduce these side effects.",
+      "sourceTitle": "Vitamin B6: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-b6-theophylline",
+      "supplement": "vitamin b6",
+      "supplementSynonyms": [
+        "pyridoxine",
+        "pyridoxine hydrochloride",
+        "pyridoxine hcl",
+        "pyridoxal 5'-phosphate",
+        "pyridoxal-5-phosphate",
+        "pyridoxal phosphate",
+        "p5p"
+      ],
+      "drugIngredients": [
+        "theophylline"
+      ],
+      "drugClassLabel": "Theophylline",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin B6 can interact with certain medications, and several types of medications might adversely affect vitamin B6 levels. Patients treated with theophylline often have low plasma PLP concentrations, which could contribute to the neurological and central nervous system side effects associated with theophylline, including seizures [9,33].",
+      "sourceTitle": "Vitamin B6: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-b12-gastric-acid-inhibitors",
+      "supplement": "vitamin b12",
+      "supplementSynonyms": [
+        "cobalamin",
+        "cyanocobalamin",
+        "methylcobalamin",
+        "hydroxocobalamin",
+        "adenosylcobalamin"
+      ],
+      "drugIngredients": [
+        "omeprazole",
+        "lansoprazole",
+        "cimetidine",
+        "ranitidine"
+      ],
+      "drugClassLabel": "Gastric acid inhibitors",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin B12 supplements may interact with medications, and some medications, including gastric acid inhibitors and metformin, may affect vitamin B12 levels. Gastric acid inhibitors include proton pump inhibitors, such as omeprazole (Prilosec) and lansoprazole (Prevacid), and histamine 2-receptor antagonists, such as cimetidine (Tagamet) and ranitidine (Zantac). These drugs are used to treat gastroesophageal reflux disease and peptic ulcer disease. They can interfere with vitamin B12 absorption from food by slowing the release of gastric acid into the stomach and thereby lead to vitamin B12 deficiency [101-103].",
+      "sourceTitle": "Vitamin B12: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-b12-metformin",
+      "supplement": "vitamin b12",
+      "supplementSynonyms": [
+        "cobalamin",
+        "cyanocobalamin",
+        "methylcobalamin",
+        "hydroxocobalamin",
+        "adenosylcobalamin"
+      ],
+      "drugIngredients": [
+        "metformin"
+      ],
+      "drugClassLabel": "Metformin",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin B12 supplements may interact with medications, and some medications, including gastric acid inhibitors and metformin, may affect vitamin B12 levels. Metformin, an antihyperglycemic agent used as first-line treatment for prediabetes and diabetes, might reduce the absorption of vitamin B12 and significantly reduce serum vitamin B12 concentrations [103].",
+      "sourceTitle": "Vitamin B12: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "folate-methotrexate",
+      "supplement": "folate",
+      "supplementSynonyms": [
+        "folic acid",
+        "vitamin b9",
+        "methylfolate",
+        "l-methylfolate",
+        "5-methyltetrahydrofolate",
+        "5-mthf",
+        "folinic acid"
+      ],
+      "drugIngredients": [
+        "methotrexate"
+      ],
+      "drugClassLabel": "Methotrexate (Rheumatrex, Trexall)",
+      "rxClassId": null,
+      "sourceQuote": "Folate supplements can interact with several medications. Methotrexate (Rheumatrex, Trexall), used to treat cancer and autoimmune diseases, is a folate antagonist. Patients taking methotrexate for cancer should consult their oncologist before taking folate supplements because the supplements could interfere with methotrexate’s anticancer effects [166].",
+      "sourceTitle": "Folate: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "folate-antiepileptics",
+      "supplement": "folate",
+      "supplementSynonyms": [
+        "folic acid",
+        "vitamin b9",
+        "methylfolate",
+        "l-methylfolate",
+        "5-methyltetrahydrofolate",
+        "5-mthf",
+        "folinic acid"
+      ],
+      "drugIngredients": [
+        "phenytoin",
+        "carbamazepine",
+        "valproate"
+      ],
+      "drugClassLabel": "Antiepileptic medications, such as phenytoin, carbamazepine, and valproate",
+      "rxClassId": null,
+      "sourceQuote": "Folate supplements can interact with several medications. Antiepileptic medications, such as phenytoin (Dilantin), carbamazepine (Carbatrol, Tegretol, Equetro, Epitol), and valproate (Depacon), are used to treat epilepsy, psychiatric diseases, and other medical conditions. These medications can reduce serum folate levels [169]. Furthermore, folate supplements might reduce serum levels of these medications, so patients taking antiepileptic drugs should check with their health care provider before taking folate supplements [166].",
+      "sourceTitle": "Folate: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "folate-sulfasalazine",
+      "supplement": "folate",
+      "supplementSynonyms": [
+        "folic acid",
+        "vitamin b9",
+        "methylfolate",
+        "l-methylfolate",
+        "5-methyltetrahydrofolate",
+        "5-mthf",
+        "folinic acid"
+      ],
+      "drugIngredients": [
+        "sulfasalazine"
+      ],
+      "drugClassLabel": "Sulfasalazine (Azulfidine)",
+      "rxClassId": null,
+      "sourceQuote": "Folate supplements can interact with several medications. Sulfasalazine (Azulfidine) is used primarily to treat ulcerative colitis. It inhibits the intestinal absorption of folate and can cause folate deficiency [170].",
+      "sourceTitle": "Folate: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "niacin-isoniazid-pyrazinamide",
+      "supplement": "niacin",
+      "supplementSynonyms": [
+        "nicotinic acid",
+        "niacinamide",
+        "nicotinamide",
+        "inositol hexanicotinate",
+        "vitamin b3"
+      ],
+      "drugIngredients": [
+        "isoniazid",
+        "pyrazinamide"
+      ],
+      "drugClassLabel": "Isoniazid and pyrazinamide (together in Rifater)",
+      "rxClassId": null,
+      "sourceQuote": "Niacin can interact with certain medications, and several types of medications might adversely affect niacin levels. Isoniazid and pyrazinamide (together in Rifater), used to treat tuberculosis, are structural analogs of niacin and interrupt the production of niacin from tryptophan by competing with a vitamin B6-dependent enzyme required for this process [2,22].",
+      "sourceTitle": "Niacin: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-c-chemotherapy",
+      "supplement": "vitamin c",
+      "supplementSynonyms": [
+        "ascorbic acid",
+        "sodium ascorbate",
+        "calcium ascorbate",
+        "ascorbyl palmitate"
+      ],
+      "drugIngredients": [
+        "cyclophosphamide",
+        "chlorambucil",
+        "carmustine",
+        "busulfan",
+        "thiotepa",
+        "doxorubicin"
+      ],
+      "drugClassLabel": "chemotherapeutic agents, such as cyclophosphamide, chlorambucil, carmustine, busulfan, thiotepa, and doxorubicin",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin C supplements may interact with radiation therapy and medications, including chemotherapeutic agents and statins. Some data indicate that antioxidants might protect tumor cells from the action of radiation therapy and chemotherapeutic agents, such as cyclophosphamide, chlorambucil, carmustine, busulfan, thiotepa, and doxorubicin [54,91,93,94].",
+      "sourceTitle": "Vitamin C: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "vitamin-c-niacin-simvastatin",
+      "supplement": "vitamin c",
+      "supplementSynonyms": [
+        "ascorbic acid",
+        "sodium ascorbate",
+        "calcium ascorbate",
+        "ascorbyl palmitate"
+      ],
+      "drugIngredients": [
+        "niacin",
+        "simvastatin"
+      ],
+      "drugClassLabel": "combination niacin/simvastatin (Zocor) therapy",
+      "rxClassId": null,
+      "sourceQuote": "Vitamin C supplements may interact with radiation therapy and medications, including chemotherapeutic agents and statins. Vitamin C, in combination with other antioxidants, may attenuate the increase in high-density lipoprotein levels that result from taking combination niacin/simvastatin (Zocor) therapy [96,97].",
+      "sourceTitle": "Vitamin C: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "omega-3-warfarin",
+      "supplement": "omega-3 fatty acids",
+      "supplementSynonyms": [
+        "omega-3",
+        "omega-3s",
+        "fish oil",
+        "krill oil",
+        "cod liver oil",
+        "algal oil",
+        "epa",
+        "dha",
+        "eicosapentaenoic acid",
+        "docosahexaenoic acid"
+      ],
+      "drugIngredients": [
+        "warfarin"
+      ],
+      "drugClassLabel": "Warfarin (Coumadin) and similar anticoagulants",
+      "rxClassId": null,
+      "sourceQuote": "Omega-3 dietary supplements, such as fish oil, have the potential to interact with medications. Fish oil might prolong clotting times, as indicated by an elevated international normalized ratio (INR), when it is taken with warfarin [199], but most research indicates that doses of 3–6 g/day fish oil do not significantly affect the anticoagulant status of patients taking warfarin [200].",
+      "sourceTitle": "Omega-3 Fatty Acids: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "chromium-insulin",
+      "supplement": "chromium",
+      "supplementSynonyms": [
+        "chromium picolinate",
+        "chromium chloride",
+        "chromium polynicotinate",
+        "chromium nicotinate"
+      ],
+      "drugIngredients": [
+        "insulin aspart, human",
+        "insulin degludec",
+        "insulin glargine",
+        "insulin glulisine, human",
+        "insulin icodec",
+        "insulin isophane",
+        "insulin lispro",
+        "insulin, regular, human"
+      ],
+      "drugClassLabel": "Insulin",
+      "rxClassId": "VA:HS501",
+      "sourceQuote": "Several types of medications have the potential to interact with chromium supplements. Chromium might increase insulin sensitivity [58,75,76]. Taking chromium concomitantly with insulin could increase the risk of hypoglycemia [77].",
+      "sourceTitle": "Chromium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Chromium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "chromium-metformin",
+      "supplement": "chromium",
+      "supplementSynonyms": [
+        "chromium picolinate",
+        "chromium chloride",
+        "chromium polynicotinate",
+        "chromium nicotinate"
+      ],
+      "drugIngredients": [
+        "metformin"
+      ],
+      "drugClassLabel": "Metformin and other antidiabetes medications",
+      "rxClassId": null,
+      "sourceQuote": "Several types of medications have the potential to interact with chromium supplements. The results from some studies indicate that chromium supplementation might lower blood glucose levels [16,37,57,58,60]. Therefore, chromium supplements might have an additive effect with metformin or other antidiabetes medications and thus might increase the risk of hypoglycemia.",
+      "sourceTitle": "Chromium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Chromium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "chromium-levothyroxine",
+      "supplement": "chromium",
+      "supplementSynonyms": [
+        "chromium picolinate",
+        "chromium chloride",
+        "chromium polynicotinate",
+        "chromium nicotinate"
+      ],
+      "drugIngredients": [
+        "levothyroxine"
+      ],
+      "drugClassLabel": "Levothyroxine",
+      "rxClassId": null,
+      "sourceQuote": "Several types of medications have the potential to interact with chromium supplements. A small study found that taking chromium picolinate supplements at the same time as levothyroxine (used to treat hypothyroidism) decreases levothyroxine absorption over 6 hours [78].",
+      "sourceTitle": "Chromium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Chromium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "iodine-antithyroid",
+      "supplement": "iodine",
+      "supplementSynonyms": [
+        "iodide",
+        "potassium iodide",
+        "sodium iodide"
+      ],
+      "drugIngredients": [
+        "methimazole"
+      ],
+      "drugClassLabel": "Antithyroid medications, such as methimazole (Tapazole)",
+      "rxClassId": null,
+      "sourceQuote": "Iodine supplements have the potential to interact with several types of medications. Antithyroid medications, such as methimazole (Tapazole), are used to treat hyperthyroidism. Taking high doses of iodine with antithyroid medications can have an additive effect [89] and could cause hypothyroidism.",
+      "sourceTitle": "Iodine: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Iodine-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "iodine-ace-inhibitors",
+      "supplement": "iodine",
+      "supplementSynonyms": [
+        "iodide",
+        "potassium iodide",
+        "sodium iodide"
+      ],
+      "drugIngredients": [
+        "benazepril",
+        "lisinopril",
+        "fosinopril"
+      ],
+      "drugClassLabel": "Angiotensin-converting enzyme (ACE) inhibitors, such as benazepril, lisinopril, and fosinopril",
+      "rxClassId": null,
+      "sourceQuote": "Iodine supplements have the potential to interact with several types of medications. Angiotensin-converting enzyme (ACE) inhibitors, such as benazepril (Lotensin), lisinopril (Prinivil and Zestril), and fosinopril (Monopril), are used primarily to treat high blood pressure. Taking potassium iodide with ACE inhibitors can increase the risk of hyperkalemia (elevated blood levels of potassium) [89].",
+      "sourceTitle": "Iodine: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Iodine-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "iodine-potassium-sparing-diuretics",
+      "supplement": "iodine",
+      "supplementSynonyms": [
+        "iodide",
+        "potassium iodide",
+        "sodium iodide"
+      ],
+      "drugIngredients": [
+        "spironolactone",
+        "amiloride"
+      ],
+      "drugClassLabel": "potassium-sparing diuretics, such as spironolactone (Aldactone) and amiloride (Midamor)",
+      "rxClassId": null,
+      "sourceQuote": "Iodine supplements have the potential to interact with several types of medications. Taking potassium iodide with potassium-sparing diuretics, such as spironolactone (Aldactone) and amiloride (Midamor), can increase the risk of hyperkalemia [89].",
+      "sourceTitle": "Iodine: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Iodine-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "selenium-cisplatin",
+      "supplement": "selenium",
+      "supplementSynonyms": [
+        "selenomethionine",
+        "l-selenomethionine",
+        "sodium selenite",
+        "sodium selenate",
+        "selenium yeast"
+      ],
+      "drugIngredients": [
+        "cisplatin"
+      ],
+      "drugClassLabel": "Cisplatin",
+      "rxClassId": null,
+      "sourceQuote": "Selenium supplements may interact with medications. In addition, certain medications, such as cisplatin, can affect selenium levels in the body. Cisplatin can reduce selenium levels in hair and serum but whether these reductions have a clinically significant impact is not known [118,119].",
+      "sourceTitle": "Selenium: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Selenium-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "carnitine-pivampicillin",
+      "supplement": "carnitine",
+      "supplementSynonyms": [
+        "l-carnitine",
+        "levocarnitine",
+        "acetyl-l-carnitine",
+        "l-carnitine tartrate",
+        "l-carnitine l-tartrate"
+      ],
+      "drugIngredients": [
+        "pivampicillin"
+      ],
+      "drugClassLabel": "pivalate-conjugated antibiotics, such as pivampicillin",
+      "rxClassId": null,
+      "sourceQuote": "Several types of medications have the potential to interact with carnitine supplements. Carnitine interacts with pivalate-conjugated antibiotics, such as pivampicillin, that are used to prevent urinary tract infections [72].",
+      "sourceTitle": "Carnitine: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Carnitine-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "carnitine-anticonvulsants",
+      "supplement": "carnitine",
+      "supplementSynonyms": [
+        "l-carnitine",
+        "levocarnitine",
+        "acetyl-l-carnitine",
+        "l-carnitine tartrate",
+        "l-carnitine l-tartrate"
+      ],
+      "drugIngredients": [
+        "valproate",
+        "phenobarbital",
+        "phenytoin",
+        "carbamazepine"
+      ],
+      "drugClassLabel": "Valproic acid and other anticonvulsants",
+      "rxClassId": null,
+      "sourceQuote": "Several types of medications have the potential to interact with carnitine supplements. Treatment with the anticonvulsants valproic acid, phenobarbital, phenytoin, and carbamazepine reduces blood levels of carnitine [74,75,76,77].",
+      "sourceTitle": "Carnitine: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Carnitine-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "thiamin-furosemide",
+      "supplement": "thiamin",
+      "supplementSynonyms": [
+        "thiamine",
+        "thiamine hydrochloride",
+        "thiamine mononitrate",
+        "vitamin b1",
+        "benfotiamine"
+      ],
+      "drugIngredients": [
+        "furosemide"
+      ],
+      "drugClassLabel": "Furosemide (Lasix)",
+      "rxClassId": null,
+      "sourceQuote": "Although thiamin is not known to interact with any medications, certain medications can have an adverse effect on thiamin levels. Research has linked the use of furosemide to decreases in thiamin concentrations, possibly to deficient levels, as a result of urinary thiamin loss [49,58,59].",
+      "sourceTitle": "Thiamin: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Thiamin-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "thiamin-fluorouracil",
+      "supplement": "thiamin",
+      "supplementSynonyms": [
+        "thiamine",
+        "thiamine hydrochloride",
+        "thiamine mononitrate",
+        "vitamin b1",
+        "benfotiamine"
+      ],
+      "drugIngredients": [
+        "fluorouracil"
+      ],
+      "drugClassLabel": "Fluorouracil (also known as 5-fluorouracil; Adrucil)",
+      "rxClassId": null,
+      "sourceQuote": "Although thiamin is not known to interact with any medications, certain medications can have an adverse effect on thiamin levels. Fluorouracil (also known as 5-fluorouracil; Adrucil) is a chemotherapy drug that is commonly used to treat colorectal and other solid cancers. The published literature includes several cases of beriberi or Wernicke’s encephalopathy resulting from treatment with this drug, possibly because the drug might increase thiamin metabolism and block the formation of TDP, the active form of thiamin [60-63].",
+      "sourceTitle": "Thiamin: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Thiamin-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "biotin-anticonvulsants",
+      "supplement": "biotin",
+      "supplementSynonyms": [
+        "d-biotin",
+        "vitamin b7",
+        "vitamin h"
+      ],
+      "drugIngredients": [
+        "carbamazepine",
+        "primidone",
+        "phenytoin",
+        "phenobarbital"
+      ],
+      "drugClassLabel": "Anticonvulsants",
+      "rxClassId": null,
+      "sourceQuote": "Biotin can interact with certain medications, and some medications can have an adverse effect on biotin levels. In a study in 264 people with epilepsy, anticonvulsant treatment for at least 1 year was associated with significantly lower serum biotin levels than in control group patients [39]. The anticonvulsants used included carbamazepine (Tegretol, Carbatrol, Epitol, Equetro), primidone (Mysoline), phenytoin (Dilantin, Phenytek), and phenobarbital (Luminal, Solfoton) as well as combinations of these medications.",
+      "sourceTitle": "Biotin: Fact Sheet for Health Professionals",
+      "sourceUrl": "https://ods.od.nih.gov/factsheets/Biotin-HealthProfessional/",
+      "retrieved": "2026-11-21",
+      "publisher": "ODS"
+    },
+    {
+      "id": "st-johns-wort-antidepressants",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "amitriptyline",
+        "bupropion"
+      ],
+      "drugClassLabel": "Some antidepressants, including amitriptyline and bupropion",
+      "rxClassId": null,
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Some antidepressants, including amitriptyline and bupropion",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "st-johns-wort-cyclosporine",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "cyclosporine"
+      ],
+      "drugClassLabel": "Cyclosporine, which prevents the body from rejecting transplanted organs",
+      "rxClassId": null,
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Cyclosporine, which prevents the body from rejecting transplanted organs",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "st-johns-wort-seizure-drugs",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "phenytoin",
+        "carbamazepine"
+      ],
+      "drugClassLabel": "Some drugs used to prevent seizures, including phenytoin and carbamazepine",
+      "rxClassId": null,
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Some drugs used to prevent seizures, including phenytoin and carbamazepine",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "st-johns-wort-heart-medications",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "digoxin",
+        "ivabradine"
+      ],
+      "drugClassLabel": "Some heart medications, including digoxin and ivabradine",
+      "rxClassId": null,
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Some heart medications, including digoxin and ivabradine",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "st-johns-wort-hiv-drugs",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "indinavir",
+        "nevirapine"
+      ],
+      "drugClassLabel": "Some HIV drugs, including indinavir and nevirapine",
+      "rxClassId": null,
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Some HIV drugs, including indinavir and nevirapine",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "st-johns-wort-cancer-medications",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "irinotecan",
+        "imatinib",
+        "docetaxel"
+      ],
+      "drugClassLabel": "Some cancer medications, including irinotecan, imatinib, and docetaxel",
+      "rxClassId": null,
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Some cancer medications, including irinotecan, imatinib, and docetaxel",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "st-johns-wort-warfarin",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "warfarin"
+      ],
+      "drugClassLabel": "Warfarin, an anticoagulant (blood thinner)",
+      "rxClassId": null,
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Warfarin, an anticoagulant (blood thinner)",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "st-johns-wort-statins",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "simvastatin"
+      ],
+      "drugClassLabel": "Certain statins, including simvastatin",
+      "rxClassId": null,
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Certain statins, including simvastatin",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "ginkgo-warfarin",
+      "supplement": "ginkgo",
+      "supplementSynonyms": [
+        "ginkgo biloba",
+        "ginkgo leaf",
+        "ginkgo biloba leaf extract",
+        "gingko"
+      ],
+      "drugIngredients": [
+        "warfarin"
+      ],
+      "drugClassLabel": "anticoagulant drugs, such as warfarin",
+      "rxClassId": null,
+      "sourceQuote": "Ginkgo may increase the risk of bleeding in people who are taking anticoagulant drugs, such as warfarin.",
+      "sourceTitle": "Ginkgo: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/ginkgo",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "goldenseal-metformin",
+      "supplement": "goldenseal",
+      "supplementSynonyms": [
+        "golden seal",
+        "hydrastis canadensis"
+      ],
+      "drugIngredients": [
+        "metformin"
+      ],
+      "drugClassLabel": "metformin",
+      "rxClassId": null,
+      "sourceQuote": "Goldenseal may change the way your body processes many medications. For example, a study funded by the National Center for Complementary and Integrative Health (NCCIH) found that levels of metformin—the most commonly prescribed diabetes medicine—decreased about 25 percent in healthy adults who were given goldenseal extract plus metformin.",
+      "sourceTitle": "Goldenseal: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/goldenseal",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "green-tea-nadolol",
+      "supplement": "green tea",
+      "supplementSynonyms": [
+        "green tea extract",
+        "green tea leaf extract",
+        "camellia sinensis",
+        "egcg",
+        "epigallocatechin gallate"
+      ],
+      "drugIngredients": [
+        "nadolol"
+      ],
+      "drugClassLabel": "the drug nadolol, a beta-blocker",
+      "rxClassId": null,
+      "sourceQuote": "Green tea at high doses has been shown to reduce blood levels and, therefore, the effectiveness of the drug nadolol, a beta-blocker used for high blood pressure and heart problems.",
+      "sourceTitle": "Green Tea: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/green-tea",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "green-tea-atorvastatin",
+      "supplement": "green tea",
+      "supplementSynonyms": [
+        "green tea extract",
+        "green tea leaf extract",
+        "camellia sinensis",
+        "egcg",
+        "epigallocatechin gallate"
+      ],
+      "drugIngredients": [
+        "atorvastatin"
+      ],
+      "drugClassLabel": "the cholesterol-lowering drug atorvastatin",
+      "rxClassId": null,
+      "sourceQuote": "Green tea extract can reduce blood levels of the cholesterol-lowering drug atorvastatin.",
+      "sourceTitle": "Green Tea: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/green-tea",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "green-tea-raloxifene",
+      "supplement": "green tea",
+      "supplementSynonyms": [
+        "green tea extract",
+        "green tea leaf extract",
+        "camellia sinensis",
+        "egcg",
+        "epigallocatechin gallate"
+      ],
+      "drugIngredients": [
+        "raloxifene"
+      ],
+      "drugClassLabel": "the drug raloxifene",
+      "rxClassId": null,
+      "sourceQuote": "A study funded by the National Center for Complementary and Integrative Health showed an interaction between green tea and the drug raloxifene, which is used to treat osteoporosis.",
+      "sourceTitle": "Green Tea: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/green-tea",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "licorice-corticosteroids",
+      "supplement": "licorice",
+      "supplementSynonyms": [
+        "licorice root",
+        "licorice root extract",
+        "liquorice",
+        "glycyrrhiza glabra",
+        "glycyrrhiza"
+      ],
+      "drugIngredients": [
+        "betamethasone",
+        "budesonide",
+        "cortisone",
+        "deflazacort",
+        "dexamethasone",
+        "fludrocortisone",
+        "hydrocortisone",
+        "methylprednisolone",
+        "prednisolone",
+        "prednisone",
+        "triamcinolone",
+        "vamorolone"
+      ],
+      "drugClassLabel": "corticosteroids",
+      "rxClassId": "VA:HS050",
+      "sourceQuote": "Interactions between licorice and corticosteroids have been reported.",
+      "sourceTitle": "Licorice Root: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/licorice-root",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "garlic-anticoagulants-aspirin",
+      "supplement": "garlic",
+      "supplementSynonyms": [
+        "allium sativum",
+        "garlic extract",
+        "aged garlic extract",
+        "allicin"
+      ],
+      "drugIngredients": [
+        "apixaban",
+        "argatroban",
+        "bivalirudin",
+        "dabigatran etexilate",
+        "dalteparin",
+        "defibrotide",
+        "edoxaban",
+        "enoxaparin",
+        "eptifibatide",
+        "fondaparinux",
+        "heparin",
+        "rivaroxaban",
+        "tirofiban",
+        "warfarin",
+        "aspirin"
+      ],
+      "drugClassLabel": "anticoagulants or aspirin",
+      "rxClassId": "VA:BL110",
+      "sourceQuote": "Taking garlic supplements may increase the risk of bleeding. If you take garlic supplements, make sure to tell your health care providers. This is especially important if you are going to have surgery or if you take medicines, such as anticoagulants or aspirin, that may also affect bleeding.",
+      "sourceTitle": "Garlic: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/garlic",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "echinacea-caffeine",
+      "supplement": "echinacea",
+      "supplementSynonyms": [
+        "echinacea purpurea",
+        "echinacea angustifolia",
+        "echinacea pallida"
+      ],
+      "drugIngredients": [
+        "caffeine"
+      ],
+      "drugClassLabel": "caffeine",
+      "rxClassId": null,
+      "sourceQuote": "There is conflicting evidence about whether echinacea interacts with some drugs metabolized by the liver, and there are theoretical reasons to suspect that echinacea might interact with immunosuppressants or caffeine.",
+      "sourceTitle": "Echinacea: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/echinacea",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "cranberry-warfarin",
+      "supplement": "cranberry",
+      "supplementSynonyms": [
+        "vaccinium macrocarpon",
+        "cranberry extract",
+        "cranberry fruit extract"
+      ],
+      "drugIngredients": [
+        "warfarin"
+      ],
+      "drugClassLabel": "the anticoagulant (blood thinner) warfarin",
+      "rxClassId": null,
+      "sourceQuote": "There is conflicting evidence about whether cranberry interacts with the anticoagulant (blood thinner) warfarin.",
+      "sourceTitle": "Cranberry: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/cranberry",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "kava-benzodiazepines",
+      "supplement": "kava",
+      "supplementSynonyms": [
+        "kava kava",
+        "kava root",
+        "piper methysticum"
+      ],
+      "drugIngredients": [
+        "alprazolam",
+        "chlordiazepoxide",
+        "clonazepam",
+        "clorazepate",
+        "diazepam",
+        "estazolam",
+        "flurazepam",
+        "lorazepam",
+        "midazolam",
+        "oxazepam",
+        "quazepam",
+        "remimazolam",
+        "temazepam",
+        "triazolam"
+      ],
+      "drugClassLabel": "benzodiazepines",
+      "rxClassId": "VA:CN302",
+      "sourceQuote": "Kava should not be used together with other substances that have sedative effects, such as benzodiazepines or alcohol.",
+      "sourceTitle": "Kava: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/kava",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "coenzyme-q10-warfarin-insulin",
+      "supplement": "coenzyme q10",
+      "supplementSynonyms": [
+        "coq10",
+        "co-q10",
+        "ubiquinone",
+        "ubiquinol",
+        "ubidecarenone"
+      ],
+      "drugIngredients": [
+        "warfarin",
+        "insulin aspart, human",
+        "insulin degludec",
+        "insulin glargine",
+        "insulin glulisine, human",
+        "insulin icodec",
+        "insulin isophane",
+        "insulin lispro",
+        "insulin, regular, human"
+      ],
+      "drugClassLabel": "the anticoagulant (blood thinner) warfarin and the diabetes drug insulin",
+      "rxClassId": "VA:HS501",
+      "sourceQuote": "CoQ10 may interact with the anticoagulant (blood thinner) warfarin and the diabetes drug insulin, and it may not be compatible with some types of cancer treatment.",
+      "sourceTitle": "Coenzyme Q10",
+      "sourceUrl": "https://www.nccih.nih.gov/health/coenzyme-q10",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "rhodiola-losartan",
+      "supplement": "rhodiola",
+      "supplementSynonyms": [
+        "rhodiola rosea",
+        "golden root",
+        "arctic root"
+      ],
+      "drugIngredients": [
+        "losartan"
+      ],
+      "drugClassLabel": "losartan (a drug used for high blood pressure)",
+      "rxClassId": null,
+      "sourceQuote": "Interactions between rhodiola and losartan (a drug used for high blood pressure) have been reported.",
+      "sourceTitle": "Rhodiola: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/rhodiola",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "chamomile-warfarin",
+      "supplement": "chamomile",
+      "supplementSynonyms": [
+        "german chamomile",
+        "roman chamomile",
+        "matricaria chamomilla",
+        "matricaria recutita",
+        "chamaemelum nobile"
+      ],
+      "drugIngredients": [
+        "warfarin"
+      ],
+      "drugClassLabel": "warfarin (a blood thinner)",
+      "rxClassId": null,
+      "sourceQuote": "Interactions between chamomile and some drugs metabolized by the liver and warfarin (a blood thinner) have been reported, and there are theoretical reasons to suspect that chamomile might interact with other drugs as well, such as sedatives.",
+      "sourceTitle": "Chamomile: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/chamomile",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "yohimbe-maois",
+      "supplement": "yohimbe",
+      "supplementSynonyms": [
+        "yohimbine",
+        "yohimbe bark",
+        "pausinystalia johimbe"
+      ],
+      "drugIngredients": [
+        "isocarboxazid",
+        "phenelzine",
+        "selegiline",
+        "tranylcypromine"
+      ],
+      "drugClassLabel": "monoamine oxidase inhibitors",
+      "rxClassId": "VA:CN602",
+      "sourceQuote": "Do not use yohimbe if you are taking types of antidepressant medications called monoamine oxidase inhibitors or tricyclic antidepressants. Yohimbe can interact with these medications.",
+      "sourceTitle": "Yohimbe: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/yohimbe",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "yohimbe-tricyclic-antidepressants",
+      "supplement": "yohimbe",
+      "supplementSynonyms": [
+        "yohimbine",
+        "yohimbe bark",
+        "pausinystalia johimbe"
+      ],
+      "drugIngredients": [
+        "amitriptyline",
+        "amoxapine",
+        "clomipramine",
+        "desipramine",
+        "doxepin",
+        "imipramine",
+        "nortriptyline",
+        "protriptyline",
+        "trimipramine"
+      ],
+      "drugClassLabel": "tricyclic antidepressants",
+      "rxClassId": "VA:CN601",
+      "sourceQuote": "Do not use yohimbe if you are taking types of antidepressant medications called monoamine oxidase inhibitors or tricyclic antidepressants. Yohimbe can interact with these medications.",
+      "sourceTitle": "Yohimbe: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/yohimbe",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "cinnamon-nicotine",
+      "supplement": "cinnamon",
+      "supplementSynonyms": [
+        "cinnamon bark",
+        "cassia cinnamon",
+        "ceylon cinnamon",
+        "cinnamomum verum",
+        "cinnamomum zeylanicum",
+        "cinnamomum cassia"
+      ],
+      "drugIngredients": [
+        "nicotine"
+      ],
+      "drugClassLabel": "nicotine",
+      "rxClassId": null,
+      "sourceQuote": "According to research partially funded by the National Center for Complementary and Integrative Health, there are theoretical reasons to suspect that some components of cinnamon may interact with an anticancer medicine or nicotine.",
+      "sourceTitle": "Cinnamon: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/cinnamon",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    }
+  ]
+}
