@@ -143,7 +143,7 @@ describe('check flow', () => {
 
   it('with no flags says exactly done-list 7, never reassures, and names what was not checked', async () => {
     await saveMedications([choice('warfarin'), UNRECOGNISED]);
-    setReading({ input: 'typed', ingredients: ['gelatin', 'glycerin', 'purified water'], ranOn: 'text-search', fallbackReason: null, productName: null });
+    setReading({ input: 'typed', ingredients: ['gelatin', 'glycerin', 'purified water'], ranOn: 'text-search', foundByTextSearch: [], fallbackReason: null, productName: null });
     await renderRoute(<ResultRoute />);
 
     expect(screen.getByText(NO_FLAGS)).toBeTruthy();
@@ -157,7 +157,7 @@ describe('check flow', () => {
 
   it('never says "no interactions" when no medication could be checked', async () => {
     await saveMedications([UNRECOGNISED]);
-    setReading({ input: 'typed', ingredients: ['vitamin k'], ranOn: 'cloud', fallbackReason: null, productName: null });
+    setReading({ input: 'typed', ingredients: ['vitamin k'], ranOn: 'cloud', foundByTextSearch: [], fallbackReason: null, productName: null });
     await renderRoute(<ResultRoute />);
     expect(screen.queryByText(NO_FLAGS)).toBeNull();
     expect(screen.getByText(/None of your medications could be checked/)).toBeTruthy();
@@ -166,7 +166,7 @@ describe('check flow', () => {
 
   it('with an empty saved list says so and links to My medications', async () => {
     await saveMedications([]);
-    setReading({ input: 'typed', ingredients: ['vitamin k'], ranOn: 'on-device', fallbackReason: null, productName: null });
+    setReading({ input: 'typed', ingredients: ['vitamin k'], ranOn: 'on-device', foundByTextSearch: [], fallbackReason: null, productName: null });
     await renderRoute(<ResultRoute />);
     expect(screen.queryByText(NO_FLAGS)).toBeNull();
     expect(screen.getByText(/You haven't saved any medications/)).toBeTruthy();
@@ -178,7 +178,7 @@ describe('check flow', () => {
     await saveMedications([choice('warfarin')]);
     const quick: StoredMedication[] = [{ id: 'q1', displayName: 'Lanoxin (digoxin)', rxcui: '1', ingredients: ['digoxin'], addedAt: '' }];
     startCheck({ kind: 'quick', read: () => quick });
-    setReading({ input: 'typed', ingredients: ["st. john's wort", 'vitamin k'], ranOn: 'on-device', fallbackReason: null, productName: null });
+    setReading({ input: 'typed', ingredients: ["st. john's wort", 'vitamin k'], ranOn: 'on-device', foundByTextSearch: [], fallbackReason: null, productName: null });
     await renderRoute(<ResultRoute />);
     expect(screen.getByText("Ask your pharmacist about taking St. John's wort with Lanoxin (digoxin)")).toBeTruthy();
     expect(screen.queryByText(/with warfarin/)).toBeNull();
@@ -189,6 +189,7 @@ describe('check flow', () => {
       input: 'typed',
       ingredients: ['phytonadone', 'calcium'],
       ranOn: 'text-search',
+      foundByTextSearch: [],
       fallbackReason: 'The on-device model isn\'t available on this phone, so the ingredients were found by text search (no AI).',
       productName: null,
     });

@@ -22,6 +22,11 @@ export type Reading = {
   /** The list the person reviews and edits, in label order. */
   ingredients: readonly string[];
   ranOn: RanOn;
+  /**
+   * Names in `ingredients` that the deterministic scan of the label text found and the AI did not
+   * list (src/extract): shown as found by text search, never as read by the AI. Empty without AI.
+   */
+  foundByTextSearch: readonly string[];
   /** Why the reading did not run on the phone, as a sentence; null when it did or used no AI. */
   fallbackReason: string | null;
   /** The product's name when the label database supplied it (barcode); null otherwise. */

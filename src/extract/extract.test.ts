@@ -38,6 +38,8 @@ const EXPECTED = {
   ingredients: ['vitamin k', 'calcium', 'magnesium', 'cellulose', 'magnesium stearate'],
   recognised: ['vitamin k', 'calcium', 'magnesium'],
   unrecognised: ['cellulose', 'magnesium stearate'],
+  foundByTextSearch: [],
+  ungrounded: 0,
 };
 
 function twin(onDevice: string, cloud: string) {
@@ -119,7 +121,7 @@ describe('extractIngredients over the twin', () => {
     );
   });
 
-  it('sends the label text alone as the prompt, truncated for on-device only; the vocabulary rides in the system part', async () => {
+  it('sends the label text alone as the prompt, truncated for on-device only; the system part names nothing', async () => {
     twin('ready', 'ok');
     mockMaxChars = 40;
     await extractIngredients(LABEL);
@@ -129,7 +131,23 @@ describe('extractIngredients over the twin', () => {
     expect(onDevice?.prompt).toBe(LABEL.slice(0, 40));
     expect(cloud?.prompt).toBe(LABEL);
     expect(cloud?.system).toContain('{"ingredients": ["name", "name"]}');
-    expect(cloud?.system).toContain('- vitamin k (also written: phytonadione');
+    expect(cloud?.system).not.toMatch(/vitamin|phytonadione|calcium/i);
+  });
+
+  it('a long label cut for the on-device model loses nothing, and says it was cut', async () => {
+    twin('ready', 'ok');
+    const filler = 'Proprietary herbal blend: chamomile flower, peppermint leaf, lemon balm, rose hips. '.repeat(140);
+    const long = `Supplement Facts: Zinc 10 mg. ${filler}Vitamin K 100 mcg`;
+    expect(long.length).toBeGreaterThan(11_800);
+    const result = await extractIngredients(long);
+    expect(twinLog()[0]?.prompt).toHaveLength(6000);
+    expect(result.ranOn).toBe('on-device');
+    expect(result.recognised).toEqual(expect.arrayContaining(['zinc', 'chamomile', 'vitamin k']));
+    expect(result.foundByTextSearch).toEqual(['vitamin k']);
+    expect(result.fallbackReason).toBe(
+      'The label was too long for the on-device model, so it read the first 6,000 characters on this phone; ' +
+        'the whole label was also searched for known supplement names (no AI).',
+    );
   });
 
   it('returns nothing, without calling the AI, for empty text', async () => {
@@ -137,6 +155,8 @@ describe('extractIngredients over the twin', () => {
       ingredients: [],
       recognised: [],
       unrecognised: [],
+      foundByTextSearch: [],
+      ungrounded: 0,
       ranOn: 'text-search',
       fallbackReason: null,
     });

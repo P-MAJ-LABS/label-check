@@ -12,6 +12,8 @@ type Props = {
    * edit finishes (or a name is added) every name is re-normalised, empties dropped, duplicates removed.
    */
   onChange: (next: string[]) => void;
+  /** Names a text search found where the AI read the rest; their rows say so (constitution 4). */
+  foundByTextSearch?: readonly string[];
 };
 
 /** A typed name as the list keeps it: the rule table's canonical name when it has one, else as typed. */
@@ -35,10 +37,13 @@ function bodyText(theme: Theme) {
   return { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
 }
 
-function RecognisedTag({ recognised, theme }: { recognised: boolean; theme: Theme }) {
+export const FOUND_BY_TEXT_SEARCH = 'Found by text search (no AI)';
+
+function RecognisedTag({ recognised, byTextSearch, theme }: { recognised: boolean; byTextSearch: boolean; theme: Theme }) {
+  const words = recognised ? "In Label Check's list" : "Not recognised — won't be checked";
   return (
     <Text style={{ color: theme.colors.textMuted, fontSize: theme.type.caption.size, lineHeight: theme.type.caption.lineHeight }}>
-      {recognised ? "In Label Check's list" : "Not recognised — won't be checked"}
+      {byTextSearch ? `${words} · ${FOUND_BY_TEXT_SEARCH}` : words}
     </Text>
   );
 }
@@ -48,8 +53,8 @@ function RecognisedTag({ recognised, theme }: { recognised: boolean; theme: Them
  * updates the list as typed (so a tap on Check never loses an edit); finishing the edit
  * re-normalises it (`onFinish`).
  */
-function Row(props: { name: string; position: number; onType: (text: string) => void; onFinish: () => void; onRemove: () => void }) {
-  const { name, position, onType, onFinish, onRemove } = props;
+function Row(props: { name: string; position: number; byTextSearch: boolean; onType: (text: string) => void; onFinish: () => void; onRemove: () => void }) {
+  const { name, position, byTextSearch, onType, onFinish, onRemove } = props;
   const theme = useTheme();
   const recognised = normaliseLabelIngredient(name.trim()) !== null;
   return (
@@ -63,7 +68,7 @@ function Row(props: { name: string; position: number; onType: (text: string) => 
           onSubmitEditing={onFinish}
           style={[bodyText(theme), { minHeight: theme.minTouch, paddingHorizontal: theme.space.s, borderRadius: theme.radius.control, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}
         />
-        <RecognisedTag recognised={recognised} theme={theme} />
+        <RecognisedTag recognised={recognised} byTextSearch={byTextSearch} theme={theme} />
       </View>
       <Pressable
         accessibilityRole="button"
@@ -82,7 +87,7 @@ function Row(props: { name: string; position: number; onType: (text: string) => 
  * whether the name is in the rule table's vocabulary; an edited or added name is re-normalised
  * with src/rules, so "phytonadione" becomes "vitamin k". Nothing is guessed.
  */
-export function IngredientEditor({ ingredients, onChange }: Props) {
+export function IngredientEditor({ ingredients, onChange, foundByTextSearch = [] }: Props) {
   const theme = useTheme();
   const [adding, setAdding] = useState('');
   const type = (index: number, text: string) => onChange(ingredients.map((name, i) => (i === index ? text : name)));
@@ -101,6 +106,7 @@ export function IngredientEditor({ ingredients, onChange }: Props) {
           key={index}
           name={name}
           position={index + 1}
+          byTextSearch={foundByTextSearch.includes(name)}
           onType={(text) => type(index, text)}
           onFinish={finish}
           onRemove={() => remove(index)}

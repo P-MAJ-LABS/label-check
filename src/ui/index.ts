@@ -3,7 +3,7 @@ export { Banner } from './Banner';
 export { Button } from './Button';
 export { DISCLAIMER_LINE, DisclaimerFooter } from './DisclaimerFooter';
 export { FlagCard, flagHeading, PUBLISHER_NAMES, retrievedDate, supplementName } from './FlagCard';
-export { IngredientEditor } from './IngredientEditor';
+export { FOUND_BY_TEXT_SEARCH, IngredientEditor } from './IngredientEditor';
 export { MedSearch } from './MedSearch';
 export { RAN_ON_LABELS, RanOnBadge } from './RanOnBadge';
 export { Screen } from './Screen';

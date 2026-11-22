@@ -41,6 +41,19 @@ describe('splitLabelText', () => {
     expect(splitLabelText(label)).toEqual(["St. John's wort extract", 'gelatin', 'rice flour']);
   });
 
+  it('joins a word broken across lines with a hyphen', () => {
+    expect(splitLabelText('Vita-\nmin K 120 mcg\nCal- \n cium 200 mg')).toEqual(['Vitamin K', 'Calcium']);
+  });
+
+  it('treats footnote marks and an amount followed by more text as separators on a one-line label', () => {
+    expect(splitLabelText("St. John's Wort 300 mg† Ginkgo 60 mg†")).toEqual(["St. John's Wort", 'Ginkgo']);
+    expect(splitLabelText('Vitamin C 500 mg Zinc 10 mg* Selenium‡ Copper')).toEqual(['Vitamin C', 'Zinc', 'Selenium', 'Copper']);
+  });
+
+  it('keeps an amount inside brackets as part of the name', () => {
+    expect(splitLabelText('Vitamin D (as cholecalciferol 25 mcg) 1,000 IU, Iron')).toEqual(['Vitamin D (as cholecalciferol)', 'Iron']);
+  });
+
   it('de-duplicates case-insensitively, keeping the first spelling', () => {
     expect(splitLabelText('Magnesium, MAGNESIUM, magnesium 20 mg')).toEqual(['Magnesium']);
   });

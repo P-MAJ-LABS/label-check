@@ -21,6 +21,7 @@ export async function readLabel(labelText: string, input: Exclude<CheckInput, 'b
       input,
       ingredients: extraction.ingredients,
       ranOn: extraction.ranOn,
+      foundByTextSearch: extraction.foundByTextSearch,
       fallbackReason: extraction.fallbackReason,
       productName: null,
     });

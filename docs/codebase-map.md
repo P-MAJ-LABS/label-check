@@ -5,7 +5,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 13 modules · 0 with no importer · 74 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 7 names exported from more than one file.
+**Totals:** 13 modules · 0 with no importer · 75 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 7 names exported from more than one file.
 
 ## Modules
 
@@ -17,11 +17,11 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 | `src/meds/` | 5 | 6 | M |  |
 | `src/check/` | 4 | 5 | S |  |
 | `src/rules/` | 4 | 6 | M |  |
+| `src/ingredients/` | 3 | 2 | S |  |
 | `src/ai/` | 2 | 7 | M |  |
-| `src/ingredients/` | 2 | 2 | S |  |
 | `src/net/` | 2 | 2 | S |  |
 | `modules/label-ai/` *(entrypoint)* | 1 | 4 | M |  |
-| `src/extract/` | 1 | 4 | S |  |
+| `src/extract/` | 1 | 5 | S |  |
 | `src/onboarding/` | 1 | 1 | S |  |
 | `src/app/` *(entrypoint)* | 0 | 12 | M |  |
 
@@ -37,8 +37,8 @@ Which modules each module imports from. A new entry here is a new coupling — r
 | `src/meds/` | `src/net/` |
 | `src/check/` | `src/extract/`, `src/meds/`, `src/rules/` |
 | `src/rules/` | — |
-| `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |
 | `src/ingredients/` | — |
+| `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |
 | `src/net/` | — |
 | `modules/label-ai/` | — |
 | `src/extract/` | `src/ai/`, `src/firebase/`, `src/ingredients/`, `src/rules/` |

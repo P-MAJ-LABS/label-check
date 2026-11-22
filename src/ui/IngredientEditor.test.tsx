@@ -31,6 +31,12 @@ describe('IngredientEditor', () => {
     expect(screen.getByText("Not recognised — won't be checked")).toBeTruthy();
   });
 
+  it('marks names a text search found, not the AI', async () => {
+    await render(<IngredientEditor ingredients={['calcium', 'vitamin k']} onChange={jest.fn()} foundByTextSearch={['vitamin k']} />);
+    expect(screen.getByText("In Label Check's list · Found by text search (no AI)")).toBeTruthy();
+    expect(screen.getAllByText("In Label Check's list")).toHaveLength(1);
+  });
+
   it('re-normalises a fixed name with the rule table when the edit finishes', async () => {
     const list = await setup(['phytonadone', 'calcium']);
     expect(screen.getAllByText("Not recognised — won't be checked")).toHaveLength(1);

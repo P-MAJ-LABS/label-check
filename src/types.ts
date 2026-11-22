@@ -85,9 +85,17 @@ export type Extraction = ExtractedIngredients & {
   /** Names not in the rule table's vocabulary, as written: kept, never guessed into it. */
   unrecognised: string[];
   /**
-   * A sentence for the person when the reading did not run where it was meant to (on device first),
-   * e.g. "The on-device model isn't available on this phone, so the label was read in Google's
-   * cloud." Null when the on-device model read it, or when there was no text to read.
+   * Canonical supplement names that only the deterministic vocabulary scan of the full label text
+   * found (the AI did not list them, or read only part of the label). Also in `ingredients` and
+   * `recognised`; shown as found by text search, never as read by the AI.
+   */
+  foundByTextSearch: string[];
+  /** How many names the AI returned that are not on the label (hallucinated or injected); dropped. */
+  ungrounded: number;
+  /**
+   * A sentence for the person when the reading did not run as meant (on device, whole label), e.g.
+   * "The on-device model isn't available on this phone, so the label was read in Google's cloud."
+   * Null when the on-device model read the whole label, or when there was no text to read.
    */
   fallbackReason: string | null;
 };

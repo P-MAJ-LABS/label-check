@@ -35,7 +35,11 @@ export default function ReviewIngredientsRoute() {
       <RanOnBadge ranOn={reading.ranOn} />
       {reading.fallbackReason !== null ? <Text style={muted}>{reading.fallbackReason}</Text> : null}
       <Text style={muted}>Fix any name that was read wrongly, remove anything that isn&apos;t on the label, or add what&apos;s missing.</Text>
-      <IngredientEditor ingredients={reading.ingredients} onChange={setIngredients} />
+      <IngredientEditor
+        ingredients={reading.ingredients}
+        onChange={setIngredients}
+        foundByTextSearch={reading.ranOn === 'text-search' ? [] : reading.foundByTextSearch}
+      />
       {empty ? <Text style={body}>No ingredients to check. Add at least one from the label.</Text> : null}
       <Button label="Check" onPress={() => router.push('/result')} disabled={empty} />
     </Screen>

@@ -7,14 +7,24 @@
  */
 
 /**
- * Amounts: "120 mcg", "1,000 IU", "2.5 mg", "400 mcg DFE", "50%", "10 billion CFU". Stripped before
+ * Amounts: "120 mcg", "1,000 IU", "2.5 mg", "400 mcg DFE", "50%", "10 billion CFU". Replaced before
  * splitting so the comma in "1,000" never splits a name. Not preceded by a letter or digit, so
  * "B12" and "omega-3" survive.
  */
 const AMOUNT =
   /(?<![a-z0-9])\d[\d,.]*\s*(?:(?:billion|million)\s*)?(?:mcg|mg|µg|μg|ug|g|kg|iu|ml|cfu|%)(?:\s+(?:dfe|rae|ne|ate))?(?![a-z])/gi;
-/** "%DV", "% Daily Value", "Daily Value", a bare "DV", and footnote marks (*, dagger, double dagger). */
-const DAILY_VALUE = /%\s*(?:dv|daily\s+values?)\b|\bdaily\s+values?\b|\bdv\b|[*†‡]+/gi;
+/** Footnote marks: *, dagger, double dagger. */
+const FOOTNOTE = /[*†‡]+/g;
+/** "%DV", "% Daily Value", "Daily Value", a bare "DV". */
+const DAILY_VALUE = /%\s*(?:dv|daily\s+values?)\b|\bdaily\s+values?\b|\bdv\b/gi;
+/**
+ * Stands where an amount or a footnote mark was. An amount ends an ingredient on a label printed as
+ * one line ("St. John's Wort 300 mg† Ginkgo 60 mg†"), so outside brackets it separates; inside
+ * brackets ("(as cholecalciferol 25 mcg)") it is a space.
+ */
+const BREAK = '\u0001';
+/** A word broken across lines with a hyphen ("Vita-\nmin K"), as printed or OCR'd labels have them. */
+const LINE_BREAK_HYPHEN = /([a-z])-[ \t]*\r?\n[ \t]*([a-z])/gi;
 
 /** Headers removed from the start of a piece; whatever follows them is kept. */
 const LEADING_HEADERS = [
@@ -33,6 +43,19 @@ const DROPPED = /^(?:serving size|servings per container|servings?|per serving|c
 const SERVING_COUNT = /^\d+\s*(?:tablets?|capsules?|caplets?|softgels?|gummies|gummy|scoops?|packets?|drops?|servings?)?$/i;
 /** Words a period follows without ending the piece: "St. John's wort", "Vit. C". */
 const ABBREVIATION = /(?:^|[^a-z])(?:st|vit|no|sp|spp)$/i;
+
+/**
+ * The text with every amount ("100 mcg", "1,000 IU", "50%") replaced by a space, so a comparison
+ * form never reads "Vitamin K 100 mcg" as "vitamin k100".
+ */
+export function stripAmounts(text: string): string {
+  return text.replace(AMOUNT, ' ');
+}
+
+/** Joins words a label broke across lines with a hyphen: "Vita-\nmin K" → "Vitamin K". */
+export function joinLineBreakHyphens(text: string): string {
+  return text.replace(LINE_BREAK_HYPHEN, '$1$2');
+}
 
 function stripLeadingHeaders(piece: string): string {
   let rest = piece;
@@ -57,10 +80,14 @@ function topLevelPieces(text: string): string[] {
     const ch = text.charAt(i);
     if (ch === '(' || ch === '[') depth += 1;
     if ((ch === ')' || ch === ']') && depth > 0) depth -= 1;
+    if (ch === BREAK && depth > 0) {
+      current += ' ';
+      continue;
+    }
     if (depth === 0) {
       const conjunction = /^\s+(?:and|&)\s+/i.exec(text.slice(i));
       const sentenceEnd = ch === '.' && /^(?:\s|$)/.test(text.slice(i + 1)) && !ABBREVIATION.test(current.trimEnd());
-      if (',;:\n'.includes(ch) || sentenceEnd || conjunction) {
+      if (`,;:\n${BREAK}`.includes(ch) || sentenceEnd || conjunction) {
         pieces.push(current);
         current = '';
         if (conjunction) i += conjunction[0].length - 1;
@@ -78,6 +105,7 @@ function tidy(piece: string): string {
   return piece
     .replace(/[([]\s*[)\]]/g, ' ')
     .replace(/\s+/g, ' ')
+    .replace(/([([]) | ([)\]])/g, '$1$2')
     .replace(/^[\s\-–.,:;]+|[\s\-–,:;]+$/g, '')
     .replace(/\.$/, '')
     .trim();
@@ -85,7 +113,10 @@ function tidy(piece: string): string {
 
 /** Ingredient names as written on the label, in label order, without amounts, headers or duplicates. */
 export function splitLabelText(labelText: string): string[] {
-  const text = labelText.replace(/\r\n?/g, '\n').replace(AMOUNT, ' ').replace(DAILY_VALUE, ' ');
+  const text = joinLineBreakHyphens(labelText.replace(/\r\n?/g, '\n'))
+    .replace(AMOUNT, BREAK)
+    .replace(FOOTNOTE, BREAK)
+    .replace(DAILY_VALUE, ' ');
   const names: string[] = [];
   const seen = new Set<string>();
   for (const raw of topLevelPieces(text)) {
