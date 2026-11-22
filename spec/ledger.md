@@ -90,6 +90,9 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 - BRIEF.md (owner's file) contains the local path C:\Users\<user>\... ; decide whether it ships in the public repo.
 - Photo-to-cloud now asks first; the owner may prefer an app-wide "Allow cloud reading" setting instead.
 - After the hackathon: unregister App Check debug tokens for the preview APK.
+- decode-uri-component advisory (via expo-router → query-string): the only fixed version is ESM-only and breaks
+  expo-router's URL parsing; the real fix is an Expo SDK upgrade (expo-router ≥ 58.0.13). Low risk (local DoS from
+  a crafted deep link). Owner decides whether to upgrade after the hackathon.
 - Injection text that literally prints a supplement name (e.g. "phylloquinone") still counts that name as on the label (grounded, and text search agrees). Erring toward an extra ask-your-pharmacist flag. The full-text scan also counts "magnesium" inside "magnesium stearate".
 - Doses/timing inside verbatim source quotes (omega-3 "3–6 g/day", vitamin B6 "200 mg/day", vitamin E "400 IU/day",
   calcium/iron "within 4 hours", goldenseal "about 25 percent"). Orchestrator ruling meanwhile: quotes stay verbatim
