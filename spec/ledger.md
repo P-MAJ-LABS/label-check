@@ -139,4 +139,13 @@ cinnamon (NCCIH).
   blocks the fixed DSLD URL path. MEDIUM-LOW bidi override in typed/DSLD text spoofs "safe"; emoji echo. LOW
   forward-nav RESET dev error; twin override only sticky after an AI call. → chunk 13 (break-it fixes).
 
+- 2026-11-22 break-it (auditor): F1 61/79 quotes join non-adjacent sentences without "…" and order isn't
+  checked; F2 no check that a rule's drugs are named in its quote or class; F3 no test that every rule renders on
+  Sources → chunk 13a. F5 stale README/ARCHITECTURE fixed by orchestrator; F6 design.md now says quoted source
+  advice stays unchanged. F7 one-line header splitter relies on the vocabulary scan (holds); "Vit. K" → 13a.
+- 2026-11-22 emulator run of the real debug APK (twin mode): every flow worked, no crashes, SQLite persistence,
+  permission re-ask, consent screen, real DSLD lookup, quick-check clears on background; 16k logcat lines contain
+  no medication name. Issue: when a cloud answer has no ingredients the reason says it "couldn't be used" → 13b.
+  The owner's physical phone was connected and was not touched.
+
 ## v2 list
