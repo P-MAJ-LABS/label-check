@@ -52,7 +52,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 5 | native module | trunk | green | 1 | 90326ea + rework 8d20f3d merged; skeptic findings fixed, 13 mutations caught; debug APK builds with no skipped tasks; judge: photo-label-android pending (chunk 8) |
 | 3 | my medications | trunk | green | 2 | e68ece5 + fix 93989a4 merged; skeptic findings fixed (fail closed incl. AI prompt guard, safe logs, 3-letter minimum, net skips scheme+host, dedupe); browser walk not re-run after fix (judge will) |
 | 4 | extraction + AI adapter | trunk | green | 2 | d13acd9 + rework e40f919 merged; grounding, full-text vocabulary scan, normalised guard, no vocabulary in prompts; 385 tests |
-| 6 | check flow | leaf | in-flight | 3 | cb73f3f+7039cf5 merged (db6415e); browser-run all four badges; skeptic running |
+| 6 | check flow | leaf | in-flight | 3 | merged db6415e; skeptic: empty/unrecognised lists show no-flags reassurance, stale async reading, hand-edited items mis-badged, small touch targets; back to builder |
 | 10 | welcome, sources, settings | leaf | green | 3 | 7b25e3b + rework 60559c2 merged; no protected-screen mount before ack (test proven to fail on old layout); cloud-aware wording; save-failure notice |
 | 7 | barcode | leaf | in-flight | 4 | |
 | 8 | label photo | leaf | in-flight | 4 | |
