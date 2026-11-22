@@ -78,6 +78,7 @@ also update X"; write the test and list it here.
 - Native module strings (JS ↔ Kotlin: module, event, statuses, targets, error codes, result keys, function parameters) → `modules/label-ai/index.ts` and its Kotlin `Contract` → `tests/label-ai-contract.test.ts`
 - EAS profiles, Android backup, `google-services.json` ignored → `tests/build-config.test.ts`
 - Secrets → none in tracked files → `npm run check:secrets` (part of `check`)
+- Constitution 1 (no medication name in any request, AI prompt or log) → every network path (`netFetch` only), every SDK-backed adapter and src/ai's prompt guard → `tests/privacy.test.ts` (end to end over the real stores, net, AI adapter, extract and DSLD; a new network path or SDK adapter must be listed there)
 
 ## Growing the repo
 
