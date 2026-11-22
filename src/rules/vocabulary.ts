@@ -1,7 +1,8 @@
 /**
  * The supplement vocabulary: every canonical supplement name in the rule table with its synonyms,
- * and the deterministic normaliser from a label ingredient string to a canonical name. Chunk 4 hands
- * the vocabulary to the model and uses the normaliser on the no-AI path; the matcher uses it too.
+ * and the deterministic normaliser from a label ingredient string to a canonical name. The model never
+ * sees the vocabulary (spec/architecture.md: no vocabulary in the prompt); src/extract normalises every
+ * extracted name with it and scans the full label text for its terms, and the matcher uses it too.
  * Nothing here guesses: a string that does not reduce to a known name is unrecognised.
  */
 import { stripAmounts } from '../ingredients';

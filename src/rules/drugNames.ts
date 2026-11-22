@@ -28,3 +28,15 @@ export function drugKey(name: string): string {
   while (words.length > 1 && SALTS.has(words[words.length - 1] ?? '')) words.pop();
   return words.join(' ');
 }
+
+/**
+ * The names a source may use for one ingredient: as written, without its salt words, and an "-ate"
+ * ingredient as its acid ("valproate" is the anion of "valproic acid", "ethacrynate" of "ethacrynic
+ * acid"; RxNorm names the ingredient one way, fact sheets often the other). Used by
+ * scripts/check-rules.mjs to decide whether a quote names a rule's drug; the matcher keeps drugKey.
+ */
+export function drugNameForms(name: string): string[] {
+  const key = drugKey(name);
+  const acid = /^[a-z]{3,}ate$/.test(key) ? `${key.slice(0, -3)}ic acid` : null;
+  return [...new Set([name.toLowerCase().trim(), key, ...(acid ? [acid] : [])])];
+}
