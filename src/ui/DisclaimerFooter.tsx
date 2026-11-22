@@ -1,13 +1,13 @@
-import { Link } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '../theme';
+import { TextLink } from './TextLink';
 
 export const DISCLAIMER_LINE = 'Not medical advice. The list is not complete. Ask your pharmacist.';
 
 /**
  * The one-line disclaimer under every result (design.md), always visible, with a link to the full
- * disclaimer.
+ * disclaimer (/welcome, which shows it with a Back button once acknowledged).
  */
 export function DisclaimerFooter() {
   const theme = useTheme();
@@ -26,9 +26,7 @@ export function DisclaimerFooter() {
       ]}
     >
       <Text style={[caption, styles.line, { color: theme.colors.text }]}>{DISCLAIMER_LINE}</Text>
-      <Link href="/settings" accessibilityRole="link" style={[caption, { color: theme.colors.accent, textDecorationLine: 'underline' }]}>
-        Full disclaimer
-      </Link>
+      <TextLink href="/welcome" label="Full disclaimer" size="caption" underline />
     </View>
   );
 }

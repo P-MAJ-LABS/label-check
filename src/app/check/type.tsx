@@ -3,7 +3,7 @@
  * read them into a list (on the phone, in the cloud if allowed, or by text search) and review it.
  */
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, TextInput } from 'react-native';
 
 import { readLabel } from '../../check';
@@ -16,15 +16,25 @@ export default function TypeIngredientsRoute() {
   const [text, setText] = useState('');
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // A read that finishes after the person left this screen must not navigate or set state.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const body = { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
 
   const read = () => {
     setMessage(null);
     setReading(true);
     readLabel(text, 'typed').then((outcome) => {
+      if (!mounted.current) return;
       setReading(false);
-      if (outcome.ok) router.push('/check/review');
-      else setMessage(outcome.message);
+      if (outcome.ok === true) router.push('/check/review');
+      else if (outcome.ok === false) setMessage(outcome.message);
+      // 'superseded': another check started meanwhile; this reading was dropped.
     });
   };
 

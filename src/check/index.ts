@@ -8,6 +8,7 @@ export {
   clearCheck,
   getCheckFlow,
   type MedicationSource,
+  type NewReading,
   type Reading,
   setIngredients,
   setReading,
@@ -16,4 +17,14 @@ export {
 } from './flow';
 export { NOTHING_TO_READ, READ_FAILED, readLabel, type ReadOutcome } from './read';
 export { type CheckOutcome, decideOutcome, type ListKind, useCheckOutcome } from './outcome';
-export { NO_FLAGS, NONE_CHECKABLE, NOT_COMPLETE, notCheckedSentence, unrecognisedSentence } from './wording';
+export {
+  addedByPersonSentence,
+  mayShowNoFlags,
+  NO_FLAGS,
+  NONE_CHECKABLE,
+  NONE_RECOGNISED,
+  NOT_COMPLETE,
+  NOTHING_TO_CHECK,
+  notCheckedSentence,
+  unrecognisedSentence,
+} from './wording';
