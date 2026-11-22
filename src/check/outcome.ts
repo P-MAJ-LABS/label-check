@@ -4,7 +4,7 @@
  * against at least one checkable medication is its own kind, so the screen can never word it as
  * "no interactions" (constitution 3).
  */
-import { useMedications } from '../meds';
+import { useMedications, useQuickCheckList } from '../meds';
 import { checkIngredients } from '../rules';
 import type { CheckResult, StoredMedication } from '../types';
 import { type CheckFlow, type Reading, useCheckFlow } from './flow';
@@ -46,10 +46,13 @@ export function decideOutcome(flow: CheckFlow, meds: MedicationsView): CheckOutc
   return { kind: 'checked', reading, list, result, checkedCount, unreadable: meds.unreadable };
 }
 
-/** The current check's outcome; re-renders when the check or the saved list changes. */
+/** The current check's outcome; re-renders when the check, the saved list or the quick-check list changes. */
 export function useCheckOutcome(): CheckOutcome {
   const flow = useCheckFlow();
   const saved = useMedications();
+  // Subscribed so a quick-check list cleared while the result is open (the app went to the
+  // background) stops being shown at once; the list itself is read through the check's source.
+  useQuickCheckList();
   const source = flow.medications;
   const meds: MedicationsView =
     source.kind === 'saved' ? saved : { medications: source.read(), loadError: null, unreadable: 0 };

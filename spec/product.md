@@ -49,7 +49,10 @@ Each item is checkable on the running app.
    were not recognised.
 7. **Result with no flags:** reads "No interactions found in Label Check's list for these ingredients
    and your medications", followed by "This list is not complete. It does not mean this product is safe
-   for you. Ask your pharmacist." Never a check mark, never green, never "safe".
+   for you. Ask your pharmacist." Never a check mark, never green, never "safe". This sentence appears only
+   when at least one recognised label ingredient was compared with at least one checkable medication; if no
+   ingredient is recognised, or no medication can be checked, the result says plainly that nothing could be
+   checked instead.
 8. **Where it ran:** every step that used AI shows a badge: "Read on this phone" or "Read in Google's
    cloud", taken from the SDK's reported inference source. Steps without AI say "Matched by text search
    (no AI)" or "From NIH label database".

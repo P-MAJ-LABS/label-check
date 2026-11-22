@@ -6,12 +6,15 @@
  * The text is Remote Config `disclaimer_text` (bundled default in src/firebase/config.ts).
  */
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Text } from 'react-native';
 
 import { getConfig } from '../firebase';
 import { acknowledgementStore, useFirstRunGate } from '../onboarding';
 import { useTheme } from '../theme';
-import { Button, Screen } from '../ui';
+import { Banner, Button, Screen } from '../ui';
+
+const NOT_SAVED = "Label Check couldn't save that you've read this, so it may show again next time.";
 
 /** Paragraphs are separated by blank lines in the Remote Config text. */
 function paragraphs(text: string): string[] {
@@ -25,15 +28,17 @@ export default function WelcomeRoute() {
   const theme = useTheme();
   const router = useRouter();
   const firstRun = useFirstRunGate() !== 'done';
+  const [notSaved, setNotSaved] = useState(false);
 
+  // When saving fails the app still opens, but the person is told here and continues themselves.
   const understand = () => {
-    acknowledgementStore().acknowledge();
-    router.replace('/');
+    if (acknowledgementStore().acknowledge()) router.replace('/');
+    else setNotSaved(true);
   };
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
-    <Screen title={firstRun ? 'Before you start' : 'Disclaimer'}>
+    <Screen title={firstRun || notSaved ? 'Before you start' : 'Disclaimer'}>
       {paragraphs(getConfig().disclaimer_text).map((p, i) => (
         <Text
           key={i}
@@ -42,7 +47,14 @@ export default function WelcomeRoute() {
           {p}
         </Text>
       ))}
-      {firstRun ? <Button label="I understand" onPress={understand} /> : <Button label="Back" onPress={back} />}
+      {notSaved ? <Banner tone="notice" text={NOT_SAVED} /> : null}
+      {notSaved ? (
+        <Button label="Continue" onPress={() => router.replace('/')} />
+      ) : firstRun ? (
+        <Button label="I understand" onPress={understand} />
+      ) : (
+        <Button label="Back" onPress={back} />
+      )}
     </Screen>
   );
 }

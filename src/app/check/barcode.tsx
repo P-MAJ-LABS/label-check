@@ -36,7 +36,8 @@ function Alternatives({ message, onRetry }: { message: string; onRetry?: () => v
 }
 
 /** The product the database found, with the ingredients the check will read, for confirmation. */
-function FoundProduct({ product, ingredients, onAnother }: { product: DsldProduct; ingredients: string[]; onAnother: () => void }) {
+function FoundProduct(props: { product: DsldProduct; ingredients: string[]; checkId: number; onAnother: () => void }) {
+  const { product, ingredients, checkId, onAnother } = props;
   const theme = useTheme();
   const router = useRouter();
   const body = { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
@@ -56,8 +57,8 @@ function FoundProduct({ product, ingredients, onAnother }: { product: DsldProduc
       <Button
         label="Check these ingredients"
         onPress={() => {
-          checkProduct(product, ingredients);
-          router.push('/check/review');
+          // False when a newer check has started since this lookup: its reading was dropped.
+          if (checkProduct(product, ingredients, checkId)) router.push('/check/review');
         }}
       />
       <Button label="Look up a different barcode" variant="secondary" onPress={onAnother} />
@@ -81,7 +82,7 @@ export default function ScanBarcodeRoute() {
   }
 
   if (state.status === 'found') {
-    return <FoundProduct product={state.product} ingredients={state.ingredients} onAnother={reset} />;
+    return <FoundProduct product={state.product} ingredients={state.ingredients} checkId={state.checkId} onAnother={reset} />;
   }
 
   if (state.status === 'not-found') {

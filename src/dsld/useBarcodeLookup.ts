@@ -5,7 +5,7 @@
  */
 import { useCallback, useRef, useState } from 'react';
 
-import { setReading } from '../check';
+import { getCheckFlow, setReading } from '../check';
 import { getConfig } from '../firebase';
 import { normaliseLabelIngredient } from '../rules';
 import { barcodeDigits } from './barcode';
@@ -23,7 +23,8 @@ export type LookupState =
   | { status: 'idle' }
   | { status: 'invalid' }
   | { status: 'looking' }
-  | { status: 'found'; product: DsldProduct; ingredients: string[] }
+  /** `checkId`: the check this lookup belongs to (src/check), taken when it started. */
+  | { status: 'found'; product: DsldProduct; ingredients: string[]; checkId: number }
   | { status: 'not-found' }
   | { status: 'failed'; message: string };
 
@@ -63,11 +64,16 @@ export function useBarcodeLookup() {
       return;
     }
     const run = ++latest.current;
+    const checkId = getCheckFlow().id;
     setState({ status: 'looking' });
     lookupBarcode(digits).then(
       (result) => {
         if (run !== latest.current) return;
-        setState(result.found ? { status: 'found', product: result, ingredients: checkNames(result.ingredients) } : { status: 'not-found' });
+        setState(
+          result.found
+            ? { status: 'found', product: result, ingredients: checkNames(result.ingredients), checkId }
+            : { status: 'not-found' },
+        );
       },
       (error: unknown) => {
         if (run !== latest.current) return;
@@ -86,14 +92,20 @@ export function useBarcodeLookup() {
   return { state, lookUp, reset };
 }
 
-/** Puts a found product's ingredients into the current check (review reads them next). */
-export function checkProduct(product: DsldProduct, ingredients: readonly string[]): void {
-  setReading({
-    input: 'barcode',
-    ingredients,
-    ranOn: 'label-database',
-    foundByTextSearch: [],
-    fallbackReason: null,
-    productName: product.productName === '' ? null : product.productName,
-  });
+/**
+ * Puts a found product's ingredients into check `checkId` (review reads them next). False when a
+ * newer check has started since the lookup began: the reading is dropped and nothing should open.
+ */
+export function checkProduct(product: DsldProduct, ingredients: readonly string[], checkId: number): boolean {
+  return setReading(
+    {
+      input: 'barcode',
+      ingredients,
+      ranOn: 'label-database',
+      foundByTextSearch: [],
+      fallbackReason: null,
+      productName: product.productName === '' ? null : product.productName,
+    },
+    checkId,
+  );
 }

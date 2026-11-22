@@ -96,6 +96,15 @@ describe('barcode screen', () => {
     expect(reading?.ingredients).toContain('Magnesium Stearate');
   });
 
+  it('a newer check started since the lookup: its product is not written and review does not open', async () => {
+    await renderScreen();
+    await typeAndLookUp('0000000000017');
+    startCheck();
+    await fireEvent.press(screen.getByText('Check these ingredients'));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(getCheckFlow().reading).toBeNull();
+  });
+
   it('a scanned barcode is looked up the same way', async () => {
     await renderScreen();
     expect(screen.getByTestId('camera')).toBeTruthy();

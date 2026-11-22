@@ -3,29 +3,34 @@
  * message in its exact words; what was checked and what was not; where the list came from; and the
  * disclaimer footer, always visible. Never "safe", never a check mark, never green (constitution 3).
  */
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import {
+  addedByPersonSentence,
   type CheckOutcome,
+  mayShowNoFlags,
   NO_FLAGS,
   NONE_CHECKABLE,
+  NONE_RECOGNISED,
   NOT_COMPLETE,
   notCheckedSentence,
   unrecognisedSentence,
   useCheckOutcome,
 } from '../check';
 import { type Theme, useTheme } from '../theme';
-import { Button, DisclaimerFooter, FlagCard, RanOnBadge, Screen } from '../ui';
+import { Button, DisclaimerFooter, FlagCard, RanOnBadge, Screen, TextLink } from '../ui';
 
 type Checked = Extract<CheckOutcome, { kind: 'checked' }>;
+
+/** Shown when the check ran against quick check's list, so nobody reads it as their own (done-list 9). */
+const QUICK_LIST_CHECKED = 'Checked against the medications you entered for this quick check.';
 
 function textStyles(theme: Theme) {
   const body = { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
   return {
     body,
     heading: { ...body, fontSize: theme.type.heading.size, lineHeight: theme.type.heading.lineHeight, fontWeight: '700' as const },
-    link: { ...body, color: theme.colors.accent, textDecorationLine: 'underline' as const },
   };
 }
 
@@ -52,15 +57,17 @@ function CheckedBody({ outcome, theme }: { outcome: Checked; theme: Theme }) {
   );
   return (
     <>
+      {outcome.list === 'quick' ? <Text style={s.body}>{QUICK_LIST_CHECKED}</Text> : null}
       {result.flags.map((flag) => (
         <FlagCard key={`${flag.medicationId}:${flag.rule.id}`} flag={flag} />
       ))}
-      {result.flags.length === 0 && checkedCount > 0 ? (
+      {mayShowNoFlags(result.flags.length, result.recognised.length, checkedCount) ? (
         <View style={{ gap: theme.space.s }}>
           <Text style={s.heading}>{NO_FLAGS}</Text>
           <Text style={s.body}>{NOT_COMPLETE}</Text>
         </View>
       ) : null}
+      {result.recognised.length === 0 ? <Text style={s.heading}>{NONE_RECOGNISED}</Text> : null}
       {checkedCount === 0 ? <Text style={s.heading}>{NONE_CHECKABLE}</Text> : null}
       {notChecked !== null ? <Section title="Medications not checked" text={notChecked} theme={theme} /> : null}
       <Section
@@ -86,9 +93,7 @@ function NotCheckedBody({ outcome, theme }: { outcome: Exclude<CheckOutcome, Che
       return (
         <>
           <Text style={s.body}>{`${outcome.message} Nothing was checked.`}</Text>
-          <Link href="/meds" accessibilityRole="link" style={s.link}>
-            My medications
-          </Link>
+          <TextLink href="/meds" label="My medications" underline />
         </>
       );
     case 'no-medications':
@@ -97,18 +102,14 @@ function NotCheckedBody({ outcome, theme }: { outcome: Exclude<CheckOutcome, Che
           <Text style={s.body}>
             You haven&apos;t saved any medications, so there was nothing to check these ingredients against.
           </Text>
-          <Link href="/meds" accessibilityRole="link" style={s.link}>
-            Add your medications in My medications
-          </Link>
+          <TextLink href="/meds" label="Add your medications in My medications" underline />
         </>
       ) : (
         <>
           <Text style={s.body}>
             No medications were entered for this quick check, so there was nothing to check these ingredients against.
           </Text>
-          <Link href="/quick" accessibilityRole="link" style={s.link}>
-            Back to quick check
-          </Link>
+          <TextLink href="/quick" label="Back to quick check" underline />
         </>
       );
   }
@@ -122,6 +123,10 @@ export default function ResultRoute() {
   return (
     <Screen title="Result" footer={<DisclaimerFooter />}>
       {reading !== null ? <RanOnBadge ranOn={reading.ranOn} /> : null}
+      {/* The badge covers what was read; names the person typed are said to be theirs (constitution 4). */}
+      {reading !== null && addedByPersonSentence(reading.addedByPerson) !== null ? (
+        <Text style={textStyles(theme).body}>{addedByPersonSentence(reading.addedByPerson)}</Text>
+      ) : null}
       {reading !== null && reading.productName !== null ? (
         <Text style={textStyles(theme).body}>{reading.productName}</Text>
       ) : null}

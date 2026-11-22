@@ -7,6 +7,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
+import { quickCheckList } from '../meds';
 import type { CheckInput, RanOn, StoredMedication } from '../types';
 
 /**
@@ -27,13 +28,26 @@ export type Reading = {
    * list (src/extract): shown as found by text search, never as read by the AI. Empty without AI.
    */
   foundByTextSearch: readonly string[];
+  /**
+   * Names in `ingredients` the person added or changed by hand: shown as "Added by you", never
+   * under the reading's badge (constitution 4). Empty until review edits the list.
+   */
+  addedByPerson: readonly string[];
   /** Why the reading did not run on the phone, as a sentence; null when it did or used no AI. */
   fallbackReason: string | null;
   /** The product's name when the label database supplied it (barcode); null otherwise. */
   productName: string | null;
 };
 
+/** What an input screen hands over; nothing has been edited by the person yet. */
+export type NewReading = Omit<Reading, 'addedByPerson'>;
+
 export type CheckFlow = {
+  /**
+   * Which check this is. Every `startCheck` makes a new one, so a reading that arrives after the
+   * person started another check is recognised as stale and dropped.
+   */
+  id: number;
   medications: MedicationSource;
   /** Null until an input screen has read a label. */
   reading: Reading | null;
@@ -41,7 +55,7 @@ export type CheckFlow = {
 
 const SAVED: MedicationSource = { kind: 'saved' };
 
-let state: CheckFlow = { medications: SAVED, reading: null };
+let state: CheckFlow = { id: 0, medications: SAVED, reading: null };
 const listeners = new Set<() => void>();
 
 function set(next: CheckFlow): void {
@@ -63,20 +77,29 @@ export function useCheckFlow(): CheckFlow {
   return useSyncExternalStore(subscribe, getCheckFlow, getCheckFlow);
 }
 
-/** Starts a new check against `medications` (the saved list unless given), forgetting the last one. */
+/**
+ * Starts a new check against `medications` (the saved list unless given), forgetting the last one.
+ * A check against the saved list means quick check is over, so its list is cleared (done-list 9).
+ */
 export function startCheck(medications: MedicationSource = SAVED): void {
-  set({ medications, reading: null });
+  if (medications.kind === 'saved') quickCheckList().clear();
+  set({ id: state.id + 1, medications, reading: null });
 }
 
-/** Records what an input screen read; the medication source is kept. */
-export function setReading(reading: Reading): void {
-  set({ ...state, reading });
+/**
+ * Records what an input screen read for check `checkId` (taken from `getCheckFlow().id` before
+ * the read began). Returns false, changing nothing, when a newer check has started since.
+ */
+export function setReading(reading: NewReading, checkId: number): boolean {
+  if (checkId !== state.id) return false;
+  set({ ...state, reading: { ...reading, addedByPerson: [] } });
+  return true;
 }
 
-/** Replaces the reviewed ingredient list (review edits). Does nothing before a label was read. */
-export function setIngredients(ingredients: readonly string[]): void {
+/** Replaces the reviewed list and which of its names the person added or changed. Does nothing before a label was read. */
+export function setIngredients(ingredients: readonly string[], addedByPerson: readonly string[]): void {
   if (state.reading === null) return;
-  set({ ...state, reading: { ...state.reading, ingredients } });
+  set({ ...state, reading: { ...state.reading, ingredients, addedByPerson } });
 }
 
 /** Forgets everything about the current check (back to the saved list, nothing read). */

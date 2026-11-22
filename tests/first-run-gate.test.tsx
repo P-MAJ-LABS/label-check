@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import { CONFIG_DEFAULTS } from '../src/firebase';
-import { ACK_KEY, renderApp } from './gate-harness';
+import { ACK_KEY, protectedLog, renderApp } from './gate-harness';
 
 const mockKv = new Map<string, string>();
 jest.mock('expo-sqlite/kv-store', () => ({
@@ -41,11 +41,15 @@ describe('first run, nothing stored', () => {
     expect(screen.getByText(/list is not complete/)).toBeTruthy();
     expect(screen.getByText(/ask your pharmacist/i)).toBeTruthy();
     expect(screen.queryByText('Sources screen')).toBeNull();
+    // Not even one frame: the protected screen never rendered and none of its effects ran.
+    expect(protectedLog).toEqual([]);
 
     // Leaving without acknowledging (a back button, a link) lands on /welcome again.
     await act(async () => router.push('/'));
     expect(app.getPathname()).toBe('/welcome');
     expect(mockKv.has(ACK_KEY)).toBe(false);
+    expect(protectedLog).toEqual([]);
+    expect(screen.queryByText(/couldn't save/)).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'I understand' }));
     expect(app.getPathname()).toBe('/');
@@ -56,5 +60,6 @@ describe('first run, nothing stored', () => {
     await act(async () => router.push('/sources'));
     expect(app.getPathname()).toBe('/sources');
     expect(screen.getByText('Sources screen')).toBeTruthy();
+    expect(protectedLog).toContain('effect');
   });
 });

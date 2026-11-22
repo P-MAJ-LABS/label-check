@@ -6,11 +6,24 @@ function pageQuery(search: string) {
   Object.defineProperty(globalThis, 'location', { value: { search }, configurable: true });
 }
 
+/** An in-memory stand-in for the tab's sessionStorage. */
+function sessionStorageStub(): Map<string, string> {
+  const items = new Map<string, string>();
+  const stub = {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+    removeItem: (key: string) => void items.delete(key),
+  };
+  Object.defineProperty(globalThis, 'sessionStorage', { value: stub, configurable: true });
+  return items;
+}
+
 beforeEach(() => resetTwin());
 afterEach(() => {
   delete process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE;
   delete process.env.EXPO_PUBLIC_AI_TWIN_CLOUD;
   Reflect.deleteProperty(globalThis, 'location');
+  Reflect.deleteProperty(globalThis, 'sessionStorage');
   Reflect.set(globalThis, '__DEV__', true);
 });
 
@@ -38,6 +51,47 @@ describe('twin settings', () => {
     pageQuery('?twinOnDevice=ready');
     Reflect.set(globalThis, '__DEV__', false); // a release build
     expect(readTwinSettings().onDevice).toBe('unavailable');
+  });
+});
+
+describe('twin overrides across in-app navigation (development web)', () => {
+  it('keeps query overrides for later pages whose URL has no query', () => {
+    sessionStorageStub();
+    pageQuery('?twinOnDevice=unavailable&twinCloud=fail');
+    expect(readTwinSettings()).toEqual({ onDevice: 'unavailable', cloud: 'fail' });
+    pageQuery(''); // navigated home, then onwards
+    expect(readTwinSettings()).toEqual({ onDevice: 'unavailable', cloud: 'fail' });
+  });
+
+  it('lets a new query value replace the stored one, leaving the other as stored', () => {
+    sessionStorageStub();
+    pageQuery('?twinOnDevice=unavailable&twinCloud=fail');
+    readTwinSettings();
+    pageQuery('?twinCloud=ok');
+    expect(readTwinSettings()).toEqual({ onDevice: 'unavailable', cloud: 'ok' });
+    pageQuery('');
+    expect(readTwinSettings()).toEqual({ onDevice: 'unavailable', cloud: 'ok' });
+  });
+
+  it('clears what is stored with ?twinReset=1, back to the environment', () => {
+    const stored = sessionStorageStub();
+    process.env.EXPO_PUBLIC_AI_TWIN_CLOUD = 'fail';
+    pageQuery('?twinOnDevice=downloadable&twinCloud=ok');
+    readTwinSettings();
+    pageQuery('?twinReset=1');
+    expect(readTwinSettings()).toEqual({ onDevice: 'ready', cloud: 'fail' });
+    expect(stored.size).toBe(0);
+    pageQuery('?twinReset=1&twinCloud=ok');
+    expect(readTwinSettings().cloud).toBe('ok');
+  });
+
+  it('never reads or writes storage in a release build', () => {
+    const stored = sessionStorageStub();
+    stored.set('labelCheck.twinOnDevice', 'unavailable');
+    Reflect.set(globalThis, '__DEV__', false); // a release build
+    pageQuery('?twinCloud=fail');
+    expect(readTwinSettings()).toEqual({ onDevice: 'ready', cloud: 'ok' });
+    expect([...stored]).toEqual([['labelCheck.twinOnDevice', 'unavailable']]);
   });
 });
 

@@ -24,8 +24,11 @@ export type FirstRunGate = 'checking' | 'show-welcome' | 'done';
 
 export type AcknowledgementStore = {
   isAcknowledged(): boolean;
-  /** Records the acknowledgement on the phone and opens the gate. */
-  acknowledge(): void;
+  /**
+   * Records the acknowledgement on the phone and opens the gate. Returns false when it could not
+   * be saved (the gate still opens for this session); the caller tells the person.
+   */
+  acknowledge(): boolean;
   subscribe(listener: () => void): () => void;
 };
 
@@ -47,13 +50,16 @@ export function createAcknowledgementStore(
   return {
     isAcknowledged: () => acknowledged,
     acknowledge: () => {
+      let saved = true;
       try {
         storage.write(ACKNOWLEDGED_KEY, now().toISOString());
       } catch (error) {
         console.error('[onboarding] could not save the disclaimer acknowledgement; it will show again next launch:', error);
+        saved = false;
       }
       acknowledged = true;
       listeners.forEach((listener) => listener());
+      return saved;
     },
     subscribe: (listener) => {
       listeners.add(listener);

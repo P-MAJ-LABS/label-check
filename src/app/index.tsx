@@ -3,25 +3,13 @@
  * count, a smaller quick-check entry, and Sources / Settings in the header. Starting any check
  * forgets the last one and checks against the saved list.
  */
-import { type Href, Link, useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { startCheck } from '../check';
 import { useMedications } from '../meds';
-import { type Theme, useTheme } from '../theme';
-import { Screen } from '../ui';
-
-function HeaderLink({ href, label, theme }: { href: Href; label: string; theme: Theme }) {
-  return (
-    <Link
-      href={href}
-      accessibilityRole="link"
-      style={{ color: theme.colors.accent, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight, padding: theme.space.xs }}
-    >
-      {label}
-    </Link>
-  );
-}
+import { useTheme } from '../theme';
+import { Screen, TextLink } from '../ui';
 
 /** One of the three big actions: a tall tile with a heading and a short line under it. */
 function BigAction({ label, hint, onPress }: { label: string; hint: string; onPress: () => void }) {
@@ -72,8 +60,8 @@ export default function HomeRoute() {
       title="Label Check"
       actions={
         <View style={[styles.header, { gap: theme.space.s }]}>
-          <HeaderLink href="/sources" label="Sources" theme={theme} />
-          <HeaderLink href="/settings" label="Settings" theme={theme} />
+          <TextLink href="/sources" label="Sources" />
+          <TextLink href="/settings" label="Settings" />
         </View>
       }
     >
@@ -94,19 +82,13 @@ export default function HomeRoute() {
         <Text style={[body, { color: theme.colors.textMuted }]}>{`${medicationCount(medications.length)}  ›`}</Text>
       </Pressable>
 
-      <Link
-        href="/quick"
-        accessibilityRole="link"
-        style={{ color: theme.colors.accent, fontSize: theme.type.caption.size, lineHeight: theme.type.caption.lineHeight, paddingVertical: theme.space.s, textAlign: 'center' }}
-      >
-        Quick check for someone else
-      </Link>
+      <TextLink href="/quick" label="Quick check for someone else" size="caption" align="center" />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row' },
+  header: { flexDirection: 'row', alignItems: 'center' },
   tile: { width: '100%', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
   grow: { flex: 1 },

@@ -8,11 +8,16 @@ import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ReviewRoute from '../src/app/check/review';
+import TypeRoute from '../src/app/check/type';
+import HomeRoute from '../src/app/index';
 import ResultRoute from '../src/app/result';
 import {
   getCheckFlow,
+  type NewReading,
   NO_FLAGS,
+  NONE_RECOGNISED,
   NOT_COMPLETE,
+  NOTHING_TO_CHECK,
   readLabel,
   setReading,
   startCheck,
@@ -86,6 +91,11 @@ async function renderRoute(route: ReactNode) {
   await render(<SafeAreaProvider initialMetrics={METRICS}>{route}</SafeAreaProvider>);
 }
 
+/** Replaces the rendered screen with another, unmounting the first (as navigating away does). */
+async function navigateTo(route: ReactNode) {
+  await screen.rerender(<SafeAreaProvider initialMetrics={METRICS}>{route}</SafeAreaProvider>);
+}
+
 type Node = { children?: (Node | string)[] | null; props?: { accessibilityLabel?: unknown } } | string;
 
 /** Every word a person could read or hear: text content and accessibility labels. */
@@ -99,7 +109,7 @@ function allText(node: Node | Node[] | null = screen.toJSON() as Node | Node[] |
 
 /**
  * Constitution 3 over the rendered words: no "safe" except inside the one allowed sentence, no
- * "OK", no "no risk", no check marks. Sources' sentences are excluded: they are shown unchanged (constitution 3).
+ * "OK", no "no risk", no check marks, no instructions. Sources' sentences are excluded: they are shown unchanged (constitution 3).
  */
 function expectNoReassurance(quotes: readonly string[]) {
   let text = allText();
@@ -109,13 +119,32 @@ function expectNoReassurance(quotes: readonly string[]) {
   expect(text).not.toMatch(/\bOK\b/);
   expect(text).not.toMatch(/no risk/i);
   expect(text).not.toMatch(/[✓✔☑✅]/);
+  // Nor an instruction: the app's only call to action is "Ask your pharmacist" (constitution 3).
+  expect(text).not.toMatch(/\b(stop|avoid|discontinue)\b|don['’]?t take|do not take/i);
 }
 
 const VITAMIN_K_LABEL =
   'Supplement Facts: Vitamin K (as phytonadione) 120 mcg, Calcium 200 mg, Magnesium 50 mg. Other ingredients: cellulose, magnesium stearate.';
 
+/** Puts a reading into the current check, as an input screen would. */
+function read(ingredients: string[], ranOn: NewReading['ranOn'] = 'on-device') {
+  setReading({ input: 'typed', ingredients, ranOn, foundByTextSearch: [], fallbackReason: null, productName: null }, getCheckFlow().id);
+}
+
+/** A supplement the rule table knows that no rule pairs with warfarin. */
+function supplementWithoutWarfarinRule(): string {
+  const rules = getRuleTable().rules;
+  const withWarfarin = new Set(rules.filter((r) => r.drugIngredients.includes('warfarin')).map((r) => r.supplement));
+  const found = rules.find((r) => !withWarfarin.has(r.supplement));
+  if (found === undefined) throw new Error('every supplement has a warfarin rule');
+  return found.supplement;
+}
+
 describe('check flow', () => {
-  beforeEach(() => startCheck());
+  beforeEach(() => {
+    startCheck();
+    mockPush.mockClear();
+  });
 
   it('reads typed label text into the check, with where it ran', async () => {
     const outcome = await readLabel(VITAMIN_K_LABEL, 'typed');
@@ -124,6 +153,45 @@ describe('check flow', () => {
     expect(reading?.ingredients).toEqual(['vitamin k', 'calcium', 'magnesium', 'cellulose', 'magnesium stearate']);
     expect(reading?.ranOn).toBe('on-device');
     expect(await readLabel('   ', 'typed')).toEqual({ ok: false, message: 'Type or paste the ingredients from the label first.' });
+  });
+
+  it('drops a reading that finishes after a newer check started', async () => {
+    const pending = readLabel(VITAMIN_K_LABEL, 'typed');
+    startCheck();
+    expect(await pending).toEqual({ ok: 'superseded' });
+    expect(getCheckFlow().reading).toBeNull();
+  });
+
+  it('does not navigate when the person left the type screen before the read finished', async () => {
+    await renderRoute(<TypeRoute />);
+    await fireEvent.changeText(screen.getByLabelText('Label ingredients'), VITAMIN_K_LABEL);
+    await fireEvent.press(screen.getByRole('button', { name: 'Read ingredients' }));
+    expect(screen.getByRole('button', { name: 'Reading label…' })).toBeTruthy();
+    await navigateTo(<HomeRoute />);
+    startCheck();
+    // The twin answers after 300 ms on device.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(getCheckFlow().reading).toBeNull();
+  });
+
+  it("home's three actions each start a fresh check", async () => {
+    await renderRoute(<HomeRoute />);
+    const actions: [string, string][] = [
+      ['Scan label', '/check/photo'],
+      ['Scan barcode', '/check/barcode'],
+      ['Type ingredients', '/check/type'],
+    ];
+    for (const [action, href] of actions) {
+      startCheck({ kind: 'quick', read: () => [] });
+      read(['vitamin k']);
+      const before = getCheckFlow().id;
+      await fireEvent.press(screen.getByRole('button', { name: action }));
+      expect(getCheckFlow()).toEqual({ id: before + 1, medications: { kind: 'saved' }, reading: null });
+      expect(mockPush).toHaveBeenLastCalledWith(href);
+    }
   });
 
   it('shows the vitamin K flag, what was checked, and the unchecked medication', async () => {
@@ -138,26 +206,39 @@ describe('check flow', () => {
     expect(screen.getByText(/so it was not checked: zzqx\./)).toBeTruthy();
     expect(screen.getByText('Read on this phone')).toBeTruthy();
     expect(screen.getByText('Not medical advice. The list is not complete. Ask your pharmacist.')).toBeTruthy();
+    expect(screen.getByTestId('link:/welcome')).toBeTruthy();
     expectNoReassurance(getRuleTable().rules.map((r) => r.sourceQuote));
   });
 
   it('with no flags says exactly done-list 7, never reassures, and names what was not checked', async () => {
     await saveMedications([choice('warfarin'), UNRECOGNISED]);
-    setReading({ input: 'typed', ingredients: ['gelatin', 'glycerin', 'purified water'], ranOn: 'text-search', foundByTextSearch: [], fallbackReason: null, productName: null });
+    const supplement = supplementWithoutWarfarinRule();
+    read([supplement, 'gelatin'], 'text-search');
     await renderRoute(<ResultRoute />);
 
     expect(screen.getByText(NO_FLAGS)).toBeTruthy();
     expect(screen.getByText(NOT_COMPLETE)).toBeTruthy();
     expect(NOT_COMPLETE).toBe('This list is not complete. It does not mean this product is safe for you. Ask your pharmacist.');
     expect(screen.getByText(/zzqx/)).toBeTruthy();
-    expect(screen.getByText("None of these ingredients are in Label Check's list.")).toBeTruthy();
+    expect(screen.getByText(supplement)).toBeTruthy();
     expect(screen.getByText('Matched by text search (no AI)')).toBeTruthy();
+    expectNoReassurance([]);
+  });
+
+  it('never says "no interactions" when no label ingredient is recognised', async () => {
+    await saveMedications([choice('warfarin')]);
+    read(['Gelatin', 'glycerin', 'purified water']);
+    await renderRoute(<ResultRoute />);
+    expect(screen.queryByText(NO_FLAGS)).toBeNull();
+    expect(screen.queryByText(NOT_COMPLETE)).toBeNull();
+    expect(screen.getByText(NONE_RECOGNISED)).toBeTruthy();
+    expect(screen.getByText(/^Gelatin, glycerin, purified water\./)).toBeTruthy();
     expectNoReassurance([]);
   });
 
   it('never says "no interactions" when no medication could be checked', async () => {
     await saveMedications([UNRECOGNISED]);
-    setReading({ input: 'typed', ingredients: ['vitamin k'], ranOn: 'cloud', foundByTextSearch: [], fallbackReason: null, productName: null });
+    read(['vitamin k'], 'cloud');
     await renderRoute(<ResultRoute />);
     expect(screen.queryByText(NO_FLAGS)).toBeNull();
     expect(screen.getByText(/None of your medications could be checked/)).toBeTruthy();
@@ -166,7 +247,7 @@ describe('check flow', () => {
 
   it('with an empty saved list says so and links to My medications', async () => {
     await saveMedications([]);
-    setReading({ input: 'typed', ingredients: ['vitamin k'], ranOn: 'on-device', foundByTextSearch: [], fallbackReason: null, productName: null });
+    read(['vitamin k']);
     await renderRoute(<ResultRoute />);
     expect(screen.queryByText(NO_FLAGS)).toBeNull();
     expect(screen.getByText(/You haven't saved any medications/)).toBeTruthy();
@@ -178,27 +259,29 @@ describe('check flow', () => {
     await saveMedications([choice('warfarin')]);
     const quick: StoredMedication[] = [{ id: 'q1', displayName: 'Lanoxin (digoxin)', rxcui: '1', ingredients: ['digoxin'], addedAt: '' }];
     startCheck({ kind: 'quick', read: () => quick });
-    setReading({ input: 'typed', ingredients: ["st. john's wort", 'vitamin k'], ranOn: 'on-device', foundByTextSearch: [], fallbackReason: null, productName: null });
+    read(["st. john's wort", 'vitamin k']);
     await renderRoute(<ResultRoute />);
     expect(screen.getByText("Ask your pharmacist about taking St. John's wort with Lanoxin (digoxin)")).toBeTruthy();
     expect(screen.queryByText(/with warfarin/)).toBeNull();
   });
 
   it('review shows the badge and fallback reason, edits re-normalise, and Check goes to the result', async () => {
-    setReading({
-      input: 'typed',
-      ingredients: ['phytonadone', 'calcium'],
-      ranOn: 'text-search',
-      foundByTextSearch: [],
-      fallbackReason: 'The on-device model isn\'t available on this phone, so the ingredients were found by text search (no AI).',
-      productName: null,
-    });
+    setReading(
+      {
+        input: 'typed',
+        ingredients: ['phytonadone', 'calcium'],
+        ranOn: 'text-search',
+        foundByTextSearch: [],
+        fallbackReason: "The on-device model isn't available on this phone, so the ingredients were found by text search (no AI).",
+        productName: null,
+      },
+      getCheckFlow().id,
+    );
     await renderRoute(<ReviewRoute />);
     expect(screen.getByText('Matched by text search (no AI)')).toBeTruthy();
     expect(screen.getByText(/so the ingredients were found by text search/)).toBeTruthy();
 
-    const field = screen.getByLabelText('Ingredient 1');
-    await fireEvent.changeText(field, 'phytonadione');
+    await fireEvent.changeText(screen.getByLabelText('Ingredient 1'), 'phytonadione');
     await act(async () => {
       await fireEvent(screen.getByLabelText('Ingredient 1'), 'blur');
     });
@@ -208,9 +291,39 @@ describe('check flow', () => {
     expect(mockPush).toHaveBeenCalledWith('/result');
   });
 
+  it('Check without a blur drops a cleared row, and with nothing left is disabled with a sentence', async () => {
+    read(['vitamin k', 'calcium']);
+    await renderRoute(<ReviewRoute />);
+    await fireEvent.changeText(screen.getByLabelText('Ingredient 1'), '   ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Check' }));
+    expect(getCheckFlow().reading?.ingredients).toEqual(['calcium']);
+    expect(mockPush).toHaveBeenCalledWith('/result');
+
+    mockPush.mockClear();
+    await fireEvent.changeText(screen.getByLabelText('Ingredient 1'), '');
+    expect(screen.getByText(NOTHING_TO_CHECK)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Check' }));
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('Check includes a name still in the add field, marked as added by you on the result', async () => {
+    await saveMedications([choice('warfarin')]);
+    read(['calcium'], 'cloud');
+    await renderRoute(<ReviewRoute />);
+    await fireEvent.changeText(screen.getByLabelText('Add an ingredient'), 'Phytonadione');
+    await fireEvent.press(screen.getByRole('button', { name: 'Check' }));
+    expect(getCheckFlow().reading).toMatchObject({ ingredients: ['calcium', 'vitamin k'], addedByPerson: ['vitamin k'] });
+
+    await navigateTo(<ResultRoute />);
+    expect(screen.getByText("Read in Google's cloud")).toBeTruthy();
+    expect(screen.getByText('Added or changed by you: vitamin k.')).toBeTruthy();
+    expect(screen.getByText('Ask your pharmacist about taking vitamin K with warfarin')).toBeTruthy();
+  });
+
   it('starting a new check forgets the last one', async () => {
     await readLabel(VITAMIN_K_LABEL, 'typed');
+    const { id } = getCheckFlow();
     startCheck();
-    expect(getCheckFlow()).toEqual({ medications: { kind: 'saved' }, reading: null });
+    expect(getCheckFlow()).toEqual({ id: id + 1, medications: { kind: 'saved' }, reading: null });
   });
 });
