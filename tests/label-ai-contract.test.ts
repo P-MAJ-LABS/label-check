@@ -110,9 +110,13 @@ describe('label-ai contract', () => {
     expect(constructions.length).toBeGreaterThan(0);
     expect(constructions.filter((arg) => !/^(Contract\.ERR_\w+|code|code: String)$/.test(arg))).toEqual([]);
     const throws = [...kotlin.matchAll(/throw\s+([\w.]+)/g)].map((m) => m[1] ?? '');
-    expect(throws.filter((t) => !['LabelAiException', 'generateError', 'e'].includes(t))).toEqual([]);
-    expect(kotlin.match(/coded\(Contract\.ERR_\w+\)/g)?.length).toBeGreaterThan(0);
-    expect(kotlin.match(/coded\((?!Contract\.ERR_|code: String)/g) ?? []).toEqual([]);
+    expect(throws.filter((t) => !['LabelAiException', 'generateError', 'e', 'IOException'].includes(t))).toEqual([]);
+    // IOException is thrown only inside TextReader's decode(), whose caller maps every Exception
+    // to ERR_IMAGE_UNREADABLE (pinned in the behaviour block below).
+    const ioThrows = [...kotlinFiles].filter(([, src]) => /throw\s+IOException/.test(src)).map(([f]) => f);
+    expect(ioThrows.every((f) => f === 'TextReader.kt')).toBe(true);
+    expect(kotlin.match(/\bcoded\(Contract\.ERR_\w+\)/g)?.length).toBeGreaterThan(0);
+    expect(kotlin.match(/\bcoded\((?!Contract\.ERR_|code: String)/g) ?? []).toEqual([]);
   });
 
   it('is registered under the class name expo-module.config.json names', () => {
@@ -140,5 +144,79 @@ describe('label-ai contract', () => {
     const gradle = readLf(join(MODULE_DIR, 'android', 'build.gradle'));
     expect(gradle).not.toMatch(/^\s*implementation\s+['"][^'"]*appcheck/m);
     expect(kotlin).not.toMatch(/appcheck/i);
+  });
+});
+
+/**
+ * Behaviour the strings above cannot catch, pinned at the source: the module only runs on a
+ * phone, so a swapped mapping or a hardcoded `ranOn` would otherwise ship unnoticed.
+ */
+describe('label-ai behaviour pinned at the source', () => {
+  const main = kotlinFiles.get('LabelAiModule.kt') ?? '';
+  const reader = kotlinFiles.get('TextReader.kt') ?? '';
+  const asyncFn = (name: string) => block(main, `AsyncFunction("${name}")`, '\n    }\n');
+  const privateFn = (name: string) => block(main, `private fun ${name}(`, '\n\n');
+  /** `left.X -> right.Y` arms of a `when`, as { X: Y }. */
+  const arms = (text: string, left: string, right: string) =>
+    Object.fromEntries(
+      [...text.matchAll(new RegExp(`${left}\\.(\\w+) -> ${right}\\.(\\w+)`, 'g'))].map((m) => [m[1] ?? '', m[2] ?? '']),
+    );
+
+  it('maps the SDK model status to the right status string, unknown to unavailable', () => {
+    const status = asyncFn('status');
+    expect(status).toContain('extension(cloudModel).checkStatus()');
+    expect(arms(status, 'OnDeviceModelStatus', 'Contract')).toEqual({
+      AVAILABLE: 'STATUS_READY',
+      DOWNLOADABLE: 'STATUS_DOWNLOADABLE',
+      DOWNLOADING: 'STATUS_DOWNLOADING',
+    });
+    expect(status).toMatch(/else -> Contract\.STATUS_UNAVAILABLE/);
+  });
+
+  it('maps the inference source to ranOn one to one, and an unknown source to an error', () => {
+    const ranOn = privateFn('ranOn');
+    expect(arms(ranOn, 'InferenceSource', 'Contract')).toEqual({ ON_DEVICE: 'TARGET_ON_DEVICE', IN_CLOUD: 'TARGET_CLOUD' });
+    expect(ranOn).toMatch(/else -> throw LabelAiException\(Contract\.ERR_GENERATE_FAILED/);
+  });
+
+  it('runs each target in its own single mode', () => {
+    const modeFor = privateFn('modeFor');
+    expect(arms(modeFor, 'Contract', 'InferenceMode')).toEqual({
+      TARGET_ON_DEVICE: 'ONLY_ON_DEVICE',
+      TARGET_CLOUD: 'ONLY_IN_CLOUD',
+    });
+    expect(modeFor).toMatch(/else -> throw LabelAiException\(Contract\.ERR_BAD_ARGUMENT/);
+  });
+
+  it("resolves generate() with ranOn read from the response's inference source", () => {
+    const generate = asyncFn('generate');
+    expect(generate).toContain('val mode = modeFor(target)');
+    expect(generate).toContain('val response = model(mode, cloudModel, system, responseJson).generateContent(prompt)');
+    const ranOnValues = [...kotlin.matchAll(/Contract\.RESULT_RAN_ON to ([\w.]+(?:\([\w.]*\))?)/g)].map((m) => m[1]);
+    expect(ranOnValues).toEqual(['ranOn(response.inferenceSource)']);
+  });
+
+  it('asks for JSON output only on a cloud call that wants JSON', () => {
+    expect(kotlin.match(/responseMimeType/g)).toHaveLength(1);
+    expect(main).toMatch(/private const val JSON_MIME_TYPE = "application\/json"/);
+    expect(privateFn('model')).toMatch(
+      /generationConfig = if \(json && mode == InferenceMode\.ONLY_IN_CLOUD\) \{\s*generationConfig \{ responseMimeType = JSON_MIME_TYPE \}\s*\} else \{\s*null\s*\}/,
+    );
+  });
+
+  it('refuses a URI that is not file:// or content:// before opening anything', () => {
+    expect(reader).toMatch(/private val SCHEMES = setOf\(ContentResolver\.SCHEME_FILE, ContentResolver\.SCHEME_CONTENT\)/);
+    const guard = reader.search(/if \(uri\.scheme !in SCHEMES\) \{\s*throw LabelAiException\(\s*Contract\.ERR_BAD_ARGUMENT/);
+    expect(guard).toBeGreaterThan(0);
+    expect(guard).toBeLessThan(reader.indexOf('decode(context.contentResolver, uri)'));
+  });
+
+  it('turns every failure of every function into a Contract code', () => {
+    expect(asyncFn('status')).toContain('coded(Contract.ERR_STATUS_FAILED)');
+    expect(asyncFn('download')).toContain('coded(Contract.ERR_DOWNLOAD_FAILED)');
+    expect(asyncFn('generate')).toMatch(/catch \(e: Exception\) \{\s*throw generateError\(target, e\)/);
+    expect(reader).toMatch(/catch \(e: Exception\) \{\s*throw LabelAiException\(Contract\.ERR_IMAGE_UNREADABLE/);
+    expect(reader).toMatch(/catch \(e: OutOfMemoryError\) \{[^}]*throw LabelAiException\(Contract\.ERR_IMAGE_UNREADABLE/);
+    expect(reader).toMatch(/catch \(e: Exception\) \{\s*throw LabelAiException\(Contract\.ERR_OCR_FAILED/);
   });
 });
