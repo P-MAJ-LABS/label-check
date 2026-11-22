@@ -107,4 +107,7 @@ niacin, vitamin C, omega-3, chromium, iodine, selenium, carnitine, thiamin, biot
 goldenseal, green tea, licorice, garlic, echinacea, cranberry, kava, coenzyme Q10, rhodiola, chamomile, yohimbe,
 cinnamon (NCCIH).
 
+## Finish gates
+- 2026-11-22 code-quality sweep (read-only): before demo: unhandled permission rejections in src/dsld/scanner.native.tsx; two camera-permission flows (photo.tsx, scanner.native.tsx) to share one hook; amount stripper duplicated with different rules (src/ingredients/split.ts vs src/rules/vocabulary.ts). Later: duplicate download-failure sentence, dead CheckRequest type and CAMERA_* exports, two vacuous tests (build-config, sources-screen). Planned as chunk 12 (polish) after the security review.
+
 ## v2 list
