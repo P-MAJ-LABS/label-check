@@ -4,9 +4,9 @@ Mode: AUTONOMOUS. Tier target: ready to deploy (see spec/architecture.md, "Where
 The ledger, not the conversation, is the state of the build.
 
 ## Phase
-Phase 5 approved by the owner 2026-11-21 ("Approve, start building"). Phase 6/7 in progress.
-Judge cannot load in the orchestrator session (agent added mid-session); judging runs in a separate session
-started from here (spec/plan.md, "Judging arrangement").
+Phase 8 (finish gates) done except the sealed-suite judging, which waits for the owner to start the judging
+session (card "Label Check: judge the sealed scenarios"). Phase 9 walkthrough pending with the owner.
+All chunks 0-13c green on main; 758 tests; real build (web export + Android debug APK) passed; emulator run passed.
 
 ## Data source decision (2026-11-21, owner approved)
 NIH ODS Health Professional fact sheets (public domain; reproduce unchanged), NCCIH herb pages (public
@@ -160,5 +160,8 @@ cinnamon (NCCIH).
   deadline and Cancel, disclaimer save failure, no-AI fallback, fail-closed result, reload mid-flow.
 - Break-it fixes in flight: 13a (rule table integrity), 13b (privacy guard, cross-tab, reading timeouts),
   13c (barcode errors, display sanitising, storage messages).
+
+- 2026-11-22 live re-check of break-it fixes (web): cross-tab leak, Ery false trip, dsld path block, bidi spoof,
+  reading Cancel, unreadable-store wording all fixed in the running app.
 
 ## v2 list
