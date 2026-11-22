@@ -130,6 +130,7 @@ describe('Sources screen', () => {
     }
     expect(screen.getByText(/reproduced unchanged.*does not imply endorsement/)).toBeTruthy();
     expect(screen.getByText(/no licence required/)).toBeTruthy();
+    expect(screen.getByText(/unrestricted public use.*freely downloaded and reproduced/)).toBeTruthy();
     expect(screen.getByText(/U\.S\. government works in the public domain/)).toBeTruthy();
   });
 });

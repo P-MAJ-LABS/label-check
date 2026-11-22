@@ -71,12 +71,13 @@ function CheckedBody({ outcome, theme }: { outcome: Checked; theme: Theme }) {
       ) : null}
       {result.recognised.length === 0 ? <Text style={s.heading}>{NONE_RECOGNISED}</Text> : null}
       {checkedCount === 0 ? <Text style={s.heading}>{NONE_CHECKABLE}</Text> : null}
+      {result.flags.length === 0 && !mayShowNoFlags(0, result.recognised.length, checkedCount) ? (
+        <Text style={s.body}>{NOT_COMPLETE}</Text>
+      ) : null}
       {notChecked !== null ? <Section title="Medications not checked" text={notChecked} theme={theme} /> : null}
-      <Section
-        title="Ingredients checked"
-        text={result.recognised.length > 0 ? displayNames(result.recognised).join(', ') : "None of these ingredients are in Label Check's list."}
-        theme={theme}
-      />
+      {result.recognised.length > 0 ? (
+        <Section title="Ingredients checked" text={displayNames(result.recognised).join(', ')} theme={theme} />
+      ) : null}
       {result.unrecognised.length > 0 ? (
         <Section title="Not recognised (not checked)" text={unrecognisedSentence(displayNames(result.unrecognised))} theme={theme} />
       ) : null}

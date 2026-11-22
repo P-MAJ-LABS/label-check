@@ -32,7 +32,7 @@ const CREDITS = [
       'Fact sheet text is in the public domain; quoted sentences are reproduced unchanged, and their use does not imply endorsement by ODS or NIH.',
   },
   { name: 'National Center for Complementary and Integrative Health (NCCIH)', terms: 'Herb pages are U.S. government works in the public domain.' },
-  { name: 'NIH Dietary Supplement Label Database (DSLD)', terms: 'A public label database from NIH, used to look up a product by its barcode.' },
+  { name: 'NIH Dietary Supplement Label Database (DSLD)', terms: 'Used to look up a product by its barcode. Its public use policy makes the label information available for unrestricted public use: it may be freely downloaded and reproduced.' },
   {
     name: 'RxNorm Current Prescribable Content (National Library of Medicine)',
     terms: 'Medication names come from this subset of RxNorm, which NLM provides with no licence required.',

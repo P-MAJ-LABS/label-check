@@ -255,8 +255,10 @@ describe('check flow', () => {
     read(['Gelatin', 'glycerin', 'purified water']);
     await renderRoute(<ResultRoute />);
     expect(screen.queryByText(NO_FLAGS)).toBeNull();
-    expect(screen.queryByText(NOT_COMPLETE)).toBeNull();
+    // Nothing was compared, yet the person is still told that finding nothing is not "safe".
+    expect(screen.getByText(NOT_COMPLETE)).toBeTruthy();
     expect(screen.getByText(NONE_RECOGNISED)).toBeTruthy();
+    expect(screen.queryByText('Ingredients checked')).toBeNull();
     expect(screen.getByText(/^Gelatin, glycerin, purified water\./)).toBeTruthy();
     expectNoReassurance([]);
   });
@@ -267,6 +269,7 @@ describe('check flow', () => {
     await renderRoute(<ResultRoute />);
     expect(screen.queryByText(NO_FLAGS)).toBeNull();
     expect(screen.getByText(/None of your medications could be checked/)).toBeTruthy();
+    expect(screen.getByText(NOT_COMPLETE)).toBeTruthy();
     expectNoReassurance([]);
   });
 
