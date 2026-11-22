@@ -69,9 +69,8 @@ describe('Settings screen', () => {
     expect(mockPush.mock.calls).toEqual([['/welcome'], ['/sources']]);
   });
 
-  it('unavailable: explains the fallback; cloud reading not allowed is shown read-only', async () => {
+  it('unavailable with cloud reading allowed: names the cloud, then text search', async () => {
     process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE = 'unavailable';
-    mockCloud = false;
     await show();
     expect(
       screen.getByText(
@@ -79,7 +78,15 @@ describe('Settings screen', () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
+  });
+
+  it('unavailable with cloud reading off: text search only, never the cloud; shown read-only', async () => {
+    process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE = 'unavailable';
+    mockCloud = false;
+    await show();
+    expect(screen.getByText('Not available on this phone — labels will be read by text search (no AI)')).toBeTruthy();
     expect(screen.getByText('Not allowed. Labels are read on this phone, or by text search.')).toBeTruthy();
+    expect(screen.queryAllByText(/^Not available.*cloud/)).toHaveLength(0);
     expect(screen.queryByRole('switch')).toBeNull();
   });
 
@@ -100,11 +107,17 @@ describe('Settings screen', () => {
     expect(screen.getByText('Ready on this phone')).toBeTruthy();
   });
 
-  it('a failed status read or download is a sentence, never a code', async () => {
+  it.each([
+    [true, "Meanwhile, labels will be read in Google's cloud when allowed, otherwise by text search."],
+    [false, 'Meanwhile, labels will be read by text search (no AI).'],
+  ])('a failed status read (cloud allowed: %s) is a sentence with the right fallback, never a code', async (cloud, tail) => {
+    mockCloud = cloud;
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     jest.spyOn(ai, 'status').mockRejectedValueOnce(new AiError('ERR_STATUS_FAILED', 'SDK said 13'));
     await show();
-    expect(screen.getByText("The app couldn't find out whether the on-device model is ready. Try again later.")).toBeTruthy();
+    expect(
+      screen.getByText(`The app couldn't find out whether the on-device model is ready. Try again later. ${tail}`),
+    ).toBeTruthy();
     expect(screen.queryByText(/ERR_|13/)).toBeNull();
   });
 

@@ -19,7 +19,7 @@ describe('acknowledgement store', () => {
     store.subscribe(listener);
     expect(store.isAcknowledged()).toBe(false);
 
-    store.acknowledge();
+    expect(store.acknowledge()).toBe(true);
     expect(store.isAcknowledged()).toBe(true);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(storage.data.get(ACKNOWLEDGED_KEY)).toBe('2026-11-21T10:00:00.000Z');
@@ -55,7 +55,7 @@ describe('acknowledgement store', () => {
         throw new Error('disk full');
       },
     });
-    store.acknowledge();
+    expect(store.acknowledge()).toBe(false);
     expect(store.isAcknowledged()).toBe(true);
     expect(error).toHaveBeenCalledWith(expect.stringContaining('could not save'), expect.any(Error));
   });

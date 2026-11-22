@@ -43,7 +43,12 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }}
+        // Until the disclaimer is acknowledged no other screen mounts, not even for the one frame
+        // before the redirect effect above runs: the navigator stays, the screen's content does not.
+        screenLayout={({ children, route }) => (gate === 'show-welcome' && route.name !== 'welcome' ? <></> : children)}
+      />
     </>
   );
 }
