@@ -55,9 +55,9 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 6 | check flow | leaf | green | 3 | db6415e + rework 37010a5 merged; 8 skeptic findings fixed with tests; browser pass of empty/unrecognised/hand-edit cases |
 | 10 | welcome, sources, settings | leaf | green | 3 | 7b25e3b + rework 60559c2 merged; no protected-screen mount before ack (test proven to fail on old layout); cloud-aware wording; save-failure notice |
 | 7 | barcode | leaf | in-flight | 4 | ea36771 merged; skeptic: privacy holds; UPC-E unexpanded, scanner live while unfocused, permission detour, no overall deadline; back to builder |
-| 8 | label photo | leaf | in-flight | 4 | 2b89b16 merged; skeptic: stale photo lands in newer check + auto-navigates, superseded treated as ok, permission dead-end (canAskAgain), no refresh after Settings; waits for chunk 9 dialog-pause API |
+| 8 | label photo | leaf | in-flight | 4 | 2b89b16 merged; back to builder for stale photo, superseded handling, permission re-ask + whileSystemDialog, focus |
 | 9 | quick check | leaf | green | 4 | a58905b + rework 746c899 merged; privacy held under skeptic; whileSystemDialog pause; real-navigator tests mutation-checked; real tab-switch on web not yet observed (judge) |
-| 11 | privacy proof | trunk | pending | 5 | |
+| 11 | privacy proof | trunk | in-flight | 5 | started with chunk 7 rework in flight (dsld request code stable) |
 
 ## Decisions (engineering, made by the orchestrator)
 - 2026-11-21 rule table: a rule exists for a (supplement, drug) pair only when the drug is listed under that
