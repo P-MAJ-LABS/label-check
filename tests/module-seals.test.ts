@@ -36,6 +36,8 @@ const SEALS: Seal[] = [
   { dir: 'extract', publicEntries: ['index'] },
   { dir: 'ingredients', publicEntries: ['index'] },
   { dir: 'check', publicEntries: ['index'] },
+  // Platform pair ocr.native.ts / ocr.web.ts: callers get whichever side their bundle resolves.
+  { dir: 'ocr', publicEntries: ['index'] },
 ];
 
 interface Boundary {
@@ -67,6 +69,11 @@ const FORBIDDEN: Boundary[] = [
     from: 'check',
     to,
     why: 'the check flow sends nothing itself: label text reaches AI only through src/extract (constitution 1, 5)',
+  })),
+  ...['net', 'ai', 'firebase', 'meds', 'extract', 'check'].map((to) => ({
+    from: 'ocr',
+    to,
+    why: 'a label photo is read on the phone and its text goes back to the caller only; it reaches src/extract through the check flow (constitution 1, 5)',
   })),
   {
     from: 'extract',
