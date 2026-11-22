@@ -5,10 +5,15 @@
  */
 import { fireEvent, screen } from 'expo-router/testing-library';
 
+import { CONFIG_DEFAULTS } from '../src/firebase';
+import { disclaimerVersion } from '../src/onboarding';
 import { ACK_KEY, protectedLog, renderApp } from './gate-harness';
 
-// Stored by an earlier launch, before any app module reads it.
-const mockKv = new Map<string, string>([['label-check.disclaimer-acknowledged', '2026-11-21T10:00:00.000Z']]);
+// Stored by an earlier launch that showed the bundled disclaimer: its version, then the time. The
+// store reads it at the first render, after this line has run.
+const mockKv = new Map<string, string>([
+  ['label-check.disclaimer-acknowledged', `${disclaimerVersion(CONFIG_DEFAULTS.disclaimer_text)} 2026-11-21T10:00:00.000Z`],
+]);
 jest.mock('expo-sqlite/kv-store', () => ({
   Storage: {
     getItemSync: (key: string) => mockKv.get(key) ?? null,
@@ -25,7 +30,7 @@ jest.mock('../src/firebase/firebase', () => ({
 }));
 
 describe('launch after acknowledging', () => {
-  it('uses the same storage key the first run writes', () => {
+  it('uses the same storage key and value shape the first run writes', () => {
     expect([...mockKv.keys()]).toEqual([ACK_KEY]);
   });
 

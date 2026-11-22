@@ -15,6 +15,14 @@ const googleServicesFile = existsSync(googleServicesPath) ? googleServicesPath :
 const KOTLIN_VERSION = '2.3.20';
 const FIREBASE_BOM = '35.2.0';
 
+/** Android permissions no library may add (tests/build-config.test.ts). */
+export const BLOCKED_PERMISSIONS = [
+  'android.permission.SYSTEM_ALERT_WINDOW',
+  'android.permission.READ_EXTERNAL_STORAGE',
+  'android.permission.WRITE_EXTERNAL_STORAGE',
+  'android.permission.RECORD_AUDIO',
+];
+
 const config: ExpoConfig = {
   name: 'Label Check',
   slug: 'label-check',
@@ -30,6 +38,9 @@ const config: ExpoConfig = {
     // The medication list never leaves the phone (constitution 1): no Android cloud backup or
     // device-to-device copy of the app's data.
     allowBackup: false,
+    // The camera needs CAMERA only. These are removed from the merged manifest even when a library
+    // declares them (expo-camera's audio, React Native's debug overlay, storage from older libraries).
+    blockedPermissions: BLOCKED_PERMISSIONS,
   },
   web: {
     // A single-page app: the Firebase JS SDK needs a browser, so nothing renders on a server.

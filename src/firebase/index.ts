@@ -10,6 +10,7 @@
  * - `firebaseReady()` resolves once App Check is installed; every Firebase call awaits it first
  *   (constitution 5). It rejects, with the reason, when Firebase is off.
  * - `getConfig()` returns the Remote Config values: bundled defaults until a fetch succeeds.
+ *   `isConfigApplied()` says whether a load has been applied; `subscribeConfig()` hears each one.
  */
 export { readAiModeEnv, resolveAiMode } from './aiMode';
 export {
@@ -17,6 +18,8 @@ export {
   type ConfigKey,
   type ConfigValues,
   getConfig,
+  isConfigApplied,
+  subscribeConfig,
 } from './config';
 export { errorMessage, StartupError } from './errors';
 export { firebaseReady } from './firebase';

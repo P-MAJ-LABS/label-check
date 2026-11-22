@@ -43,7 +43,7 @@ Which modules each module imports from. A new entry here is a new coupling — r
 | `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |
 | `src/ingredients/` | — |
 | `modules/label-ai/` | — |
-| `src/onboarding/` | — |
+| `src/onboarding/` | `src/firebase/` |
 | `src/dsld/` | `src/check/`, `src/firebase/`, `src/net/`, `src/rules/`, `src/theme/`, `src/ui/` |
 | `src/extract/` | `src/ai/`, `src/firebase/`, `src/ingredients/`, `src/rules/` |
 | `src/ocr/` | `modules/label-ai/` |

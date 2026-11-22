@@ -1,4 +1,14 @@
-import { CONFIG_DEFAULTS, CONFIG_KEYS, getConfig, loadConfig, parseConfig, readRemoteOnly } from './config';
+import {
+  CLOUD_MODELS,
+  CONFIG_DEFAULTS,
+  CONFIG_KEYS,
+  getConfig,
+  isConfigApplied,
+  loadConfig,
+  parseConfig,
+  readRemoteOnly,
+  subscribeConfig,
+} from './config';
 
 describe('Remote Config defaults', () => {
   it('bundle the values spec/architecture.md names', () => {
@@ -11,7 +21,7 @@ describe('Remote Config defaults', () => {
       'rules_reviewed',
     ]);
     expect(CONFIG_DEFAULTS).toMatchObject({
-      cloud_model: 'gemini-2.5-flash-lite',
+      cloud_model: 'gemini-3.5-flash-lite',
       cloud_fallback_enabled: true,
       dsld_lookup_enabled: true,
       ondevice_max_chars: 6000,
@@ -38,7 +48,7 @@ describe('parseConfig', () => {
 
   it('takes well-formed server values', () => {
     const { values, rejected } = parseConfig({
-      cloud_model: ' gemini-next ',
+      cloud_model: ' gemini-3.6-flash ',
       cloud_fallback_enabled: 'false',
       dsld_lookup_enabled: 'FALSE',
       disclaimer_text: 'Owner text.',
@@ -47,7 +57,7 @@ describe('parseConfig', () => {
     });
     expect(rejected).toEqual([]);
     expect(values).toEqual({
-      cloud_model: 'gemini-next',
+      cloud_model: 'gemini-3.6-flash',
       cloud_fallback_enabled: false,
       dsld_lookup_enabled: false,
       disclaimer_text: 'Owner text.',
@@ -74,6 +84,30 @@ describe('parseConfig', () => {
       expect(parseConfig({ ondevice_max_chars: bad }).rejected).toEqual(['ondevice_max_chars']);
     }
   });
+
+  it('allows only the listed cloud models, and the bundled default is one of them', () => {
+    expect(CLOUD_MODELS).toEqual(['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash']);
+    expect(CLOUD_MODELS).toContain(CONFIG_DEFAULTS.cloud_model);
+    for (const model of CLOUD_MODELS) expect(parseConfig({ cloud_model: model }).values.cloud_model).toBe(model);
+    for (const bad of ['gemini-next', 'gemini-2.5-flash-lite', 'GEMINI-3.6-FLASH', 'gemini-3.5-flash-lite-tuned', 'https://example.com/model']) {
+      const { values, rejected } = parseConfig({ cloud_model: bad });
+      expect(values.cloud_model).toBe(CONFIG_DEFAULTS.cloud_model);
+      expect(rejected).toEqual(['cloud_model']);
+    }
+  });
+
+  it('clamps the on-device character limit to 1000-20000 and says so in the log', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(parseConfig({ ondevice_max_chars: '1' }).values.ondevice_max_chars).toBe(1000);
+    expect(parseConfig({ ondevice_max_chars: '999' }).values.ondevice_max_chars).toBe(1000);
+    expect(parseConfig({ ondevice_max_chars: '1000' }).values.ondevice_max_chars).toBe(1000);
+    expect(parseConfig({ ondevice_max_chars: '20000' }).values.ondevice_max_chars).toBe(20000);
+    expect(parseConfig({ ondevice_max_chars: '20001' }).values.ondevice_max_chars).toBe(20000);
+    expect(parseConfig({ ondevice_max_chars: '5000000' }).rejected).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(4);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('ondevice_max_chars 5000000 is outside 1000-20000'));
+    warn.mockRestore();
+  });
 });
 
 describe('readRemoteOnly', () => {
@@ -89,12 +123,20 @@ describe('readRemoteOnly', () => {
 });
 
 describe('loadConfig', () => {
-  it('starts on defaults, then applies fetched values', async () => {
+  it('starts on defaults, then applies fetched values and tells subscribers', async () => {
     expect(getConfig()).toEqual(CONFIG_DEFAULTS);
+    expect(isConfigApplied()).toBe(false);
+    const listener = jest.fn();
+    const unsubscribe = subscribeConfig(listener);
     const result = await loadConfig(async () => ({ raw: { rules_reviewed: 'true', ondevice_max_chars: 'x' } }));
     expect(result).toEqual({ remoteKeys: ['rules_reviewed'], rejected: ['ondevice_max_chars'] });
     expect(getConfig().rules_reviewed).toBe(true);
     expect(getConfig().ondevice_max_chars).toBe(6000);
+    expect(isConfigApplied()).toBe(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    unsubscribe();
+    await loadConfig(async () => ({ raw: {} }));
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 
   it('reports a failed fetch instead of hiding it', async () => {

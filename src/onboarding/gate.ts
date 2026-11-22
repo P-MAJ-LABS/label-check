@@ -3,15 +3,26 @@
  * when first asked, written when the person taps "I understand", with a subscription so the root
  * layout's gate opens the moment it is recorded.
  *
+ * The acknowledgement is tied to the text that was shown: it is stored with a short version (a
+ * hash) of that text. When the disclaimer in effect changes (the owner edits Remote Config
+ * `disclaimer_text`, or an app update changes the bundled one), the gate shows /welcome again once.
+ * An earlier acknowledgement keeps the app open while the text in effect may still change (Remote
+ * Config not yet applied this session), so a launch never flashes /welcome before the fetch lands;
+ * once the text is known and differs, every route goes to /welcome until it is acknowledged.
+ *
  * A storage that can't be read counts as "not acknowledged" (the disclaimer shows again, which is
  * the cautious side). A write that fails still opens the app for this session; both are logged.
  */
 import { useSyncExternalStore } from 'react';
 
+import { getConfig, isConfigApplied, subscribeConfig } from '../firebase';
 import { openAcknowledgementStorage } from './storage';
 import type { AcknowledgementStorage } from './storageTypes';
 
-/** The key the acknowledgement is stored under; its value is the ISO time it was given. */
+/**
+ * The key the acknowledgement is stored under. Its value is `<version> <ISO time>`; a value from
+ * before versioning holds only the time, which matches no version.
+ */
 export const ACKNOWLEDGED_KEY = 'label-check.disclaimer-acknowledged';
 
 /**
@@ -22,49 +33,90 @@ export const ACKNOWLEDGED_KEY = 'label-check.disclaimer-acknowledged';
  */
 export type FirstRunGate = 'checking' | 'show-welcome' | 'done';
 
-export type AcknowledgementStore = {
-  isAcknowledged(): boolean;
-  /**
-   * Records the acknowledgement on the phone and opens the gate. Returns false when it could not
-   * be saved (the gate still opens for this session); the caller tells the person.
-   */
-  acknowledge(): boolean;
+/** Where the disclaimer text in effect comes from: Remote Config, or a test's own. */
+export type DisclaimerSource = {
+  text(): string;
+  /** True once the text cannot change any more this session (Remote Config applied). */
+  settled(): boolean;
   subscribe(listener: () => void): () => void;
 };
 
-/** A store over `storage`, read now. `now` is the clock for the stored time. */
-export function createAcknowledgementStore(
-  storage: AcknowledgementStorage,
-  now: () => Date = () => new Date(),
-): AcknowledgementStore {
-  let acknowledged: boolean;
+const remoteConfigDisclaimer: DisclaimerSource = {
+  text: () => getConfig().disclaimer_text,
+  settled: isConfigApplied,
+  subscribe: subscribeConfig,
+};
+
+/** A short, stable version of a disclaimer text: 32-bit FNV-1a, as 8 hex digits. */
+export function disclaimerVersion(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+export type AcknowledgementStore = {
+  /** Whether the disclaimer in effect counts as acknowledged (see the file comment). */
+  isAcknowledged(): boolean;
+  /**
+   * Records that `shownText` was acknowledged, on the phone, and re-evaluates the gate. Returns
+   * false when it could not be saved (the gate still opens for this session); the caller tells
+   * the person.
+   */
+  acknowledge(shownText: string): boolean;
+  /** Hears acknowledgements and changes to the disclaimer in effect. */
+  subscribe(listener: () => void): () => void;
+};
+
+type StoreOptions = { disclaimer?: DisclaimerSource; now?: () => Date };
+
+/** The version stored under ACKNOWLEDGED_KEY, '' for a value with none, or null when nothing is stored. */
+function readVersion(storage: AcknowledgementStorage): string | null {
   try {
     const value = storage.read(ACKNOWLEDGED_KEY);
-    acknowledged = value !== null && value !== '';
+    if (value === null || value === '') return null;
+    const space = value.indexOf(' ');
+    return space > 0 ? value.slice(0, space) : '';
   } catch (error) {
     console.error('[onboarding] could not read the disclaimer acknowledgement; showing the disclaimer:', error);
-    acknowledged = false;
+    return null;
   }
+}
+
+/** A store over `storage`, read now. */
+export function createAcknowledgementStore(
+  storage: AcknowledgementStorage,
+  { disclaimer = remoteConfigDisclaimer, now = () => new Date() }: StoreOptions = {},
+): AcknowledgementStore {
+  let version = readVersion(storage);
   const listeners = new Set<() => void>();
 
   return {
-    isAcknowledged: () => acknowledged,
-    acknowledge: () => {
+    isAcknowledged: () => {
+      if (version === null) return false;
+      return version === disclaimerVersion(disclaimer.text()) || !disclaimer.settled();
+    },
+    acknowledge: (shownText) => {
+      const shown = disclaimerVersion(shownText);
       let saved = true;
       try {
-        storage.write(ACKNOWLEDGED_KEY, now().toISOString());
+        storage.write(ACKNOWLEDGED_KEY, `${shown} ${now().toISOString()}`);
       } catch (error) {
         console.error('[onboarding] could not save the disclaimer acknowledgement; it will show again next launch:', error);
         saved = false;
       }
-      acknowledged = true;
+      version = shown;
       listeners.forEach((listener) => listener());
       return saved;
     },
     subscribe: (listener) => {
       listeners.add(listener);
+      const unsubscribeText = disclaimer.subscribe(listener);
       return () => {
         listeners.delete(listener);
+        unsubscribeText();
       };
     },
   };
@@ -91,9 +143,14 @@ export function acknowledgementStore(): AcknowledgementStore {
   return shared;
 }
 
-/** Whether every route goes to /welcome first. Re-renders when the disclaimer is acknowledged. */
+/** Whether every route goes to /welcome first. Re-renders on acknowledgement and on a new disclaimer. */
 export function useFirstRunGate(): FirstRunGate {
   const store = acknowledgementStore();
   const acknowledged = useSyncExternalStore(store.subscribe, store.isAcknowledged, store.isAcknowledged);
   return acknowledged ? 'done' : 'show-welcome';
+}
+
+/** The disclaimer text in effect, re-rendering when Remote Config replaces it. */
+export function useDisclaimerText(): string {
+  return useSyncExternalStore(remoteConfigDisclaimer.subscribe, remoteConfigDisclaimer.text, remoteConfigDisclaimer.text);
 }

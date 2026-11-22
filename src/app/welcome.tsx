@@ -3,14 +3,15 @@
  * the person taps "I understand"; that is recorded on the phone and they go home. Afterwards the
  * same text stays reachable from Settings, with a Back button instead.
  *
- * The text is Remote Config `disclaimer_text` (bundled default in src/firebase/config.ts).
+ * The text is Remote Config `disclaimer_text` (bundled default in src/firebase/config.ts). The
+ * acknowledgement records the version of the text on screen; when the owner changes the text, the
+ * gate sends the person here once more.
  */
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 
-import { getConfig } from '../firebase';
-import { acknowledgementStore, useFirstRunGate } from '../onboarding';
+import { acknowledgementStore, useDisclaimerText, useFirstRunGate } from '../onboarding';
 import { useTheme } from '../theme';
 import { Banner, Button, Screen } from '../ui';
 
@@ -29,17 +30,18 @@ export default function WelcomeRoute() {
   const router = useRouter();
   const firstRun = useFirstRunGate() !== 'done';
   const [notSaved, setNotSaved] = useState(false);
+  const text = useDisclaimerText();
 
   // When saving fails the app still opens, but the person is told here and continues themselves.
   const understand = () => {
-    if (acknowledgementStore().acknowledge()) router.replace('/');
+    if (acknowledgementStore().acknowledge(text)) router.replace('/');
     else setNotSaved(true);
   };
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
     <Screen title={firstRun || notSaved ? 'Before you start' : 'Disclaimer'}>
-      {paragraphs(getConfig().disclaimer_text).map((p, i) => (
+      {paragraphs(text).map((p, i) => (
         <Text
           key={i}
           style={{ color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight }}

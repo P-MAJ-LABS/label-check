@@ -76,8 +76,8 @@ also update X"; write the test and list it here.
 - Remote Config parameter names → `CONFIG_DEFAULTS` in `src/firebase/config.ts` → `src/firebase/config.test.ts`; `ConfigValues` makes a new key fail to compile until parsed. Console names are matched by hand.
 - Environment variables → `.env.example` → `tests/env-example.test.ts` (`PLANNED` lists names a later chunk reads; that chunk removes its line)
 - Native module strings (JS ↔ Kotlin: module, event, statuses, targets, error codes, result keys, function parameters) → `modules/label-ai/index.ts` and its Kotlin `Contract` → `tests/label-ai-contract.test.ts`
-- EAS profiles, Android backup, `google-services.json` ignored → `tests/build-config.test.ts`
-- Secrets → none in tracked files → `npm run check:secrets` (part of `check`)
+- EAS profiles, Android backup, `google-services.json` ignored, no Analytics (`react-native.config.js`, `firebase.json`), blocked Android permissions → `tests/build-config.test.ts`
+- Secrets → none in tracked files → `npm run check:secrets` (part of `check`); its patterns → `tests/check-secrets.test.ts`
 - Constitution 1 (no medication name in any request, AI prompt or log) → every network path (`netFetch` only), every SDK-backed adapter and src/ai's prompt guard → `tests/privacy.test.ts` (end to end over the real stores, net, AI adapter, extract and DSLD; a new network path or SDK adapter must be listed there)
 
 ## Growing the repo
