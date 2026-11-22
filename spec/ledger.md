@@ -54,7 +54,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 4 | extraction + AI adapter | trunk | green | 2 | d13acd9 + rework e40f919 merged; grounding, full-text vocabulary scan, normalised guard, no vocabulary in prompts; 385 tests |
 | 6 | check flow | leaf | green | 3 | db6415e + rework 37010a5 merged; 8 skeptic findings fixed with tests; browser pass of empty/unrecognised/hand-edit cases |
 | 10 | welcome, sources, settings | leaf | green | 3 | 7b25e3b + rework 60559c2 merged; no protected-screen mount before ack (test proven to fail on old layout); cloud-aware wording; save-failure notice |
-| 7 | barcode | leaf | in-flight | 4 | 76bd107+0470f12 merged (ea36771); live DSLD verified; skeptic running |
+| 7 | barcode | leaf | in-flight | 4 | ea36771 merged; skeptic: privacy holds; UPC-E unexpanded, scanner live while unfocused, permission detour, no overall deadline; back to builder |
 | 8 | label photo | leaf | in-flight | 4 | 2b89b16 merged; skeptic: stale photo lands in newer check + auto-navigates, superseded treated as ok, permission dead-end (canAskAgain), no refresh after Settings; waits for chunk 9 dialog-pause API |
 | 9 | quick check | leaf | in-flight | 4 | a58905b merged; skeptic: privacy holds; permission dialog clears list, nav tests synthetic, back link may double-push; back to builder |
 | 11 | privacy proof | trunk | pending | 5 | |
