@@ -63,6 +63,17 @@ describe('twin overrides across in-app navigation (development web)', () => {
     expect(readTwinSettings()).toEqual({ onDevice: 'unavailable', cloud: 'fail' });
   });
 
+  it('stores the overrides as the app starts (the twin module loads), before any AI call or navigation', () => {
+    const stored = sessionStorageStub();
+    pageQuery('?twinOnDevice=unavailable&twinCloud=fail'); // the URL the app was opened with
+    jest.isolateModules(() => {
+      jest.requireActual<typeof import('./twin')>('./twin'); // what src/ai's entry loads
+    });
+    expect(Object.fromEntries(stored)).toEqual({ 'labelCheck.twinOnDevice': 'unavailable', 'labelCheck.twinCloud': 'fail' });
+    pageQuery(''); // the router navigated, dropping the query, before the first label was read
+    expect(readTwinSettings()).toEqual({ onDevice: 'unavailable', cloud: 'fail' });
+  });
+
   it('lets a new query value replace the stored one, leaving the other as stored', () => {
     sessionStorageStub();
     pageQuery('?twinOnDevice=unavailable&twinCloud=fail');

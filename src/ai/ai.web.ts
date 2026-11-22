@@ -105,7 +105,7 @@ export const backend: AiBackend = {
     await onDeviceModel(app).initializeDeviceModel((fraction) => onProgress({ fraction }));
   },
 
-  async call({ target, system, prompt }: GenerateRequest): Promise<GenerateResult> {
+  async call({ target, system, prompt, signal }: GenerateRequest): Promise<GenerateResult> {
     if (target === 'on-device') {
       const status = await readStatus();
       if (status !== 'ready') throw new AiError('ERR_ON_DEVICE_UNAVAILABLE', `browser model ${status}`);
@@ -115,7 +115,8 @@ export const backend: AiBackend = {
     try {
       const model = target === 'on-device' ? onDeviceModel(app) : cloudModel(app, system);
       const contents = target === 'on-device' ? `${system}\n\nLabel text:\n${prompt}` : prompt;
-      ({ response } = await model.generateContent(contents));
+      // The signal stops the request (src/extract's deadline, or the person's Cancel).
+      ({ response } = await model.generateContent(contents, { signal }));
     } catch (error) {
       throw toAiError(error, target === 'on-device' ? 'ERR_ON_DEVICE_REJECTED' : 'ERR_GENERATE_FAILED');
     }

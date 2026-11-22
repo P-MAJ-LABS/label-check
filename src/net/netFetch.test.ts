@@ -1,4 +1,4 @@
-import { BLOCK_ALL_REQUESTS, NetError, netFetch, registerForbiddenTerms } from './index';
+import { BLOCK_ALL_REQUESTS, NetError, netFetch, refusalFor, registerForbiddenTerms, termsIn } from './index';
 
 let sent: jest.SpiedFunction<typeof fetch>;
 let unregister: (() => void)[] = [];
@@ -81,18 +81,18 @@ describe('netFetch', () => {
   it('checks every registered provider, and stops after one is removed', async () => {
     forbid('warfarin');
     const off = registerForbiddenTerms(() => ['lisinopril']);
-    await refusal(netFetch('https://example.org/lisinopril'));
+    await refusal(netFetch('https://example.org/?q=lisinopril'));
     off();
-    await netFetch('https://example.org/lisinopril');
+    await netFetch('https://example.org/?q=lisinopril');
     expect(sent).toHaveBeenCalledTimes(1);
   });
 
   it('reads the provider at send time, so a term added later is refused', async () => {
     const terms: string[] = [];
     unregister.push(registerForbiddenTerms(() => terms));
-    await netFetch('https://example.org/q=sertraline');
+    await netFetch('https://example.org/?q=sertraline');
     terms.push('sertraline');
-    await refusal(netFetch('https://example.org/q=sertraline'));
+    await refusal(netFetch('https://example.org/?q=sertraline'));
     expect(sent).toHaveBeenCalledTimes(1);
   });
 
@@ -104,7 +104,7 @@ describe('netFetch', () => {
 
   it('never names the term in its error, so the error is safe to log', async () => {
     forbid('warfarin');
-    const error = await refusal(netFetch('https://example.org/warfarin'));
+    const error = await refusal(netFetch('https://example.org/?q=warfarin'));
     expect(error.message.toLowerCase()).not.toContain('warfarin');
   });
 
@@ -115,13 +115,67 @@ describe('netFetch', () => {
     expect(sent).toHaveBeenCalledTimes(2);
   });
 
-  it('still refuses those short names in the path, query, header or body', async () => {
+  it('still refuses those short names in the query, header or body', async () => {
     forbid('com', 'nih');
     await refusal(netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=nih'));
-    await refusal(netFetch('https://api.ods.od.nih.gov/com/label'));
+    await refusal(netFetch('https://api.ods.od.nih.gov/label?id=com'));
     await refusal(netFetch('https://api.ods.od.nih.gov/', { method: 'POST', body: '{"name":"NIH"}' }));
     await refusal(netFetch('https://api.ods.od.nih.gov/', { headers: { 'x-note': 'com' } }));
     expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('matches whole words only, so a short name inside a longer word blocks nothing', async () => {
+    forbid('Ery', 'urea', 'RID', 'Alli', 'water', 'iron');
+    const body = 'List every ingredient: Calcium (as chloride), fluoride, Allium sativum, purified watercress, irony, ureases';
+    await netFetch('https://example.org/', { method: 'POST', body });
+    await netFetch(`https://example.org/?q=${encodeURIComponent(body)}`);
+    expect(sent).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['a word of its own', 'ery', 'Take with Ery 250.'],
+    ['in brackets', 'urea', 'Moisturiser (urea)'],
+    ['before a comma', 'rid', 'RID, lice shampoo'],
+    ['quoted in JSON', 'alli', JSON.stringify({ text: 'alli' })],
+    ['at the start and end', 'iron', 'iron'],
+    ['joined by a hyphen to another word', 'iron', 'iron-rich'],
+    ['broken by a hyphenated line break', 'warfarin', 'with war-\n farin daily'],
+    ['broken across lines without a hyphen (OCR)', 'sertraline', 'sertra\nline'],
+    ['URL-encoded across lines', 'sertraline', 'q=Sertra%0Aline'],
+  ])('still refuses a name as %s', async (_case, term, body) => {
+    forbid(term);
+    await refusal(netFetch('https://example.org/', { method: 'POST', body }));
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('lets only a name of several words gain or lose spaces', async () => {
+    forbid('folic acid', 'arid');
+    await refusal(netFetch('https://example.org/', { method: 'POST', body: 'take folicacid daily' }));
+    await netFetch('https://example.org/', { method: 'POST', body: 'a rid of' });
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not search the URL path, so a saved "dsld", "label" or "search" cannot block the DSLD endpoints', async () => {
+    forbid('dsld', 'label', 'search', 'filter', 'search-filter', 'size', 'v9', 'api');
+    await netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=%226+69439+85731+1%22');
+    await netFetch('https://api.ods.od.nih.gov/dsld/v9/label/216988');
+    expect(sent).toHaveBeenCalledTimes(2);
+    await refusal(netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=label'));
+    await refusal(netFetch('https://api.ods.od.nih.gov/dsld/v9/label/216988#size'));
+    expect(sent).toHaveBeenCalledTimes(2);
+  });
+
+  it('says why a request may not be sent', () => {
+    let terms: readonly string[] | typeof BLOCK_ALL_REQUESTS = ['warfarin'];
+    unregister.push(registerForbiddenTerms(() => terms));
+    expect(refusalFor('https://example.org/?q=1')).toBeNull();
+    expect(refusalFor('https://example.org/', { body: 'Warfarin' })).toBe('ERR_FORBIDDEN_TERM');
+    terms = BLOCK_ALL_REQUESTS;
+    expect(refusalFor('https://example.org/?q=1')).toBe('ERR_TERMS_UNKNOWN');
+  });
+
+  it('termsIn finds the listed names in a text as netFetch would', () => {
+    expect(termsIn('List every ingredient; avoid War-\nfarin.', ['ery', 'warfarin', 'every', ' '])).toEqual(['warfarin', 'every']);
   });
 
   it('refuses every request while a provider cannot know its terms, and resumes after', async () => {

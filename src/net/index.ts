@@ -7,5 +7,7 @@ export {
   type NetErrorCode,
   netFetch,
   type NetRequest,
+  refusalFor,
   registerForbiddenTerms,
+  termsIn,
 } from './netFetch';

@@ -260,6 +260,71 @@ describe('useMedications', () => {
   });
 });
 
+describe('web: two tabs share one stored list', () => {
+  /** Two tabs of the site: one localStorage, and a `storage` event in each tab for the other's writes. */
+  function twoTabs() {
+    const storage = memoryStorage();
+    const windows = [new EventTarget(), new EventTarget()] as const;
+    const [a, b] = windows.map((events) => createMedicationStore(openMedicationBackend(storage, events)));
+    if (a === undefined || b === undefined) throw new Error('two tabs expected');
+    /** What the browser does after a write in tab B: tell tab A. */
+    const announceToA = (key: string | null = STORAGE_KEY) => windows[0].dispatchEvent(Object.assign(new Event('storage'), { key }));
+    return { storage, a, b, announceToA };
+  }
+  const lisinopril = { displayName: 'lisinoprilxtab', rxcui: null, ingredients: [] };
+
+  it('a name saved in tab B is forbidden in tab A at once, before any storage event', async () => {
+    const { a, b } = twoTabs();
+    expect(a.list()).toEqual([]);
+    await b.add(lisinopril);
+    expect(containsForbiddenTerm('', { body: 'Do not take with lisinoprilxtab.' })).toBe(true);
+    expect(a.forbiddenTerms()).toContain('lisinoprilxtab');
+    await b.removeAll();
+  });
+
+  it("tab A's list is current for a screen reading it, and its subscribers hear of B's change from the event", async () => {
+    const { a, b, announceToA } = twoTabs();
+    const heard = jest.fn();
+    a.subscribe(heard);
+    await b.add(lisinopril);
+    announceToA();
+    expect(heard).toHaveBeenCalled();
+    expect(a.getSnapshot().medications.map((m) => m.displayName)).toEqual(['lisinoprilxtab']);
+    expect(a.list()).toHaveLength(1);
+    await b.removeAll();
+    announceToA(null); // clear() announces key null
+    expect(a.getSnapshot().medications).toEqual([]);
+  });
+
+  it('an event for another key does not reload', async () => {
+    const { a, storage, announceToA } = twoTabs();
+    const heard = jest.fn();
+    a.subscribe(heard);
+    storage.setItem('label-check.other', 'x');
+    announceToA('label-check.other');
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it("tab A adds after B without losing B's medication or listing its own twice", async () => {
+    const { a, b } = twoTabs();
+    await b.add(lisinopril);
+    await a.add(coumadin);
+    expect(a.list().map((m) => m.displayName)).toEqual(['lisinoprilxtab', coumadin.displayName]);
+    expect(b.list().map((m) => m.displayName)).toEqual(['lisinoprilxtab', coumadin.displayName]);
+    await a.removeAll();
+  });
+
+  it('a list made unreadable in another tab blocks every request here, and Remove all there lifts it', async () => {
+    const { a, b, storage } = twoTabs();
+    storage.setItem(STORAGE_KEY, '{"version":1,"medications":[{"displayName":"lisin');
+    await errorsLogged(() => expect(containsForbiddenTerm('https://example.org/?q=1')).toBe(true));
+    expect(a.getSnapshot().loadError).not.toBeNull();
+    await b.removeAll();
+    expect(containsForbiddenTerm('https://example.org/?q=1')).toBe(false);
+    expect(a.getSnapshot().loadError).toBeNull();
+  });
+});
+
 /** A fresh copy of the store module and src/net, so a store that blocks for good blocks only there. */
 function isolatedCore(): { core: typeof import('./storeCore'); net: typeof import('../net') } {
   let loaded: { core: typeof import('./storeCore'); net: typeof import('../net') } | null = null;

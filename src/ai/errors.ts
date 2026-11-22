@@ -6,8 +6,8 @@
 
 /**
  * The twin contract's codes (twins/ai.md), which are also modules/label-ai's, plus the adapter's
- * own: ERR_STATUS_FAILED / ERR_DOWNLOAD_FAILED (model management), ERR_PROMPT_REFUSED (privacy
- * guard), ERR_WRONG_TARGET (the SDK reported another inference source), ERR_FIREBASE_OFF (no
+ * own: ERR_STATUS_FAILED / ERR_DOWNLOAD_FAILED (model management), ERR_PROMPT_REFUSED and
+ * ERR_MEDS_UNREADABLE (privacy guard: a saved name in the prompt, or a saved list it can't read), ERR_WRONG_TARGET (the SDK reported another inference source), ERR_FIREBASE_OFF (no
  * Firebase project in this build, or App Check not installed).
  */
 export const AI_ERROR_CODES = [
@@ -18,6 +18,7 @@ export const AI_ERROR_CODES = [
   'ERR_STATUS_FAILED',
   'ERR_DOWNLOAD_FAILED',
   'ERR_PROMPT_REFUSED',
+  'ERR_MEDS_UNREADABLE',
   'ERR_WRONG_TARGET',
   'ERR_FIREBASE_OFF',
 ] as const;
@@ -32,6 +33,7 @@ const MESSAGES: Record<AiErrorCode, string> = {
   ERR_DOWNLOAD_FAILED: "The on-device model didn't finish downloading. Check your connection and try again.",
   ERR_PROMPT_REFUSED:
     'The label text includes a name from your medication list, which never leaves this phone, so it was not sent to the AI.',
+  ERR_MEDS_UNREADABLE: "Your saved medications can't be read on this phone right now, so nothing was sent to the AI.",
   ERR_WRONG_TARGET: 'The AI answered from somewhere other than where it was asked to run, so its answer was not used.',
   ERR_FIREBASE_OFF: "This copy of the app isn't connected to Google's AI service.",
 };

@@ -266,6 +266,53 @@ describe('label photo screen: taking and reading the photo', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  it('Cancel while the photo is read: back to the camera; the text is never read and the photo is still deleted', async () => {
+    const finish = holdRecognition();
+    await renderScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+    expect(await screen.findByText('Reading label…')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Take photo' })).toBeTruthy();
+
+    finish(LABEL);
+    await waitFor(() => expect(deleteAsync).toHaveBeenCalledWith(PHOTO, { idempotent: true }));
+    await extractionsDone();
+    expect(extractIngredients).not.toHaveBeenCalled();
+    expect(getCheckFlow().reading).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('Cancel while the label text is being extracted: the reading stops and its late answer never lands', async () => {
+    mockRecognizeText.mockResolvedValue({ text: LABEL, blocks: [] });
+    await renderScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+    await waitFor(() => expect(extractIngredients).toHaveBeenCalledTimes(1));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    await act(async () => {
+      await extractionsDone();
+      // Past the twin's on-device answer (300 ms): nothing it said may land.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    });
+    expect(screen.getByRole('button', { name: 'Take photo' })).toBeTruthy();
+    expect(getCheckFlow().reading).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('"Type ingredients instead" while reading: opens the type screen, and the reading never lands', async () => {
+    mockRecognizeText.mockResolvedValue({ text: LABEL, blocks: [] });
+    await renderScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+    await waitFor(() => expect(extractIngredients).toHaveBeenCalledTimes(1));
+    await fireEvent.press(screen.getByRole('button', { name: 'Type ingredients instead' }));
+    expect(mockReplace).toHaveBeenCalledWith('/check/type');
+    await act(async () => {
+      await extractionsDone();
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    });
+    expect(getCheckFlow().reading).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
   it('another screen in front when the reading lands: review is not pushed over it', async () => {
     const finish = holdRecognition();
     const view = await renderScreen();

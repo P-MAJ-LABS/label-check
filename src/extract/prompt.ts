@@ -42,8 +42,7 @@ function outermost(text: string, open: string, close: string): unknown {
 
 function asNames(value: unknown): string[] | null {
   if (!Array.isArray(value) || !value.every((item) => typeof item === 'string')) return null;
-  const names = value.map((item: string) => item.trim()).filter((item) => item !== '');
-  return names.length > 0 ? names : null;
+  return value.map((item: string) => item.trim()).filter((item) => item !== '');
 }
 
 /** `{"ingredients": [...]}`, or an object whose single key holds the list (`{"items": [...]}`). */
@@ -56,8 +55,9 @@ function fromObject(object: object): string[] | null {
 /**
  * The ingredient names in a model answer: `{"ingredients": [...]}`, a single-key wrapper around a
  * string list, or a bare string array, tolerating code fences and prose around it. Null when the
- * answer is unusable: not JSON, another shape, or no names at all (a label with text always names
- * something, so an empty list is a failure, never "no ingredients").
+ * answer is unusable: not JSON, or another shape. An empty list (or only blank names) is the shape
+ * asked for with no names in it: the model found no ingredients in the text, which the caller
+ * treats as a failed step with its own reason, never as "no ingredients" on the label.
  */
 export function parseIngredientAnswer(text: string): string[] | null {
   const body = unfenced(text);
