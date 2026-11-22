@@ -12,10 +12,10 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
     "lint": "eslint .",
     "test": "jest",
-    "structure": "node scripts/check-structure.mjs --root src --root plugins --entry src/app --typescript node_modules/typescript",
+    "structure": "node scripts/check-structure.mjs --root src --root modules --root plugins --entry src/app --entry modules/label-ai --typescript node_modules/typescript",
     "check:structure": "npm run structure -- --check",
-    "docs:map": "node scripts/codebase-map.mjs --root src --root plugins --entry src/app --typescript node_modules/typescript",
-    "deps": "node scripts/codebase-map.mjs --root src --root plugins --deps",
+    "docs:map": "node scripts/codebase-map.mjs --root src --root modules --root plugins --entry src/app --entry modules/label-ai --typescript node_modules/typescript",
+    "deps": "node scripts/codebase-map.mjs --root src --root modules --root plugins --deps",
     "refs": "node scripts/code-refs.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check": "npm run check:secrets && npm run typecheck && npm run lint && npm test && npm run check:structure"

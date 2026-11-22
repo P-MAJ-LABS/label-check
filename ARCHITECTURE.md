@@ -29,7 +29,7 @@ it names that are not listed here do not exist yet.
 
 ## Subsystem map
 
-Every module under `src/` has a row here or its own `AGENTS.md`; the build checks it.
+Every module under `src/` and `modules/` has a row here or its own `AGENTS.md`; the build checks it.
 
 | Capability | Owner (canonical code) | Notes |
 |---|---|---|
@@ -40,5 +40,6 @@ Every module under `src/` has a row here or its own `AGENTS.md`; the build check
 | Design tokens | `src/theme/` (entry `index.ts`) | Light default, dark per system. Every color, size and spacing comes from here. |
 | Shared UI | `src/ui/` (entry `index.ts`) | `Screen`, `Button`, `Banner`. Feature components (flag cards, badges) belong to the chunks that need them. |
 | Shared data model | `src/types.ts` | `StoredMedication`, `LexiconEntry`, `InteractionRule`, `RanOn`, `ExtractedIngredients`, `CheckRequest`, `CheckFlag`, `CheckResult`. |
+| On-device AI and text recognition, Android | `modules/label-ai/` (TS binding `index.ts`; Kotlin `LabelAiModule.kt`, `Contract.kt`, `TextReader.kt`) | Local Expo module `LabelAi`, autolinked from `modules/`. Firebase AI Logic (`firebase-ai` + `firebase-ai-ondevice`): `status`, `download` (progress events), `generate(target, …)` with `ranOn` read from `inferenceSource`, JSON output requested from the cloud when `responseJson`; on-device output capped at 512 tokens (`ON_DEVICE_MAX_OUTPUT_TOKENS`: extraction answers are short, and input and output share the model's token capacity). `recognizeText(uri)`: ML Kit Text Recognition v2, Latin, bundled model, on the phone; deletes nothing. Every rejection carries a coded error; `tests/label-ai-contract.test.ts` pins the Kotlin and TS strings together. One call per target; routing is the AI adapter's job (chunk 4) and wording the OCR adapter's (chunk 8). Never installs App Check. Only `*.native.ts` adapters import it. |
 | Android build pins | `plugins/` | `withKotlinGradlePlugin.js` (Kotlin 2.3.20 compiler), `withFirebaseBom.js` (Firebase BoM 35.2.0), applied by `app.config.ts`. |
 | Structure and coupling tests | `tests/` | Module seals and forbidden dependencies, platform SDK sides, routes, `.env.example`, build config. |

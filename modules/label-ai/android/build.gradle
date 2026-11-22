@@ -1,0 +1,36 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.labelcheck.labelai'
+version = '0.1.0'
+
+android {
+  namespace "app.labelcheck.labelai"
+  defaultConfig {
+    // firebase-ai-ondevice and ML Kit genai-prompt declare minSdkVersion 26 in their manifests.
+    minSdkVersion 26
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // The BoM is the one React Native Firebase is pinned to (plugins/withFirebaseBom.js, FIREBASE_BOM
+  // in app.config.ts), so the APK resolves exactly one firebase-ai / firebase-appcheck version.
+  // The combination is the one proven on a real phone in the owner's Pocket Builder.
+  implementation platform('com.google.firebase:firebase-bom:35.2.0')
+  implementation 'com.google.firebase:firebase-ai'                 // 18.2.0 via the BoM
+  // Beta-only and not in the BoM, so pinned directly. Needs the Kotlin 2.3 compiler pin
+  // (plugins/withKotlinGradlePlugin.js).
+  implementation 'com.google.firebase:firebase-ai-ondevice:16.0.0-beta08'
+  // ML Kit Text Recognition v2, Latin script, bundled model: the model ships inside the APK, so
+  // recognizeText runs on the phone, offline, with no model download through Play services.
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+  // Task.await() for the ML Kit call.
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2'
+  // No App Check dependency: React Native Firebase installs the App Check provider on the shared
+  // default FirebaseApp, and firebase-ai picks it up through the interop component.
+}
