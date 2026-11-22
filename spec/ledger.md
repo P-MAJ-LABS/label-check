@@ -49,7 +49,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 0 | foundation | foundation | green | 0 | ca6490a; check re-run by orchestrator; 8 gate probes failed as expected |
 | 1 | rule table | trunk | in-flight | 1 | |
 | 2 | medication lexicon | trunk | in-flight | 1 | eaab639 merged; skeptic: pill brands missing, must-have test absent; back to builder |
-| 5 | native module | trunk | in-flight | 1 | |
+| 5 | native module | trunk | in-flight | 1 | 90326ea merged (a928b01); debug APK built (x86_64, short path); skeptic running |
 | 3 | my medications | trunk | in-flight | 2 | started on lexicon API (stable) while chunk 2 data fix runs |
 | 4 | extraction + AI adapter | trunk | pending | 2 | |
 | 6 | check flow | leaf | pending | 3 | |
@@ -68,6 +68,8 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
   same-origin fetch + DOMParser. Raw section text is committed in data/sources/ for audit.
 
 - 2026-11-21 chunk 0: InteractionRule carries rxClassId (product.md rule-table section requires recording it). Twin mode makes no Firebase calls (ADR 0004). refs-hint hook not wired (not needed). @firebase/util postinstall left unapproved: app bundles and runs without it. .claude/launch.json "web-twin" committed for judging sessions.
+
+- 2026-11-22 deps: pinned react-native-reanimated 4.3.1 / react-native-worklets 0.8.3 (Expo SDK 56 versions); npm had resolved 4.8.0/0.14.0 which fail Android builds on RN 0.85. Windows local Gradle builds need a short path (260-char CMake limit); EAS builds unaffected.
 
 ## Parked for the owner
 
