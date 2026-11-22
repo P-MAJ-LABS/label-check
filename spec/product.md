@@ -83,6 +83,9 @@ Each item is checkable on the running app.
 ### Flow 3: Check a label by photo
 1. Home → "Scan label" → camera. 2. Take photo → "Reading label…" → extracted ingredient list with a
    where-it-ran badge. 3. Edit if needed → "Check". 4. Result screen (flows into done-list 6/7).
+   If the phone cannot read the label itself, the recognised text is shown first and goes to Google's cloud
+   only after the person taps "Send to Google's cloud" (a photo may hold a name, e.g. a pharmacy sticker);
+   they can instead use text search (no AI) or edit the text first.
 
 ### Flow 4: Check by barcode
 1. Home → "Scan barcode" (or type number). 2. "Looking up…" → product name + ingredients, badge "From NIH
