@@ -56,7 +56,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 10 | welcome, sources, settings | leaf | green | 3 | 7b25e3b + rework 60559c2 merged; no protected-screen mount before ack (test proven to fail on old layout); cloud-aware wording; save-failure notice |
 | 7 | barcode | leaf | in-flight | 4 | ea36771 merged; skeptic: privacy holds; UPC-E unexpanded, scanner live while unfocused, permission detour, no overall deadline; back to builder |
 | 8 | label photo | leaf | in-flight | 4 | 2b89b16 merged; skeptic: stale photo lands in newer check + auto-navigates, superseded treated as ok, permission dead-end (canAskAgain), no refresh after Settings; waits for chunk 9 dialog-pause API |
-| 9 | quick check | leaf | in-flight | 4 | a58905b merged; skeptic: privacy holds; permission dialog clears list, nav tests synthetic, back link may double-push; back to builder |
+| 9 | quick check | leaf | green | 4 | a58905b + rework 746c899 merged; privacy held under skeptic; whileSystemDialog pause; real-navigator tests mutation-checked; real tab-switch on web not yet observed (judge) |
 | 11 | privacy proof | trunk | pending | 5 | |
 
 ## Decisions (engineering, made by the orchestrator)
