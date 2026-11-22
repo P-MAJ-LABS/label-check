@@ -76,6 +76,9 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
   calcium/iron "within 4 hours", goldenseal "about 25 percent"). Orchestrator ruling meanwhile: quotes stay verbatim
   (ODS licence: unchanged), quoted and attributed; constitution 3 clarified to govern the app's own words. Owner may
   instead prefer dropping those rules or showing only the summary sentence.
+- Estradiol is in the VA:HS200 "birth control pills" expansion (St. John's wort, chamomile) because an oral
+  contraceptive contains it, so people on estradiol HRT also get that flag. Kept mechanically; owner or a
+  pharmacist decides whether to remove it by hand.
 - Rule-table gaps: NCCIH names no specific drug for turmeric, Asian ginseng, melatonin, probiotics (no rules).
   Class-only statements without a clean public class were skipped (niacin/antidiabetes, chamomile & valerian/sedatives,
   echinacea/immunosuppressants, vitamin E/chemotherapy, ashwagandha). The no-flag message says the list is incomplete.
