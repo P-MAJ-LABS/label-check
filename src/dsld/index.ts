@@ -3,7 +3,7 @@
  * twins/dsld.md). Sends the barcode digits only, through src/net. Backend by
  * `EXPO_PUBLIC_DSLD_MODE`: the public API (empty or `real`) or the fixtures (`twin`).
  */
-export { barcodeDigits, comparableDigits, dsldSearchText } from './barcode';
+export { barcodeDigits, comparableDigits, dsldSearchText, expandUpcE, lookupDigits, type Symbology } from './barcode';
 export { dsldMode, lookupBarcode } from './lookup';
 export { BarcodeScanner } from './scanner';
 export { type DsldErrorCode, DsldError, type DsldProduct, type LookupResult } from './types';

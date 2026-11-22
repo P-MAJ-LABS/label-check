@@ -14,7 +14,10 @@ export function dsldMode(): DsldMode {
   return 'real';
 }
 
-/** Looks a barcode up in NIH DSLD (twins/dsld.md). Rejects with a DsldError only. */
-export function lookupBarcode(upc: string): Promise<LookupResult> {
-  return dsldMode() === 'twin' ? twinLookup(upc) : realLookup(upc);
+/**
+ * Looks a barcode up in NIH DSLD (twins/dsld.md). Rejects with a DsldError only. `signal` stops a
+ * real lookup early (cancel, screen gone); the real lookup also stops itself after 30 s.
+ */
+export function lookupBarcode(upc: string, signal?: AbortSignal): Promise<LookupResult> {
+  return dsldMode() === 'twin' ? twinLookup(upc) : realLookup(upc, signal);
 }

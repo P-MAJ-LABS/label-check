@@ -3,7 +3,7 @@
  * v9 API (2026-11-21) and the variants twins/dsld.md describes.
  */
 import { BLOCK_ALL_REQUESTS, registerForbiddenTerms } from '../net';
-import { realLookup } from './real';
+import { LOOKUP_DEADLINE_MS, realLookup } from './real';
 import { DsldError } from './types';
 
 const fetchMock = jest.fn<Promise<Response>, [RequestInfo | URL, RequestInit?]>();
@@ -11,6 +11,8 @@ const fetchMock = jest.fn<Promise<Response>, [RequestInfo | URL, RequestInit?]>(
 beforeEach(() => {
   fetchMock.mockReset();
   jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock);
+  // Skipped labels are logged by design (code only); keep the test output readable.
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -105,6 +107,96 @@ describe('real DSLD lookup: live shape (hits without upcSku)', () => {
     );
     const result = await realLookup('669439857311');
     expect(result.found && result.ingredients).toEqual(['Vitamin K2', 'HPMC', 'Silica']);
+  });
+});
+
+describe('real DSLD lookup: UPC-E and EAN-8', () => {
+  it('searches an expanded UPC-E as its UPC-A phrase', async () => {
+    answer(json({ hits: [] }));
+    await realLookup('012345000065');
+    expect(requested()[0]).toContain('q=%220+12345+00006+5%22&');
+  });
+
+  it('sends an EAN-8 as bare digits (no UPC-A form) and accepts not found', async () => {
+    answer(json({ hits: [] }));
+    await expect(realLookup('96385074')).resolves.toEqual({ found: false });
+    expect(requested()[0]).toContain('q=96385074&');
+  });
+});
+
+describe('real DSLD lookup: label failures, deadline, cancel', () => {
+  const other = liveHit('277429', 'Other', ['Vitamin A']);
+  const codeOf = (promise: Promise<unknown>) =>
+    promise.then(
+      () => 'resolved',
+      (error: unknown) => (error instanceof DsldError ? error.code : 'not a DsldError'),
+    );
+
+  it('a label that answers 404 or 5xx skips its hit; the next hit can still match', async () => {
+    answer(json({ hits: [other, liveHit('9', 'Gone', []), WOODSTOCK_K2] }), json({}, 404), json({}, 503), json(liveLabel(216988, '6 69439 85731 1')));
+    const result = await realLookup('669439857311');
+    expect(result.found && result.dsldId).toBe('216988');
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it('a failed label among labels that answered is simply not found', async () => {
+    answer(json({ hits: [other, WOODSTOCK_K2] }), json({}, 503), json(liveLabel(216988, '0 12345 67890 5')));
+    await expect(realLookup('669439857311')).resolves.toEqual({ found: false });
+  });
+
+  it('fails only when every label failed', async () => {
+    answer(json({ hits: [other, WOODSTOCK_K2] }), json({}, 503), new Response('not json', { status: 200 }));
+    await expect(codeOf(realLookup('669439857311'))).resolves.toBe('ERR_BAD_RESPONSE');
+  });
+
+  /** fetch that never answers on its own and rejects when its request is aborted, as fetch does. */
+  function hangUntilAborted(): void {
+    fetchMock.mockImplementation(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        }),
+    );
+  }
+
+  it('the whole lookup stops at its 30 s deadline with ERR_NETWORK', async () => {
+    jest.useFakeTimers();
+    try {
+      hangUntilAborted();
+      const outcome = codeOf(realLookup('669439857311'));
+      await jest.advanceTimersByTimeAsync(LOOKUP_DEADLINE_MS - 1);
+      expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(false);
+      await jest.advanceTimersByTimeAsync(1);
+      await expect(outcome).resolves.toBe('ERR_NETWORK');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('the deadline is shared: time spent on the search counts against the labels', async () => {
+    jest.useFakeTimers();
+    try {
+      fetchMock.mockImplementationOnce(async () => {
+        await new Promise((resolve) => setTimeout(resolve, LOOKUP_DEADLINE_MS - 10));
+        return json({ hits: [WOODSTOCK_K2] });
+      });
+      hangUntilAborted();
+      const outcome = codeOf(realLookup('669439857311'));
+      await jest.advanceTimersByTimeAsync(LOOKUP_DEADLINE_MS);
+      await expect(outcome).resolves.toBe('ERR_NETWORK');
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("the caller's signal (cancel, screen gone) aborts the request in flight", async () => {
+    hangUntilAborted();
+    const controller = new AbortController();
+    const outcome = codeOf(realLookup('669439857311', controller.signal));
+    controller.abort();
+    await expect(outcome).resolves.toBe('ERR_NETWORK');
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
   });
 });
 

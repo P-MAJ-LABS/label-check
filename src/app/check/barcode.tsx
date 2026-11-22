@@ -17,6 +17,7 @@ import {
   NOT_FOUND,
   useBarcodeLookup,
 } from '../../dsld';
+import { whileSystemDialog } from '../../meds';
 import { useTheme } from '../../theme';
 import { Banner, Button, RanOnBadge, Screen } from '../../ui';
 
@@ -104,7 +105,7 @@ export default function ScanBarcodeRoute() {
   const looking = state.status === 'looking';
   return (
     <Screen title={TITLE}>
-      {looking ? null : <BarcodeScanner onScanned={lookUp} />}
+      {looking ? null : <BarcodeScanner onScanned={lookUp} aroundSystemDialog={whileSystemDialog} />}
       <Text style={muted}>Type the number printed under the barcode.</Text>
       <TextInput
         accessibilityLabel="Type the barcode number"
@@ -130,6 +131,7 @@ export default function ScanBarcodeRoute() {
       />
       {state.status === 'invalid' ? <Banner tone="notice" text={INVALID_NUMBER} /> : null}
       <Button label={looking ? 'Looking up…' : 'Look up'} onPress={() => lookUp(number)} disabled={looking} />
+      {looking ? <Button label="Cancel" variant="secondary" onPress={reset} /> : null}
     </Screen>
   );
 }

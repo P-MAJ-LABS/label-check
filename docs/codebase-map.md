@@ -14,8 +14,8 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 | `src/theme/` | 22 | 2 | S |  |
 | `src/ui/` | 13 | 10 | M |  |
 | `src/firebase/` | 9 | 11 | M |  |
+| `src/meds/` | 8 | 7 | M |  |
 | `src/check/` | 7 | 5 | S |  |
-| `src/meds/` | 7 | 7 | M |  |
 | `src/rules/` | 6 | 6 | M |  |
 | `src/net/` | 4 | 2 | S |  |
 | `src/ai/` | 3 | 7 | M |  |
@@ -36,8 +36,8 @@ Which modules each module imports from. A new entry here is a new coupling — r
 | `src/theme/` | — |
 | `src/ui/` | `src/meds/`, `src/rules/`, `src/theme/` |
 | `src/firebase/` | — |
-| `src/check/` | `src/extract/`, `src/meds/`, `src/rules/` |
 | `src/meds/` | `src/net/` |
+| `src/check/` | `src/extract/`, `src/meds/`, `src/rules/` |
 | `src/rules/` | — |
 | `src/net/` | — |
 | `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |

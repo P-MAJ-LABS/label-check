@@ -32,4 +32,3 @@ export class DsldError extends Error {
   }
 }
 
-export type LookupBarcode = (upc: string) => Promise<LookupResult>;
