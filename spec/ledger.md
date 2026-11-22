@@ -51,7 +51,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
 | 2 | medication lexicon | trunk | green | 1 | eaab639 + fix 65a5fbe merged; 11,194 entries incl. 212 pack brands; 31 must-haves enforced by build and tests (proven to fail) |
 | 5 | native module | trunk | green | 1 | 90326ea + rework 8d20f3d merged; skeptic findings fixed, 13 mutations caught; debug APK builds with no skipped tasks; judge: photo-label-android pending (chunk 8) |
 | 3 | my medications | trunk | green | 2 | e68ece5 + fix 93989a4 merged; skeptic findings fixed (fail closed incl. AI prompt guard, safe logs, 3-letter minimum, net skips scheme+host, dedupe); browser walk not re-run after fix (judge will) |
-| 4 | extraction + AI adapter | trunk | in-flight | 2 | d13acd9+f77e288 merged; skeptic: ungrounded model output can create flags, silent truncation, splitter misses, guard normalisation; back to builder |
+| 4 | extraction + AI adapter | trunk | green | 2 | d13acd9 + rework e40f919 merged; grounding, full-text vocabulary scan, normalised guard, no vocabulary in prompts; 385 tests |
 | 6 | check flow | leaf | in-flight | 3 | started while chunk 4 skeptic runs (API stable) |
 | 10 | welcome, sources, settings | leaf | in-flight | 3 | |
 | 7 | barcode | leaf | pending | 4 | |
@@ -78,6 +78,7 @@ Rejected: MedlinePlus herbs (licensed from TRC), Natural Medicines, DrugBank, su
   real runs happen in the main checkout.
 
 ## Parked for the owner
+- Injection text that literally prints a supplement name (e.g. "phylloquinone") still counts that name as on the label (grounded, and text search agrees). Erring toward an extra ask-your-pharmacist flag. The full-text scan also counts "magnesium" inside "magnesium stearate".
 - Doses/timing inside verbatim source quotes (omega-3 "3–6 g/day", vitamin B6 "200 mg/day", vitamin E "400 IU/day",
   calcium/iron "within 4 hours", goldenseal "about 25 percent"). Orchestrator ruling meanwhile: quotes stay verbatim
   (ODS licence: unchanged), quoted and attributed; constitution 3 clarified to govern the app's own words. Owner may
