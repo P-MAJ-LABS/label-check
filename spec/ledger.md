@@ -133,4 +133,10 @@ cinnamon (NCCIH).
   The debug APK lists SYSTEM_ALERT_WINDOW from Expo's debug-only manifest (not in release). Break-it agents
   (hostile, unlucky, auditor) and an emulator run of the real APK in flight.
 
+- 2026-11-22 break-it (hostile): CRITICAL web cross-tab staleness — a medication added in tab B is not forbidden in
+  tab A (prompt leaked to cloud in twin, flag missed). HIGH substring matching: "Ery" matches "every" in the fixed
+  system instruction → AI off with a false reason (also urea, RID, Alli, water, iron…). MEDIUM a saved "dsld"
+  blocks the fixed DSLD URL path. MEDIUM-LOW bidi override in typed/DSLD text spoofs "safe"; emoji echo. LOW
+  forward-nav RESET dev error; twin override only sticky after an AI call. → chunk 13 (break-it fixes).
+
 ## v2 list
