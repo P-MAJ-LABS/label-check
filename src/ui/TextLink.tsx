@@ -24,11 +24,12 @@ export function TextLink({ href, label, size = 'body', align = 'start', underlin
     <Link href={href} asChild>
       <Pressable
         accessibilityRole="link"
-        style={[
+        // Link's asChild slot refuses a style array: it must be one flat object.
+        style={StyleSheet.flatten([
           styles.target,
           { minHeight: theme.minTouch, paddingHorizontal: theme.space.xs },
           align === 'center' ? styles.center : styles.start,
-        ]}
+        ])}
       >
         <Text
           style={{
