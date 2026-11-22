@@ -16,10 +16,17 @@ export type ReadOutcome = { ok: true } | { ok: false; message: string } | { ok: 
 export const NOTHING_TO_READ = 'Type or paste the ingredients from the label first.';
 export const READ_FAILED = "The label couldn't be read. Try again, or check the text and try once more.";
 
-/** Reads label text into the check that is current now. On success the review screen has a list to show. */
-export async function readLabel(labelText: string, input: Exclude<CheckInput, 'barcode'>): Promise<ReadOutcome> {
+/**
+ * Reads label text into check `checkId`: by default the check that is current now; an input that
+ * captured the label earlier (a photo, read on the phone first) passes the id it took at capture, so
+ * a label from a check the person has since left is dropped. On success the review screen has a list.
+ */
+export async function readLabel(
+  labelText: string,
+  input: Exclude<CheckInput, 'barcode'>,
+  checkId: number = getCheckFlow().id,
+): Promise<ReadOutcome> {
   if (labelText.trim() === '') return { ok: false, message: NOTHING_TO_READ };
-  const checkId = getCheckFlow().id;
   try {
     const extraction = await extractIngredients(labelText);
     const kept = setReading({
