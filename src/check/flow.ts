@@ -7,6 +7,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
+import { quickCheckList } from '../meds';
 import type { CheckInput, RanOn, StoredMedication } from '../types';
 
 /**
@@ -63,8 +64,12 @@ export function useCheckFlow(): CheckFlow {
   return useSyncExternalStore(subscribe, getCheckFlow, getCheckFlow);
 }
 
-/** Starts a new check against `medications` (the saved list unless given), forgetting the last one. */
+/**
+ * Starts a new check against `medications` (the saved list unless given), forgetting the last one.
+ * A check against the saved list means quick check is over, so its list is cleared (done-list 9).
+ */
 export function startCheck(medications: MedicationSource = SAVED): void {
+  if (medications.kind === 'saved') quickCheckList().clear();
   set({ medications, reading: null });
 }
 

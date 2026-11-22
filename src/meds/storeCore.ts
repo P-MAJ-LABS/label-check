@@ -70,8 +70,8 @@ export function canSaveUnrecognised(name: string): boolean {
   return hasThreeLetters(name);
 }
 
-/** The saved medication `choice` repeats, if any. */
-function findDuplicate(saved: Iterable<StoredMedication>, choice: MedicationChoice): StoredMedication | undefined {
+/** The medication in `saved` that `choice` repeats, if any (also quick check's dedupe, `quick.ts`). */
+export function findDuplicate(saved: Iterable<StoredMedication>, choice: MedicationChoice): StoredMedication | undefined {
   const name = choice.displayName.trim().toLowerCase();
   for (const m of saved) {
     if (choice.rxcui !== null ? m.rxcui === choice.rxcui : m.rxcui === null && m.displayName.toLowerCase() === name) {

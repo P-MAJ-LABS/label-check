@@ -20,6 +20,9 @@ import { Button, DisclaimerFooter, FlagCard, RanOnBadge, Screen } from '../ui';
 
 type Checked = Extract<CheckOutcome, { kind: 'checked' }>;
 
+/** Shown when the check ran against quick check's list, so nobody reads it as their own (done-list 9). */
+const QUICK_LIST_CHECKED = 'Checked against the medications you entered for this quick check.';
+
 function textStyles(theme: Theme) {
   const body = { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
   return {
@@ -52,6 +55,7 @@ function CheckedBody({ outcome, theme }: { outcome: Checked; theme: Theme }) {
   );
   return (
     <>
+      {outcome.list === 'quick' ? <Text style={s.body}>{QUICK_LIST_CHECKED}</Text> : null}
       {result.flags.map((flag) => (
         <FlagCard key={`${flag.medicationId}:${flag.rule.id}`} flag={flag} />
       ))}
