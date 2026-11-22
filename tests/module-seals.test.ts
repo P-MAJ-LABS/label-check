@@ -35,6 +35,7 @@ const SEALS: Seal[] = [
   { dir: 'ai', publicEntries: ['index'] },
   { dir: 'extract', publicEntries: ['index'] },
   { dir: 'ingredients', publicEntries: ['index'] },
+  { dir: 'check', publicEntries: ['index'] },
 ];
 
 interface Boundary {
@@ -47,7 +48,7 @@ interface Boundary {
 
 const PURE_MATCHING = 'matching is pure code on the phone: no AI, no network (spec/architecture.md "Pipeline" step 3)';
 const MEDS_STAY = 'the medication list never reaches Firebase or an AI prompt (constitution 1)';
-const FEATURES = ['meds', 'rules', 'ai', 'extract', 'dsld', 'ocr', 'ui', 'app'];
+const FEATURES = ['meds', 'rules', 'ai', 'extract', 'check', 'dsld', 'ocr', 'ui', 'app'];
 
 const FORBIDDEN: Boundary[] = [
   ...['net', 'ai', 'firebase', 'dsld', 'ocr', 'extract'].map((to) => ({ from: 'rules', to, why: PURE_MATCHING })),
@@ -61,6 +62,11 @@ const FORBIDDEN: Boundary[] = [
     from: 'ai',
     to,
     why: 'the AI adapter sends label text only and never sees the medication list (constitution 1, 5)',
+  })),
+  ...['ai', 'net', 'firebase'].map((to) => ({
+    from: 'check',
+    to,
+    why: 'the check flow sends nothing itself: label text reaches AI only through src/extract (constitution 1, 5)',
   })),
   {
     from: 'extract',

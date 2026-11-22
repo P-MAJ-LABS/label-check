@@ -5,24 +5,25 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 12 modules · 1 with no importer · 70 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 8 names exported from more than one file.
+**Totals:** 13 modules · 0 with no importer · 79 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 8 names exported from more than one file.
 
 ## Modules
 
 | Module | Importers | Files | Size | Oversized |
 |---|--:|--:|:--:|--:|
-| `src/ui/` | 12 | 5 | S |  |
-| `src/theme/` | 9 | 2 | S |  |
+| `src/theme/` | 17 | 2 | S |  |
+| `src/ui/` | 12 | 9 | M |  |
 | `src/firebase/` | 8 | 11 | M |  |
+| `src/meds/` | 5 | 6 | M |  |
+| `src/rules/` | 5 | 6 | M |  |
+| `src/check/` | 4 | 5 | S |  |
 | `src/ai/` | 3 | 7 | M |  |
 | `src/ingredients/` | 3 | 2 | S |  |
-| `src/meds/` | 3 | 6 | M |  |
-| `src/rules/` | 3 | 6 | M |  |
 | `src/net/` | 2 | 2 | S |  |
 | `src/onboarding/` | 2 | 5 | S |  |
 | `modules/label-ai/` *(entrypoint)* | 1 | 4 | M |  |
+| `src/extract/` | 1 | 5 | S |  |
 | `src/app/` *(entrypoint)* | 0 | 12 | M |  |
-| `src/extract/` | 0 | 5 | S |  |
 
 ## Module dependencies
 
@@ -30,18 +31,19 @@ Which modules each module imports from. A new entry here is a new coupling — r
 
 | Module | Depends on |
 |---|---|
-| `src/ui/` | `src/meds/`, `src/theme/` |
 | `src/theme/` | — |
+| `src/ui/` | `src/meds/`, `src/rules/`, `src/theme/` |
 | `src/firebase/` | — |
-| `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |
-| `src/ingredients/` | — |
 | `src/meds/` | `src/net/` |
 | `src/rules/` | — |
+| `src/check/` | `src/extract/`, `src/meds/`, `src/rules/` |
+| `src/ai/` | `modules/label-ai/`, `src/firebase/`, `src/ingredients/`, `src/net/` |
+| `src/ingredients/` | — |
 | `src/net/` | — |
 | `src/onboarding/` | — |
 | `modules/label-ai/` | — |
-| `src/app/` | `src/ai/`, `src/firebase/`, `src/meds/`, `src/onboarding/`, `src/rules/`, `src/theme/`, `src/ui/` |
 | `src/extract/` | `src/ai/`, `src/firebase/`, `src/ingredients/`, `src/rules/` |
+| `src/app/` | `src/ai/`, `src/check/`, `src/firebase/`, `src/meds/`, `src/onboarding/`, `src/rules/`, `src/theme/`, `src/ui/` |
 
 ## Module cycles
 
@@ -51,7 +53,7 @@ None.
 
 ## No live importer
 
-- `src/extract/` — dead, or reached at runtime (then pass `--entry src/extract`)
+None.
 
 ## Oversized
 

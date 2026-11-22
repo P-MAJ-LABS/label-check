@@ -1,6 +1,61 @@
-import { Screen } from '../../ui';
+/**
+ * Check by typing (spec/product.md done-list 3, flow 5): paste or type a label's ingredients, then
+ * read them into a list (on the phone, in the cloud if allowed, or by text search) and review it.
+ */
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Text, TextInput } from 'react-native';
 
-// TODO(chunk 6): paste or type a label's ingredients, then extract (flow 5).
+import { readLabel } from '../../check';
+import { useTheme } from '../../theme';
+import { Banner, Button, Screen } from '../../ui';
+
 export default function TypeIngredientsRoute() {
-  return <Screen title="Type ingredients" />;
+  const theme = useTheme();
+  const router = useRouter();
+  const [text, setText] = useState('');
+  const [reading, setReading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const body = { color: theme.colors.text, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
+
+  const read = () => {
+    setMessage(null);
+    setReading(true);
+    readLabel(text, 'typed').then((outcome) => {
+      setReading(false);
+      if (outcome.ok) router.push('/check/review');
+      else setMessage(outcome.message);
+    });
+  };
+
+  return (
+    <Screen title="Type ingredients">
+      <Text style={[body, { color: theme.colors.textMuted }]}>
+        Type or paste the ingredients from the label, including &quot;Other ingredients&quot;.
+      </Text>
+      <TextInput
+        accessibilityLabel="Label ingredients"
+        placeholder="e.g. Vitamin K (as phytonadione) 120 mcg, Calcium 200 mg"
+        placeholderTextColor={theme.colors.textMuted}
+        multiline
+        textAlignVertical="top"
+        editable={!reading}
+        value={text}
+        onChangeText={setText}
+        style={[
+          body,
+          {
+            minHeight: theme.minTouch * 4,
+            padding: theme.space.m,
+            borderWidth: 1,
+            borderRadius: theme.radius.control,
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.background,
+          },
+        ]}
+      />
+      {message !== null ? <Banner tone="notice" text={message} /> : null}
+      <Button label={reading ? 'Reading label…' : 'Read ingredients'} onPress={read} disabled={reading} />
+    </Screen>
+  );
 }
