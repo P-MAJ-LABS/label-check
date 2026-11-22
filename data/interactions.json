@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-21.1",
+  "version": "2026-11-21.2",
   "retrieved": "2026-11-21",
   "rules": [
     {
@@ -1253,6 +1253,36 @@
       "publisher": "NCCIH"
     },
     {
+      "id": "st-johns-wort-birth-control-pills",
+      "supplement": "st. john's wort",
+      "supplementSynonyms": [
+        "st john's wort",
+        "saint john's wort",
+        "hypericum perforatum",
+        "hypericum"
+      ],
+      "drugIngredients": [
+        "desogestrel",
+        "dienogest",
+        "drospirenone",
+        "estetrol",
+        "estradiol",
+        "ethinyl estradiol",
+        "ethynodiol",
+        "levonorgestrel",
+        "norethindrone",
+        "norgestimate",
+        "norgestrel"
+      ],
+      "drugClassLabel": "Birth control pills",
+      "rxClassId": "VA:HS200",
+      "sourceQuote": "For example, St. John’s wort can weaken the effects of many medicines, including crucially important medicines such as: Birth control pills",
+      "sourceTitle": "St. John’s Wort: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/st-johns-wort",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
       "id": "st-johns-wort-cyclosporine",
       "supplement": "st. john's wort",
       "supplementSynonyms": [
@@ -1679,6 +1709,37 @@
       "sourceQuote": "Interactions between rhodiola and losartan (a drug used for high blood pressure) have been reported.",
       "sourceTitle": "Rhodiola: Usefulness and Safety",
       "sourceUrl": "https://www.nccih.nih.gov/health/rhodiola",
+      "retrieved": "2026-11-21",
+      "publisher": "NCCIH"
+    },
+    {
+      "id": "chamomile-birth-control-pills",
+      "supplement": "chamomile",
+      "supplementSynonyms": [
+        "german chamomile",
+        "roman chamomile",
+        "matricaria chamomilla",
+        "matricaria recutita",
+        "chamaemelum nobile"
+      ],
+      "drugIngredients": [
+        "desogestrel",
+        "dienogest",
+        "drospirenone",
+        "estetrol",
+        "estradiol",
+        "ethinyl estradiol",
+        "ethynodiol",
+        "levonorgestrel",
+        "norethindrone",
+        "norgestimate",
+        "norgestrel"
+      ],
+      "drugClassLabel": "birth control pills",
+      "rxClassId": "VA:HS200",
+      "sourceQuote": "Chamomile might have some of the same effects as estrogen. Preliminary studies suggest that taking chamomile along with birth control pills might decrease the effects of birth control pills.",
+      "sourceTitle": "Chamomile: Usefulness and Safety",
+      "sourceUrl": "https://www.nccih.nih.gov/health/chamomile",
       "retrieved": "2026-11-21",
       "publisher": "NCCIH"
     },
