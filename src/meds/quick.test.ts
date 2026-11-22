@@ -6,7 +6,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import { containsForbiddenTerm } from '../net';
 import type { MedicationChoice } from '../types';
-import { createQuickCheckList, type QuickCheckDeps, stillInQuickCheck } from './quick';
+import { createQuickCheckList, type QuickCheckDeps, RESUME_GRACE_MS, stillInQuickCheck, SYSTEM_DIALOG_CAP_MS } from './quick';
 
 // Any touch of on-phone storage fails the test: SQLite (the native pair) and localStorage (web).
 const mockOpenDatabase = jest.fn();
@@ -17,8 +17,17 @@ Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable
 const WARFARIN: MedicationChoice = { displayName: 'warfarin', rxcui: '11289', ingredients: ['warfarin'] };
 const LANOXIN: MedicationChoice = { displayName: 'Lanoxin (digoxin)', rxcui: '202472', ingredients: ['digoxin'] };
 
-function deps(overrides: Partial<QuickCheckDeps> = {}): QuickCheckDeps & { background: () => void; watching: () => boolean } {
+type TestDeps = QuickCheckDeps & {
+  /** The app goes to the background (or a dialog pauses it): AppState says so and the event fires. */
+  background: () => void;
+  /** The app is in the foreground again. */
+  foreground: () => void;
+  watching: () => boolean;
+};
+
+function deps(overrides: Partial<QuickCheckDeps> = {}): TestDeps {
   let onBackground: (() => void) | null = null;
+  let away = false;
   let n = 0;
   return {
     newId: () => `id-${++n}`,
@@ -29,7 +38,14 @@ function deps(overrides: Partial<QuickCheckDeps> = {}): QuickCheckDeps & { backg
         onBackground = null;
       };
     },
-    background: () => onBackground?.(),
+    isInBackground: () => away,
+    background: () => {
+      away = true;
+      onBackground?.();
+    },
+    foreground: () => {
+      away = false;
+    },
     watching: () => onBackground !== null,
     ...overrides,
   };
@@ -139,6 +155,99 @@ describe('quick-check list', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe('whileSystemDialog', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  /** A permission request the test settles by hand. */
+  function dialog() {
+    let settle: (granted: boolean) => void = () => {};
+    const promise = new Promise<boolean>((resolve) => {
+      settle = resolve;
+    });
+    return { request: () => promise, settle };
+  }
+
+  it('a dialog that pauses the app does not clear the list, and its result comes through', async () => {
+    const d = deps();
+    const list = createQuickCheckList(d);
+    list.add(WARFARIN);
+    const permission = dialog();
+    const result = list.whileSystemDialog(permission.request);
+    d.background(); // Android pauses the activity for the dialog
+    expect(list.list()).toHaveLength(1);
+    // The result arrives before AppState reports the app active again.
+    permission.settle(true);
+    await expect(result).resolves.toBe(true);
+    d.foreground();
+    jest.advanceTimersByTime(RESUME_GRACE_MS);
+    expect(list.list()).toHaveLength(1);
+    expect(sends('warfarin')).toBe(false);
+    list.clear();
+  });
+
+  it('a real trip to the background after the dialog settles clears the list', async () => {
+    const d = deps();
+    const list = createQuickCheckList(d);
+    list.add(WARFARIN);
+    const permission = dialog();
+    const result = list.whileSystemDialog(permission.request);
+    d.background();
+    permission.settle(false);
+    await result;
+    d.foreground();
+    jest.advanceTimersByTime(RESUME_GRACE_MS);
+    expect(list.list()).toHaveLength(1);
+
+    d.background();
+    expect(list.list()).toEqual([]);
+    expect(sends('warfarin')).toBe(true);
+  });
+
+  it('if the app is still away when the dialog ends (the person left from it), the list is cleared', async () => {
+    const d = deps();
+    const list = createQuickCheckList(d);
+    list.add(WARFARIN);
+    const permission = dialog();
+    const result = list.whileSystemDialog(permission.request);
+    d.background();
+    permission.settle(true);
+    await result;
+    expect(list.list()).toHaveLength(1);
+    jest.advanceTimersByTime(RESUME_GRACE_MS);
+    expect(list.list()).toEqual([]);
+  });
+
+  it('a dialog holds off clearing for at most the cap', async () => {
+    const d = deps();
+    const list = createQuickCheckList(d);
+    list.add(WARFARIN);
+    const permission = dialog();
+    const result = list.whileSystemDialog(permission.request);
+    d.background();
+    jest.advanceTimersByTime(SYSTEM_DIALOG_CAP_MS - 1);
+    expect(list.list()).toHaveLength(1);
+    jest.advanceTimersByTime(1 + RESUME_GRACE_MS);
+    expect(list.list()).toEqual([]);
+
+    // After the cap, a background trip clears even though the request is still pending.
+    list.add(WARFARIN);
+    d.background();
+    expect(list.list()).toEqual([]);
+    permission.settle(true);
+    await expect(result).resolves.toBe(true);
+  });
+
+  it('a dialog that fails still ends the pause', async () => {
+    const d = deps();
+    const list = createQuickCheckList(d);
+    list.add(WARFARIN);
+    await expect(list.whileSystemDialog(() => Promise.reject(new Error('no camera')))).rejects.toThrow('no camera');
+    d.background();
+    expect(list.list()).toEqual([]);
   });
 });
 

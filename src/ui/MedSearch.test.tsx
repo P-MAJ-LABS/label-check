@@ -61,4 +61,18 @@ describe('MedSearch', () => {
     await typeName('warf');
     expect(screen.queryByRole('button', { name: 'Save as not recognised' })).toBeNull();
   });
+
+  it('in quick check offers to use, not save, a name that is not in the list', async () => {
+    const onPick = jest.fn();
+    await render(<MedSearch onPick={onPick} unrecognised="use" />);
+    await typeName('zq');
+    expect(screen.getByText("Type at least 3 letters to use a name that isn't in the list.")).toBeTruthy();
+    await typeName('zzqx');
+    expect(
+      screen.getByText(`"zzqx" is not in Label Check's medication list. You can still use it for this check, but it can't be checked against the list.`),
+    ).toBeTruthy();
+    expect(screen.queryByText(/save/i)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Use it anyway' }));
+    expect(onPick).toHaveBeenCalledWith({ displayName: 'zzqx', rxcui: null, ingredients: [] });
+  });
 });

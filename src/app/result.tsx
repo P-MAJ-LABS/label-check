@@ -16,6 +16,7 @@ import {
   NOT_COMPLETE,
   notCheckedSentence,
   unrecognisedSentence,
+  useCheckFlow,
   useCheckOutcome,
 } from '../check';
 import { type Theme, useTheme } from '../theme';
@@ -109,7 +110,8 @@ function NotCheckedBody({ outcome, theme }: { outcome: Exclude<CheckOutcome, Che
           <Text style={s.body}>
             No medications were entered for this quick check, so there was nothing to check these ingredients against.
           </Text>
-          <TextLink href="/quick" label="Back to quick check" underline />
+          {/* Back to the quick-check screen already in the stack: a second one would clear the list when it closes. */}
+          <TextLink href="/quick" label="Back to quick check" underline dismissTo />
         </>
       );
   }
@@ -119,6 +121,7 @@ export default function ResultRoute() {
   const theme = useTheme();
   const router = useRouter();
   const outcome = useCheckOutcome();
+  const quick = useCheckFlow().medications.kind === 'quick';
   const reading = outcome.kind === 'nothing-read' ? null : outcome.reading;
   return (
     <Screen title="Result" footer={<DisclaimerFooter />}>
@@ -135,8 +138,13 @@ export default function ResultRoute() {
       ) : (
         <NotCheckedBody outcome={outcome} theme={theme} />
       )}
-      {/* Home starts the next check, which forgets this one. */}
-      <Button label="Check another label" variant="secondary" onPress={() => router.replace('/')} />
+      {/* Home starts the next check, which forgets this one. A quick check goes back to the quick-check
+          screen in the stack, keeping the customer's list for their next label (leaving it clears it). */}
+      <Button
+        label="Check another label"
+        variant="secondary"
+        onPress={() => (quick ? router.dismissTo('/quick') : router.replace('/'))}
+      />
     </Screen>
   );
 }

@@ -20,5 +20,6 @@ export {
   quickCheckList,
   stillInQuickCheck,
   useQuickCheckList,
+  whileSystemDialog,
 } from './quick';
 export { logMedsError } from './storeTypes';

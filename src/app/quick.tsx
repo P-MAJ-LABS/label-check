@@ -4,10 +4,11 @@
  * never their own saved one. The list is held in memory (src/meds `quickCheckList`), never saved.
  *
  * "Leaving" (the list is cleared): this screen unmounts (back to home), or anything other than a
- * check step is opened above it (home through the result's "Check another label", My medications,
- * Settings…), watched through the root stack's `state` event, which reaches this screen even while
- * it is covered. Going on to type/photo/barcode, review and the result, and back again, stays in
- * quick check and keeps the list. Backgrounding the app clears it too (in src/meds).
+ * check step is opened above it (home, My medications, Settings…), watched through the root
+ * stack's `state` event, which reaches this screen even while it is covered. Going on to
+ * type/photo/barcode, review and the result, and back again (the result's "Check another label"
+ * returns here for the same customer), stays in quick check and keeps the list. Backgrounding the
+ * app clears it too (in src/meds), except during a system dialog wrapped in `whileSystemDialog`.
  */
 import { type Href, useNavigation, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -73,7 +74,7 @@ export default function QuickRoute() {
           ))}
         </View>
       )}
-      <MedSearch onPick={add} />
+      <MedSearch onPick={add} unrecognised="use" />
 
       <Text accessibilityRole="header" style={text(theme, 'heading')}>
         Check a label
