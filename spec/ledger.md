@@ -6,7 +6,7 @@ The ledger, not the conversation, is the state of the build.
 ## Phase
 Phase 8 (finish gates) done. Sealed-suite judging: run 1 10/13 pass + panel 3-0 on both judgment scenarios;
 after fixes all 12 web-judgeable scenarios pass (run 3 at a0c386d: no-flags-never-safe pass 9).
-photo-label-android not-run on web (needs the emulator or the owner's phone). Phase 9 walkthrough pending.
+photo-label-android pass 8 on the emulator (run 4, 1948317). All 15 scenarios pass. Phase 9 walkthrough pending.
 All chunks 0-13c green on main; 758 tests; real build (web export + Android debug APK) passed; emulator run passed.
 
 ## Data source decision (2026-11-21, owner approved)
@@ -171,5 +171,7 @@ cinnamon (NCCIH).
   show "No interactions found in Label Check's list..." when no ingredient is recognised, alongside "nothing
   could be checked" and the not-safe line. Spec done-list 7 updated.
 - Run 3 (a0c386d): no-flags-never-safe pass 9, no gap.
+- Run 4 (1948317, debug APK on the emulator, twin mode): photo-label-android pass 8. Not shown: text read from a
+  real photographed label, and on-device AI on the photo route (the emulator has neither). Photo not kept anywhere.
 
 ## v2 list
