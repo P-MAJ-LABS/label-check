@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { medicationStore, useMedications } from '../meds';
+import { type AddResult, logMedsError, medicationStore, useMedications } from '../meds';
 import { type Theme, useTheme } from '../theme';
 import type { MedicationChoice, StoredMedication } from '../types';
 import { Banner, Button, MedSearch, Screen } from '../ui';
@@ -13,32 +13,49 @@ import { Banner, Button, MedSearch, Screen } from '../ui';
 const SAVE_FAILED = "That medication couldn't be saved on this phone. Try again.";
 const REMOVE_FAILED = "That couldn't be removed from this phone. Try again.";
 
-/** Runs a store write; on failure logs why (never the name) and shows the person `message`. */
-function writer(setError: (message: string | null) => void) {
-  return (write: Promise<unknown>, message: string) => {
-    setError(null);
-    write.catch((error: unknown) => {
-      console.error('[meds] write failed:', error instanceof Error ? error.message : error);
-      setError(message);
-    });
+/** What to tell the person after an add, or null when it was simply added. */
+function addMessage(result: AddResult): string | null {
+  if (result.status === 'duplicate') return `${result.medication.displayName} is already in your list.`;
+  if (result.status === 'too-short') return "Type at least 3 letters to save a name that isn't in the list.";
+  return null;
+}
+
+function unreadableMessage(count: number): string {
+  const what = count === 1 ? '1 saved medication' : `${count} saved medications`;
+  return `${what} couldn't be read and ${count === 1 ? "isn't" : "aren't"} shown. Remove all clears ${count === 1 ? 'it' : 'them'}; then add your medications again.`;
+}
+
+/** Runs a store write and shows `message(result)`; on failure logs a fixed line (never the name) and shows `failed`. */
+function writer(setMessage: (message: string | null) => void) {
+  return <T,>(write: Promise<T>, failed: string, message: (result: T) => string | null = () => null) => {
+    setMessage(null);
+    write.then(
+      (result) => setMessage(message(result)),
+      (error: unknown) => {
+        logMedsError('a medication list change could not be written', error);
+        setMessage(failed);
+      },
+    );
   };
 }
 
 export default function MedsRoute() {
   const theme = useTheme();
   const store = medicationStore();
-  const { medications, loadError } = useMedications(store);
+  const { medications, loadError, unreadable } = useMedications(store);
   const [adding, setAdding] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = writer(setError);
+  const [message, setMessage] = useState<string | null>(null);
+  const run = writer(setMessage);
 
-  const add = (choice: MedicationChoice) => run(store.add(choice), SAVE_FAILED);
+  const add = (choice: MedicationChoice) => run(store.add(choice), SAVE_FAILED, addMessage);
   const remove = (id: string) => run(store.remove(id), REMOVE_FAILED);
+  const anythingStored = medications.length > 0 || unreadable > 0 || loadError !== null;
 
   return (
     <Screen title="My medications">
       {loadError !== null ? <Banner tone="notice" text={loadError} /> : null}
-      {error !== null ? <Banner tone="notice" text={error} /> : null}
+      {unreadable > 0 ? <Banner tone="notice" text={unreadableMessage(unreadable)} /> : null}
+      {message !== null ? <Banner tone="notice" text={message} /> : null}
       <Text style={text(theme, 'muted')}>Kept on this phone only. Label checks look for interactions with these.</Text>
 
       {adding ? (
@@ -52,7 +69,7 @@ export default function MedsRoute() {
         <Button label="Add" onPress={() => setAdding(true)} />
       )}
 
-      {medications.length === 0 ? (
+      {medications.length === 0 && !anythingStored ? (
         <Text style={text(theme, 'muted')}>
           No medications saved yet. Add the medicines you take so label checks can compare against them.
         </Text>
@@ -61,7 +78,10 @@ export default function MedsRoute() {
           {medications.map((m) => (
             <MedRow key={m.id} medication={m} onRemove={() => remove(m.id)} />
           ))}
-          <RemoveAll count={medications.length} onConfirm={() => run(store.removeAll(), REMOVE_FAILED)} />
+          <RemoveAll
+            count={unreadable === 0 && loadError === null ? medications.length : null}
+            onConfirm={() => run(store.removeAll(), REMOVE_FAILED)}
+          />
         </View>
       )}
     </Screen>
@@ -110,8 +130,11 @@ function MedRow({ medication, onRemove }: { medication: StoredMedication; onRemo
   );
 }
 
-/** "Remove all", then a confirmation: Cancel keeps the list. */
-function RemoveAll({ count, onConfirm }: { count: number; onConfirm: () => void }) {
+/**
+ * "Remove all", then a confirmation: Cancel keeps the list. `count` is null when some saved records
+ * can't be read, so the number is unknown.
+ */
+function RemoveAll({ count, onConfirm }: { count: number | null; onConfirm: () => void }) {
   const theme = useTheme();
   const [confirming, setConfirming] = useState(false);
   if (!confirming) return <Button label="Remove all" variant="secondary" onPress={() => setConfirming(true)} />;
@@ -126,7 +149,7 @@ function RemoveAll({ count, onConfirm }: { count: number; onConfirm: () => void 
       }}
     >
       <Text style={text(theme, 'body')}>
-        {`Remove all ${count === 1 ? '1 medication' : `${count} medications`} from this phone? This can't be undone.`}
+        {`Remove ${count === null ? 'every saved medication' : count === 1 ? 'your 1 medication' : `all ${count} medications`} from this phone? This can't be undone.`}
       </Text>
       <Button
         label="Yes, remove all"

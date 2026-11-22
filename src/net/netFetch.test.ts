@@ -1,4 +1,4 @@
-import { NetError, netFetch, registerForbiddenTerms } from './index';
+import { BLOCK_ALL_REQUESTS, NetError, netFetch, registerForbiddenTerms } from './index';
 
 let sent: jest.SpiedFunction<typeof fetch>;
 let unregister: (() => void)[] = [];
@@ -85,6 +85,33 @@ describe('netFetch', () => {
     forbid('warfarin');
     const error = await refusal(netFetch('https://example.org/warfarin'));
     expect(error.message.toLowerCase()).not.toContain('warfarin');
+  });
+
+  it('does not search the scheme and host, so a short saved name cannot block a domain', async () => {
+    forbid('com', 'nih', 'https', 'ods');
+    await netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=0000000000017&size=5');
+    await netFetch('https://example.com:8443/label');
+    expect(sent).toHaveBeenCalledTimes(2);
+  });
+
+  it('still refuses those short names in the path, query, header or body', async () => {
+    forbid('com', 'nih');
+    await refusal(netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=nih'));
+    await refusal(netFetch('https://api.ods.od.nih.gov/com/label'));
+    await refusal(netFetch('https://api.ods.od.nih.gov/', { method: 'POST', body: '{"name":"NIH"}' }));
+    await refusal(netFetch('https://api.ods.od.nih.gov/', { headers: { 'x-note': 'com' } }));
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('refuses every request while a provider cannot know its terms, and resumes after', async () => {
+    let unreadable = true;
+    unregister.push(registerForbiddenTerms(() => (unreadable ? BLOCK_ALL_REQUESTS : [])));
+    const error = await refusal(netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=0000000000017'));
+    expect(error.code).toBe('ERR_TERMS_UNKNOWN');
+    expect(sent).not.toHaveBeenCalled();
+    unreadable = false;
+    await netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=0000000000017');
+    expect(sent).toHaveBeenCalledTimes(1);
   });
 
   it('still checks the raw text when the URL has a malformed escape', async () => {

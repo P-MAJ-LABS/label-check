@@ -43,6 +43,18 @@ describe('MedSearch', () => {
     expect(onPick).toHaveBeenCalledWith({ displayName: 'zzqx', rxcui: null, ingredients: [] });
   });
 
+  it('asks for at least 3 letters before offering to save an unrecognised name', async () => {
+    const onPick = jest.fn();
+    await render(<MedSearch onPick={onPick} />);
+    await typeName('zq');
+    expect(screen.getByText(/at least 3 letters/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save as not recognised' })).toBeNull();
+    await typeName('zq-9');
+    expect(screen.queryByRole('button', { name: 'Save as not recognised' })).toBeNull();
+    await typeName('zqx');
+    expect(screen.getByRole('button', { name: 'Save as not recognised' })).toBeTruthy();
+  });
+
   it('does not offer "not recognised" while there are suggestions or nothing typed', async () => {
     await render(<MedSearch onPick={jest.fn()} />);
     expect(screen.queryByRole('button', { name: 'Save as not recognised' })).toBeNull();

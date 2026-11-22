@@ -1,13 +1,17 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import { containsForbiddenTerm, NetError, netFetch } from '../net';
-import { openMedicationBackend } from './store.web';
-import { createMedicationStore, medicationTerms } from './storeCore';
+import { BLOCK_ALL_REQUESTS, containsForbiddenTerm, NetError, netFetch } from '../net';
+import type { StoredMedication } from '../types';
+import { openMedicationBackend, STORAGE_KEY, STORAGE_VERSION } from './store.web';
+import { type AddResult, createMedicationStore, medicationTerms } from './storeCore';
 import type { MedicationBackend } from './storeTypes';
 import { useMedications } from './index';
 
 // Jest resolves `./store` to the Android side, whose module would load the native SQLite binding.
 jest.mock('expo-sqlite', () => ({ openDatabaseSync: jest.fn() }));
+
+// Every store registers with src/net for the whole test run, so each forbidden-term test uses
+// names of its own, and a test that blocks all requests lifts the block before it ends.
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>();
@@ -27,6 +31,28 @@ function memoryStorage(): Storage {
   };
 }
 
+function storageWith(records: unknown[]): Storage {
+  const storage = memoryStorage();
+  storage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, medications: records }));
+  return storage;
+}
+
+function added(result: AddResult): StoredMedication {
+  if (result.status !== 'added') throw new Error(`expected added, got ${result.status}`);
+  return result.medication;
+}
+
+/** Captures console.error lines for the duration of `run`. */
+async function errorsLogged(run: () => unknown): Promise<string[]> {
+  const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  try {
+    await run();
+    return spy.mock.calls.map((args) => args.map(String).join(' '));
+  } finally {
+    spy.mockRestore();
+  }
+}
+
 const NOW = new Date('2026-11-21T10:00:00.000Z');
 const coumadin = { displayName: 'Coumadin (warfarin)', rxcui: '202421', ingredients: ['warfarin'] };
 const lanoxin = { displayName: 'Lanoxin (digoxin)', rxcui: '151', ingredients: ['digoxin'] };
@@ -34,7 +60,7 @@ const lanoxin = { displayName: 'Lanoxin (digoxin)', rxcui: '151', ingredients: [
 describe('medication store', () => {
   it('adds under a generated id, never the name, and lists in the order added', async () => {
     const store = createMedicationStore(openMedicationBackend(memoryStorage()), () => NOW);
-    const saved = await store.add(coumadin);
+    const saved = added(await store.add(coumadin));
     await store.add({ displayName: '  qqwip ', rxcui: null, ingredients: [] });
     expect(saved).toEqual({ ...coumadin, id: expect.stringMatching(/^[0-9a-f-]{36}$/), addedAt: NOW.toISOString() });
     expect(store.list().map((m) => m.displayName)).toEqual(['Coumadin (warfarin)', 'qqwip']);
@@ -48,7 +74,7 @@ describe('medication store', () => {
 
   it('removes one, and removes all', async () => {
     const store = createMedicationStore(openMedicationBackend(memoryStorage()));
-    const a = await store.add(coumadin);
+    const a = added(await store.add(coumadin));
     await store.add(lanoxin);
     await store.remove(a.id);
     expect(store.list()).toMatchObject([lanoxin]);
@@ -56,25 +82,35 @@ describe('medication store', () => {
     expect(store.list()).toEqual([]);
   });
 
+  it('does not add a duplicate: same RxNorm concept, or the same unrecognised name in any case', async () => {
+    const store = createMedicationStore(openMedicationBackend(memoryStorage()));
+    const first = added(await store.add(lanoxin));
+    expect(await store.add({ ...lanoxin })).toEqual({ status: 'duplicate', medication: first });
+    const unknown = added(await store.add({ displayName: 'Zzqx', rxcui: null, ingredients: [] }));
+    expect(await store.add({ displayName: ' zZQX ', rxcui: null, ingredients: [] })).toEqual({
+      status: 'duplicate',
+      medication: unknown,
+    });
+    expect(store.list()).toHaveLength(2);
+  });
+
+  it('refuses an unrecognised name with fewer than 3 letters, but not a short lexicon entry', async () => {
+    const store = createMedicationStore(openMedicationBackend(memoryStorage()));
+    expect(await store.add({ displayName: 'co', rxcui: null, ingredients: [] })).toEqual({ status: 'too-short' });
+    expect(await store.add({ displayName: 'a1-2', rxcui: null, ingredients: [] })).toEqual({ status: 'too-short' });
+    expect((await store.add({ displayName: 'Jx', rxcui: '9', ingredients: ['jx'] })).status).toBe('added');
+    expect(store.list()).toHaveLength(1);
+  });
+
   it('tells subscribers about every change', async () => {
     const store = createMedicationStore(openMedicationBackend(memoryStorage()));
     const listener = jest.fn();
     const unsubscribe = store.subscribe(listener);
-    const a = await store.add(coumadin);
+    const a = added(await store.add(coumadin));
     await store.remove(a.id);
     unsubscribe();
     await store.add(lanoxin);
     expect(listener).toHaveBeenCalledTimes(2);
-  });
-
-  it('reports a list it cannot read as a sentence, without crashing', () => {
-    const storage = memoryStorage();
-    storage.setItem('label-check.medications', '{not json');
-    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    const store = createMedicationStore(openMedicationBackend(storage));
-    expect(store.getSnapshot()).toEqual({ medications: [], loadError: expect.stringMatching(/can't be read/) });
-    expect(error).toHaveBeenCalled();
-    error.mockRestore();
   });
 
   it('does not keep a medication whose write failed', async () => {
@@ -88,6 +124,86 @@ describe('medication store', () => {
   });
 });
 
+describe('a record that cannot be read', () => {
+  const good = { id: 'g1', displayName: 'qqgoodmed', rxcui: '7', ingredients: ['qqgoodmed'], addedAt: 'x' };
+  const bad = { id: 'b1', displayName: 'Qqbadname (qqbadingr)', rxcui: '8', ingredients: 'qqbadingr', addedAt: 'x' };
+
+  it('is skipped and counted; the rest still load', async () => {
+    const logged = await errorsLogged(() => {
+      const store = createMedicationStore(openMedicationBackend(storageWith([good, bad])));
+      expect(store.getSnapshot()).toEqual({ medications: [good], loadError: null, unreadable: 1 });
+    });
+    expect(logged).toEqual(['[meds] 1 saved medication record(s) could not be read']);
+  });
+
+  it('keeps its names forbidden next to the readable ones', async () => {
+    await errorsLogged(() => createMedicationStore(openMedicationBackend(storageWith([good, bad]))));
+    for (const term of ['qqgoodmed', 'Qqbadname', 'qqbadingr']) {
+      expect(containsForbiddenTerm(`https://api.example/?q=${term}`)).toBe(true);
+    }
+    // Its id and rxcui are not names, and are not forbidden.
+    expect(containsForbiddenTerm('https://api.example/?q=b1&n=8')).toBe(false);
+  });
+
+  it('survives an add and a remove of other records, and Remove all clears it', async () => {
+    const storage = storageWith([bad]);
+    let store = createMedicationStore(openMedicationBackend(memoryStorage()));
+    await errorsLogged(() => {
+      store = createMedicationStore(openMedicationBackend(storage));
+    });
+    const m = added(await store.add({ displayName: 'qqother', rxcui: null, ingredients: [] }));
+    await store.remove(m.id);
+    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '').medications).toEqual([bad]);
+    await store.removeAll();
+    expect(store.getSnapshot().unreadable).toBe(0);
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('storage that cannot be read at all fails closed', () => {
+  it('blocks every request, says so, and logs no stored text', async () => {
+    const storage = memoryStorage();
+    storage.setItem(STORAGE_KEY, '"Qqlisinopril'); // JSON.parse quotes this text in its error message
+    let store = createMedicationStore(openMedicationBackend(memoryStorage()));
+    const logged = await errorsLogged(() => {
+      store = createMedicationStore(openMedicationBackend(storage));
+    });
+    expect(logged).toEqual(['[meds] the saved medication list could not be read; blocking every request (SyntaxError)']);
+    expect(logged.join(' ').toLowerCase()).not.toContain('lisinopril');
+    expect(store.getSnapshot()).toMatchObject({ medications: [], loadError: expect.stringMatching(/isn't sending anything/) });
+    expect(store.forbiddenTerms()).toBe(BLOCK_ALL_REQUESTS);
+    const blocked = netFetch('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=0000000000017');
+    await expect(blocked).rejects.toMatchObject({ code: 'ERR_TERMS_UNKNOWN' });
+
+    await store.removeAll();
+    expect(store.getSnapshot()).toMatchObject({ loadError: null, unreadable: 0 });
+    expect(store.forbiddenTerms()).toEqual([]);
+  });
+
+  it('blocks every request when the storage cannot even be opened', async () => {
+    const broken: MedicationBackend = {
+      loadAll: () => {
+        throw new Error('no database');
+      },
+      insert: () => Promise.reject(new Error('no database')),
+      remove: () => Promise.reject(new Error('no database')),
+      // Clearing succeeds here, so the test can lift the block it causes.
+      removeAll: () => Promise.resolve(),
+      newId: () => 'unused',
+    };
+    let store = createMedicationStore(openMedicationBackend(memoryStorage()));
+    const logged = await errorsLogged(() => {
+      store = createMedicationStore(broken);
+    });
+    expect(logged).toEqual(['[meds] the saved medication list could not be read; blocking every request (Error)']);
+    expect(store.forbiddenTerms()).toBe(BLOCK_ALL_REQUESTS);
+    expect(containsForbiddenTerm('https://api.example/')).toBe(true);
+    await expect(store.add(lanoxin)).rejects.toThrow('no database');
+    await store.removeAll();
+    expect(containsForbiddenTerm('https://api.example/')).toBe(false);
+  });
+});
+
 describe('saved names are forbidden network terms (constitution 1)', () => {
   it('derives the name shown, the brand alone and each ingredient', () => {
     const terms = medicationTerms([{ ...coumadin, id: 'x', addedAt: '' }, { ...lanoxin, id: 'y', addedAt: '' }]);
@@ -95,12 +211,11 @@ describe('saved names are forbidden network terms (constitution 1)', () => {
   });
 
   it('forbids a name from the moment it is added until it is removed', async () => {
-    // Every store registers with src/net for the whole test run, so each test uses names of its own.
     const brand = { displayName: 'Qlanox (qdigox)', rxcui: '1', ingredients: ['qdigox'] };
     const store = createMedicationStore(openMedicationBackend(memoryStorage()));
     const url = 'https://api.example/search?q=Qlanox';
     expect(containsForbiddenTerm(url)).toBe(false);
-    const saved = await store.add(brand);
+    const saved = added(await store.add(brand));
     expect(containsForbiddenTerm(url)).toBe(true);
     expect(containsForbiddenTerm('https://api.example/', { body: '{"i":"QDIGOX"}' })).toBe(true);
     await expect(netFetch(url)).rejects.toBeInstanceOf(NetError);

@@ -5,7 +5,7 @@ This file owns the facts that drift. ARCHITECTURE.md owns the meaning.
 
 **Definitions** — *Importers*: distinct non-test files outside the module that import it (static or dynamic). *Size*: S <250 · M <1k · L <3k · XL ≥3k non-test code lines (comments and blank lines are free). *Oversized*: non-test files over 400 code lines, and functions (`file#function`) over 100 of their own.
 
-**Totals:** 12 modules · 1 with no importer · 65 non-test source files · 3 loose files at the source root · 0 oversized · 1 nearing the size cap · 0 names declared in more than one root · 7 names exported from more than one file.
+**Totals:** 12 modules · 1 with no importer · 65 non-test source files · 3 loose files at the source root · 0 oversized · 0 nearing the size cap · 0 names declared in more than one root · 7 names exported from more than one file.
 
 ## Modules
 
@@ -63,7 +63,7 @@ None.
 
 In the warning band (a file over 320 code lines, a function over 60), largest first. Before adding to one, find the job that grew and move it to a module named after that job; comments are free, so never cut them to fit.
 
-- `src/ui/MedSearch.tsx#MedSearch` — 60+ own code lines (cap 100)
+None.
 
 ## Declared in more than one root
 
