@@ -79,17 +79,17 @@ describe('SQLite medication backend', () => {
     const backend = openMedicationBackend(memoryDb());
     await backend.insert(unknown);
     await backend.insert(warfarin);
-    expect(backend.loadAll()).toEqual([warfarin, unknown]);
+    expect(backend.loadAll().medications).toEqual([warfarin, unknown]);
     await backend.remove('a1');
-    expect(backend.loadAll()).toEqual([unknown]);
+    expect(backend.loadAll().medications).toEqual([unknown]);
     await backend.removeAll();
-    expect(backend.loadAll()).toEqual([]);
+    expect(backend.loadAll().medications).toEqual([]);
   });
 
   it('keeps the list when the database is opened again (an app restart)', async () => {
     const sqlite = new DatabaseSync(':memory:');
     await openMedicationBackend(memoryDb(sqlite)).insert(warfarin);
-    expect(openMedicationBackend(memoryDb(sqlite)).loadAll()).toEqual([warfarin]);
+    expect(openMedicationBackend(memoryDb(sqlite)).loadAll().medications).toEqual([warfarin]);
   });
 
   it('generates distinct UUID v4 ids', () => {
@@ -99,11 +99,17 @@ describe('SQLite medication backend', () => {
     for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 
-  it('refuses a corrupt row without putting its name in the error', () => {
+  it('skips and counts corrupt rows, keeps the good ones, and salvages their names', async () => {
     const db = memoryDb();
     const backend = openMedicationBackend(db);
-    db.sqlite.prepare('INSERT INTO medications VALUES (?, ?, ?, ?, ?)').run('c3', 'secretdrug', null, '"not a list"', 'x');
-    expect(() => backend.loadAll()).toThrow('Stored medication c3 is malformed');
-    expect(() => backend.loadAll()).not.toThrow(/secretdrug/);
+    await backend.insert(warfarin);
+    const insert = db.sqlite.prepare('INSERT INTO medications VALUES (?, ?, ?, ?, ?)');
+    insert.run('c3', 'secretdrug', null, '"not a list"', 'x'); // valid JSON, wrong shape
+    insert.run('c4', 'Otherdrug', '55', '["Lisinopril', 'y'); // invalid JSON
+    const loaded = backend.loadAll();
+    expect(loaded.medications).toEqual([warfarin]);
+    expect(loaded.unreadable).toBe(2);
+    expect(loaded.unreadableTerms).toEqual(expect.arrayContaining(['secretdrug', 'Otherdrug', 'Lisinopril']));
+    expect(loaded.unreadableTerms).not.toContain('55');
   });
 });

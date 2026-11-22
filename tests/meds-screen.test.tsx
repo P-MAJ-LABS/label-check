@@ -61,6 +61,10 @@ describe('My medications screen', () => {
     expect(medicationStore().list().map((m) => m.displayName)).toEqual(['warfarin', 'Lanoxin (digoxin)', 'zzqx']);
     expect(screen.getAllByText(/Not recognised — can't be checked/)).toHaveLength(1);
 
+    await addByTyping('Lanox', 'Lanoxin (digoxin)');
+    expect(screen.getByText('Lanoxin (digoxin) is already in your list.')).toBeTruthy();
+    expect(medicationStore().list()).toHaveLength(3);
+
     await fireEvent.press(screen.getByRole('button', { name: 'Remove warfarin' }));
     expect(screen.queryByText('warfarin')).toBeNull();
 

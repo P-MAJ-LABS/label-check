@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { type LexiconSuggestion, searchLexicon } from '../meds';
+import { canSaveUnrecognised, type LexiconSuggestion, searchLexicon } from '../meds';
 import { useTheme } from '../theme';
 import type { MedicationChoice } from '../types';
 import { Button } from './Button';
@@ -95,17 +95,25 @@ export function MedSearch({ onPick, autoFocus = false }: Props) {
         </Pressable>
       ))}
       {settled !== '' && suggestions.length === 0 ? (
-        <View style={{ gap: theme.space.s }}>
-          <Text style={[body, { color: theme.colors.textMuted }]}>
-            {`"${settled}" is not in Label Check's medication list. You can still save it, but it can't be checked.`}
-          </Text>
-          <Button
-            label="Save as not recognised"
-            variant="secondary"
-            onPress={() => pick({ displayName: settled, rxcui: null, ingredients: [] })}
-          />
-        </View>
+        <NotRecognised name={settled} onSave={() => pick({ displayName: settled, rxcui: null, ingredients: [] })} />
       ) : null}
+    </View>
+  );
+}
+
+/** Offered when nothing matches: save the typed name as not recognised, if it has at least 3 letters. */
+function NotRecognised({ name, onSave }: { name: string; onSave: () => void }) {
+  const theme = useTheme();
+  const muted = { color: theme.colors.textMuted, fontSize: theme.type.body.size, lineHeight: theme.type.body.lineHeight };
+  if (!canSaveUnrecognised(name)) {
+    return <Text style={muted}>Type at least 3 letters to save a name that isn&apos;t in the list.</Text>;
+  }
+  return (
+    <View style={{ gap: theme.space.s }}>
+      <Text style={muted}>
+        {`"${name}" is not in Label Check's medication list. You can still save it, but it can't be checked.`}
+      </Text>
+      <Button label="Save as not recognised" variant="secondary" onPress={onSave} />
     </View>
   );
 }

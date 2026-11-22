@@ -6,7 +6,7 @@
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 import type { StoredMedication } from '../types';
-import { type MedicationBackend, parseMedication, uuidV4FromBytes } from './storeTypes';
+import { type MedicationBackend, parseMedication, readRecords, uuidV4FromBytes } from './storeTypes';
 
 export const DATABASE_NAME = 'label-check.db';
 
@@ -76,7 +76,10 @@ export function migrate(db: MedicationDb): void {
   });
 }
 
-function fromRow(row: SqlRow): StoredMedication {
+/** A `medications` row as a StoredMedication; throws (the caller counts it as unreadable) when it is not one. */
+function fromRow(value: unknown): StoredMedication {
+  if (typeof value !== 'object' || value === null) throw new Error('Medication row is not an object');
+  const row: SqlRow = { ...value };
   const ingredients: unknown = typeof row.ingredients === 'string' ? JSON.parse(row.ingredients) : null;
   return parseMedication({
     id: row.id,
@@ -91,7 +94,7 @@ function fromRow(row: SqlRow): StoredMedication {
 export function openMedicationBackend(db: MedicationDb = expoMedicationDb()): MedicationBackend {
   migrate(db);
   return {
-    loadAll: () => db.all('SELECT * FROM medications ORDER BY added_at, rowid').map(fromRow),
+    loadAll: () => readRecords(db.all('SELECT * FROM medications ORDER BY added_at, rowid'), fromRow),
     insert: (m) =>
       db.run('INSERT INTO medications (id, display_name, rxcui, ingredients, added_at) VALUES (?, ?, ?, ?, ?)', [
         m.id,

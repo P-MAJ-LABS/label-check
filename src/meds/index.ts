@@ -6,9 +6,12 @@
  */
 export { DEFAULT_SUGGESTION_LIMIT, lexiconLabel, type LexiconSuggestion, searchLexicon } from './lexicon';
 export {
+  type AddResult,
+  canSaveUnrecognised,
   medicationStore,
   type MedicationsSnapshot,
   type MedicationStore,
   medicationTerms,
   useMedications,
 } from './storeCore';
+export { logMedsError } from './storeTypes';

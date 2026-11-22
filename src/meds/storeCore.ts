@@ -6,34 +6,52 @@
  * Constitution 1: from the moment the store opens, every saved medication's name, brand name and
  * ingredients are forbidden network terms (src/net refuses any request containing one). A new
  * medication's terms are registered before it is written; a removed one's are dropped only after
- * the removal is written. Errors and logs never contain a medication name.
+ * the removal is written. A record that can't be read keeps its names forbidden; storage that
+ * can't be read at all blocks every request (fail closed) until "Remove all" succeeds. Errors and
+ * logs never contain a medication name.
  */
 import { useSyncExternalStore } from 'react';
 
-import { registerForbiddenTerms } from '../net';
+import { BLOCK_ALL_REQUESTS, registerForbiddenTerms } from '../net';
 import type { MedicationChoice, StoredMedication } from '../types';
 import { openMedicationBackend } from './store';
-import type { MedicationBackend } from './storeTypes';
+import { hasThreeLetters, type LoadResult, logMedsError, type MedicationBackend } from './storeTypes';
 
-/** What screens read. `loadError` is a sentence for the person when the saved list could not be read. */
+/** What screens read. */
 export type MedicationsSnapshot = {
   medications: readonly StoredMedication[];
+  /** A sentence for the person when the saved list could not be read at all (nothing is sent meanwhile). */
   loadError: string | null;
+  /** How many saved records could not be read; they are not listed, and "Remove all" clears them. */
+  unreadable: number;
 };
+
+/**
+ * What `add` did. `duplicate`: already saved (same RxNorm concept, or for a name not in the list
+ * the same name ignoring case), nothing written. `too-short`: a name not in the list needs at
+ * least 3 letters (a shorter one would be refused in too many requests to be useful).
+ */
+export type AddResult =
+  | { status: 'added'; medication: StoredMedication }
+  | { status: 'duplicate'; medication: StoredMedication }
+  | { status: 'too-short' };
 
 export type MedicationStore = {
   getSnapshot(): MedicationsSnapshot;
   subscribe(listener: () => void): () => void;
   list(): readonly StoredMedication[];
-  /** Saves a new medication under a generated id and returns it. Rejects when it could not be saved. */
-  add(choice: MedicationChoice): Promise<StoredMedication>;
+  /** Saves a new medication under a generated id. Rejects when it could not be written. */
+  add(choice: MedicationChoice): Promise<AddResult>;
   remove(id: string): Promise<void>;
+  /** Clears every saved record, readable or not, and lifts a fail-closed block. */
   removeAll(): Promise<void>;
-  /** The names no request may carry while this list is stored. */
-  forbiddenTerms(): string[];
+  /** What no request may carry while this list is stored: the terms, or a block on every request. */
+  forbiddenTerms(): readonly string[] | typeof BLOCK_ALL_REQUESTS;
 };
 
-const LOAD_ERROR = "Your saved medications can't be read on this phone right now. Close the app and open it again.";
+const LOAD_ERROR =
+  "Your saved medications can't be read on this phone right now, so Label Check isn't sending anything over the " +
+  'network. Close the app and open it again. If this keeps happening, use Remove all and add them again.';
 
 /** A brand label "Lanoxin (digoxin)" → "Lanoxin"; any other name unchanged. */
 function brandOf(displayName: string): string {
@@ -47,28 +65,78 @@ export function medicationTerms(medications: readonly StoredMedication[]): strin
   return [...new Set(terms.map((t) => t.trim()).filter((t) => t !== ''))];
 }
 
+/** True when a name not in the lexicon is long enough to keep (and to forbid without blocking everything). */
+export function canSaveUnrecognised(name: string): boolean {
+  return hasThreeLetters(name);
+}
+
+/** The saved medication `choice` repeats, if any. */
+function findDuplicate(saved: Iterable<StoredMedication>, choice: MedicationChoice): StoredMedication | undefined {
+  const name = choice.displayName.trim().toLowerCase();
+  for (const m of saved) {
+    if (choice.rxcui !== null ? m.rxcui === choice.rxcui : m.rxcui === null && m.displayName.toLowerCase() === name) {
+      return m;
+    }
+  }
+  return undefined;
+}
+
+function load(backend: MedicationBackend): { result: LoadResult; blocked: boolean } {
+  try {
+    const result = backend.loadAll();
+    if (result.unreadable > 0) logMedsError(`${result.unreadable} saved medication record(s) could not be read`);
+    return { result, blocked: false };
+  } catch (error) {
+    logMedsError('the saved medication list could not be read; blocking every request', error);
+    return { result: { medications: [], unreadable: 0, unreadableTerms: [] }, blocked: true };
+  }
+}
+
 /**
  * A store over `backend`, already registered with src/net. `now` is the clock for `addedAt`.
  * Loading reads the backend synchronously, so the names are forbidden before this returns.
  */
 export function createMedicationStore(backend: MedicationBackend, now: () => Date = () => new Date()): MedicationStore {
-  let snapshot: MedicationsSnapshot;
-  try {
-    snapshot = { medications: backend.loadAll(), loadError: null };
-  } catch (error) {
-    console.error('[meds] could not read the saved medication list:', error);
-    snapshot = { medications: [], loadError: LOAD_ERROR };
-  }
+  const loaded = load(backend);
+  let blocked = loaded.blocked;
+  let unreadableTerms = loaded.result.unreadableTerms;
+  let snapshot: MedicationsSnapshot = {
+    medications: loaded.result.medications,
+    loadError: blocked ? LOAD_ERROR : null,
+    unreadable: loaded.result.unreadable,
+  };
   // While an add is being written, its terms are already forbidden.
   const pending = new Map<string, StoredMedication>();
   const listeners = new Set<() => void>();
 
-  const set = (medications: readonly StoredMedication[]) => {
-    snapshot = { ...snapshot, medications };
+  const set = (next: Partial<MedicationsSnapshot>) => {
+    snapshot = { ...snapshot, ...next };
     listeners.forEach((listener) => listener());
   };
-  const forbiddenTerms = () => medicationTerms([...snapshot.medications, ...pending.values()]);
+  const forbiddenTerms = () =>
+    blocked ? BLOCK_ALL_REQUESTS : [...medicationTerms([...snapshot.medications, ...pending.values()]), ...unreadableTerms];
   registerForbiddenTerms(forbiddenTerms);
+
+  const add = async (choice: MedicationChoice): Promise<AddResult> => {
+    if (choice.rxcui === null && !canSaveUnrecognised(choice.displayName)) return { status: 'too-short' };
+    const duplicate = findDuplicate([...snapshot.medications, ...pending.values()], choice);
+    if (duplicate !== undefined) return { status: 'duplicate', medication: duplicate };
+    const medication: StoredMedication = {
+      id: backend.newId(),
+      displayName: choice.displayName.trim(),
+      rxcui: choice.rxcui,
+      ingredients: choice.ingredients,
+      addedAt: now().toISOString(),
+    };
+    pending.set(medication.id, medication);
+    try {
+      await backend.insert(medication);
+      set({ medications: [...snapshot.medications, medication] });
+    } finally {
+      pending.delete(medication.id);
+    }
+    return { status: 'added', medication };
+  };
 
   return {
     getSnapshot: () => snapshot,
@@ -80,37 +148,21 @@ export function createMedicationStore(backend: MedicationBackend, now: () => Dat
     },
     list: () => snapshot.medications,
     forbiddenTerms,
-    add: async (choice) => {
-      const medication: StoredMedication = {
-        id: backend.newId(),
-        displayName: choice.displayName.trim(),
-        rxcui: choice.rxcui,
-        ingredients: choice.ingredients,
-        addedAt: now().toISOString(),
-      };
-      pending.set(medication.id, medication);
-      try {
-        await backend.insert(medication);
-        set([...snapshot.medications, medication]);
-      } finally {
-        pending.delete(medication.id);
-      }
-      return medication;
-    },
+    add,
     remove: async (id) => {
       await backend.remove(id);
-      set(snapshot.medications.filter((m) => m.id !== id));
+      set({ medications: snapshot.medications.filter((m) => m.id !== id) });
     },
     removeAll: async () => {
       await backend.removeAll();
-      set([]);
+      blocked = false;
+      unreadableTerms = [];
+      set({ medications: [], loadError: null, unreadable: 0 });
     },
   };
 }
 
-let appStore: MedicationStore | null = null;
-
-/** Stands in when storage could not be opened: nothing loads, and every write rejects with `cause`. */
+/** Stands in when storage could not be opened: loading fails (so requests are blocked), and every write rejects. */
 function unavailableBackend(cause: unknown): MedicationBackend {
   const fail = () => {
     throw new Error('Medication storage could not be opened', { cause });
@@ -126,13 +178,15 @@ function openBackend(): MedicationBackend {
   }
 }
 
+let appStore: MedicationStore | null = null;
+
 /** The app's one medication store, opened on first use. The root layout opens it at startup. */
 export function medicationStore(): MedicationStore {
   appStore ??= createMedicationStore(openBackend());
   return appStore;
 }
 
-/** The saved list and any load error; re-renders when the list changes. */
+/** The saved list, any load error and the unreadable count; re-renders when they change. */
 export function useMedications(store: MedicationStore = medicationStore()): MedicationsSnapshot {
   return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
