@@ -11,7 +11,9 @@ import { AppState, type AppStateStatus, Linking } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ScanLabelRoute from '../src/app/check/photo';
-import { getCheckFlow, startCheck } from '../src/check';
+import TypeIngredientsRoute from '../src/app/check/type';
+import { resetTwin, twinLog } from '../src/ai';
+import { getCheckFlow, labelDraft, readLabel, startCheck } from '../src/check';
 import { extractIngredients } from '../src/extract';
 import { whileSystemDialog } from '../src/meds';
 import { NO_TEXT_FOUND, OCR_FAILED } from '../src/ocr';
@@ -62,9 +64,10 @@ let mockDuringExtraction: (() => void) | null = null;
 jest.mock('../src/extract', () => {
   const actual = jest.requireActual<typeof import('../src/extract')>('../src/extract');
   return {
-    extractIngredients: jest.fn((labelText: string) => {
+    ...actual,
+    extractIngredients: jest.fn((labelText: string, options?: import('../src/extract').ExtractOptions) => {
       mockDuringExtraction?.();
-      return actual.extractIngredients(labelText);
+      return actual.extractIngredients(labelText, options);
     }),
   };
 });
@@ -321,5 +324,86 @@ describe('label photo screen: taking and reading the photo', () => {
     });
     expect(screen.getByText(/The camera couldn't start/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Retake' })).toBeTruthy();
+  });
+});
+
+// Security review M2: a photo's text can carry a patient's name, so it reaches Google's cloud only
+// after the person has seen it and agreed. The AI twin records every prompt it receives.
+describe("label photo screen: the photo's text goes to the cloud only after the person agrees", () => {
+  const SHOWN = `Rx: Jane Doe\n${LABEL}`;
+  const QUESTION = /Your phone can't read this label itself\. To read it in Google's cloud, Label Check will send the text below\./;
+  const cloudPrompts = () => twinLog().filter((e) => e.target === 'cloud');
+
+  beforeEach(() => {
+    mockPermission = granted;
+    resetTwin();
+    process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE = 'unavailable';
+    mockRecognizeText.mockResolvedValue({ text: `  ${SHOWN}  `, blocks: [] });
+  });
+  afterEach(() => {
+    delete process.env.EXPO_PUBLIC_AI_TWIN_ON_DEVICE;
+  });
+
+  async function photographToConsent() {
+    await renderScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+    expect(await screen.findByText(QUESTION)).toBeTruthy();
+  }
+
+  it('the phone cannot read it: shows the text and asks; nothing is sent, read or navigated yet', async () => {
+    await photographToConsent();
+    expect(screen.getByText(/Check it doesn't include your name or other personal details\./)).toBeTruthy();
+    expect(screen.getByLabelText('Text that would be sent').props.children).toBe(SHOWN);
+    expect(screen.getByRole('button', { name: "Send to Google's cloud" })).toBeTruthy();
+    expect(twinLog()).toEqual([]);
+    expect(getCheckFlow().reading).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(deleteAsync).toHaveBeenCalledWith(PHOTO, { idempotent: true });
+  });
+
+  it('Send: exactly the shown text is the one cloud prompt, and review shows a cloud reading', async () => {
+    await photographToConsent();
+    await fireEvent.press(screen.getByRole('button', { name: "Send to Google's cloud" }));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/check/review'), { timeout: 5000 });
+    expect(cloudPrompts().map((e) => e.prompt)).toEqual([SHOWN]);
+    expect(getCheckFlow().reading).toMatchObject({ input: 'photo', ranOn: 'cloud' });
+  });
+
+  it('Use text search instead: nothing is sent; the reading says no AI and why', async () => {
+    await photographToConsent();
+    await fireEvent.press(screen.getByRole('button', { name: 'Use text search instead (no AI)' }));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/check/review'));
+    expect(twinLog()).toEqual([]);
+    const reading = getCheckFlow().reading;
+    expect(reading).toMatchObject({ input: 'photo', ranOn: 'text-search' });
+    expect(reading?.fallbackReason).toMatch(/you chose not to send the label to Google's cloud/);
+    expect(reading?.ingredients.join(' ')).toMatch(/vitamin k/i);
+  });
+
+  it('Edit text first: the type screen opens with the text in it, and nothing is sent', async () => {
+    await photographToConsent();
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit text first' }));
+    expect(mockReplace).toHaveBeenCalledWith('/check/type');
+    expect(twinLog()).toEqual([]);
+    expect(labelDraft()).toBe(SHOWN);
+    await screen.unmount();
+    await render(
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <TypeIngredientsRoute />
+      </SafeAreaProvider>,
+    );
+    expect(screen.getByLabelText('Label ingredients').props.value).toBe(SHOWN);
+  });
+
+  it('typed text is the person\'s own: readLabel sends it without asking (unchanged)', async () => {
+    expect(await readLabel(SHOWN, 'typed')).toEqual({ ok: true });
+    expect(cloudPrompts().map((e) => e.prompt)).toEqual([SHOWN]);
+  });
+
+  it('a draft from a check the person has since left is not offered', async () => {
+    await photographToConsent();
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit text first' }));
+    startCheck();
+    expect(labelDraft()).toBe('');
   });
 });

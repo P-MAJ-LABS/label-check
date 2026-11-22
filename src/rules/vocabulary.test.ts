@@ -1,3 +1,4 @@
+import { stripAmounts } from '../ingredients';
 import type { InteractionRule } from '../types';
 import { buildVocabulary, getRuleTable, getVocabulary, normaliseLabelIngredient, vocabularyKey } from './index';
 
@@ -54,6 +55,16 @@ describe('normaliseLabelIngredient (bundled table)', () => {
   it.each(['Unobtainium', 'Turmeric', 'Beta-carotene', 'Vitamin', '', '250 mg', 'Magnesium stearate', 'Calcium stearate', 'Olive leaf extract', 'Coconut oil'])('%s is not recognised', (label) => {
     expect(normaliseLabelIngredient(label)).toBeNull();
   });
+
+  // One amount rule on every path (src/ingredients' stripAmounts): the splitter and the
+  // normaliser strip "10 billion CFU" alike.
+  it.each(['Zinc 10 billion CFU', 'Zinc 2.5 Billion CFU (as zinc gluconate)', 'Garlic 1 million CFU'])(
+    '%s: the amount is stripped as the splitter strips it',
+    (label) => {
+      expect(normaliseLabelIngredient(label)).not.toBeNull();
+      expect(normaliseLabelIngredient(label)).toBe(normaliseLabelIngredient(stripAmounts(label)));
+    },
+  );
 });
 
 describe('vocabulary', () => {

@@ -5,7 +5,7 @@
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState, type AppStateStatus, Linking } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ScanBarcodeRoute from '../src/app/check/barcode';
@@ -281,6 +281,36 @@ describe('barcode screen', () => {
     await fireEvent.press(screen.getByText('Allow camera'));
     expect(mockWhileSystemDialog).toHaveBeenCalledTimes(1);
     expect(mockRequestPermission).toHaveBeenCalledTimes(1);
+  });
+
+  it('a permission request that fails is a sentence, with typing still offered', async () => {
+    mockPermission = { granted: false, canAskAgain: true, status: 'undetermined' };
+    mockRequestPermission.mockRejectedValueOnce(new Error('activity gone'));
+    await renderScreen();
+    await fireEvent.press(screen.getByText('Allow camera'));
+    expect(await screen.findByText(/The camera permission couldn't be asked for\. Try again, or type the number/)).toBeTruthy();
+    expect(screen.getByText('Type the number instead')).toBeTruthy();
+  });
+
+  it('Settings that cannot open is a sentence, not an unhandled rejection', async () => {
+    mockPermission = { granted: false, canAskAgain: false, status: 'denied' };
+    jest.spyOn(Linking, 'openSettings').mockRejectedValueOnce(new Error('no activity'));
+    await renderScreen();
+    await fireEvent.press(screen.getByText('Open settings'));
+    expect(await screen.findByText(/Settings couldn't be opened/)).toBeTruthy();
+  });
+
+  it('a failed re-read on coming back is logged, not left unhandled', async () => {
+    const listeners: ((state: AppStateStatus) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      listeners.push(listener);
+      return { remove: () => undefined };
+    });
+    mockPermission = { granted: false, canAskAgain: false, status: 'denied' };
+    mockGetPermission.mockRejectedValueOnce(new Error('binder died'));
+    await renderScreen();
+    await act(async () => listeners.forEach((listener) => listener('active')));
+    expect(console.warn).toHaveBeenCalledWith('[camera] reading the camera permission failed:', 'Error');
   });
 
   it('coming back to the app (from Settings) re-reads the camera permission', async () => {

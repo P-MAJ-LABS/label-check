@@ -1,7 +1,8 @@
 /**
  * Label text → ingredient names (spec/architecture.md "Pipeline" steps 1-2; product.md flow 5).
  * Route: (1) on device when the model is ready; (2) otherwise, or when that fails, the cloud, only
- * when Remote Config `cloud_fallback_enabled`; (3) otherwise, or when the cloud fails, the
+ * when Remote Config `cloud_fallback_enabled` and the text may be sent (`CloudUse`: a photo's text
+ * is sent only after the person has seen it); (3) otherwise, or when the cloud fails, the
  * deterministic splitter (`text-search`). AI failure never throws: the result says where it ran
  * and, when it fell back, why. `ranOn` is what the adapter reported, never the target asked for.
  *
@@ -18,6 +19,7 @@ import { isGrounded, labelKey, vocabularyHits } from './grounding';
 import { parseIngredientAnswer, SYSTEM_INSTRUCTION } from './prompt';
 import {
   asAiError,
+  CLOUD_DECLINED_CLAUSE,
   CLOUD_OFF_CLAUSE,
   fallbackReason,
   failureClause,
@@ -93,8 +95,38 @@ function result({ names, ranOn, reason, ungrounded }: Outcome, label: string): E
   return { ingredients, recognised, unrecognised, foundByTextSearch, ungrounded, ranOn, fallbackReason: reason };
 }
 
-/** Reads label text into ingredient names. Never rejects for an AI failure. */
-export async function extractIngredients(labelText: string, adapter: AiAdapter = ai): Promise<Extraction> {
+/**
+ * Whether the cloud step may send the label text.
+ * - `allowed`: the person wrote the text (typed), or has agreed to send it: the cloud step runs.
+ * - `ask`: the text came from somewhere the person has not read (a photo, which can carry a patient
+ *   name): when the reading would reach the cloud step, nothing is sent and the answer is
+ *   `CloudConsentNeeded` with the exact text the cloud would receive. Calling again with `allowed`
+ *   and that text sends it; with `declined`, the reading ends in text search.
+ * - `declined`: the person chose not to send it: no cloud step, text search says why.
+ * The privacy guard (src/ai) applies to the cloud step whatever this says.
+ */
+export type CloudUse = 'allowed' | 'ask' | 'declined';
+
+export type ExtractOptions = { cloud?: CloudUse; adapter?: AiAdapter };
+
+/** The reading stopped before the cloud: `labelText` is exactly what the cloud step would send. */
+export type CloudConsentNeeded = { needsCloudConsent: true; labelText: string };
+
+export function needsCloudConsent(answer: Extraction | CloudConsentNeeded): answer is CloudConsentNeeded {
+  return 'needsCloudConsent' in answer;
+}
+
+/**
+ * Reads label text into ingredient names. Never rejects for an AI failure. With `cloud: 'ask'`
+ * it may stop before the cloud step instead (`CloudConsentNeeded`); otherwise it always reads.
+ */
+export function extractIngredients(labelText: string, options: ExtractOptions & { cloud: 'ask' }): Promise<Extraction | CloudConsentNeeded>;
+export function extractIngredients(labelText: string, options?: ExtractOptions & { cloud?: 'allowed' | 'declined' }): Promise<Extraction>;
+export function extractIngredients(labelText: string, options?: ExtractOptions): Promise<Extraction | CloudConsentNeeded>;
+export async function extractIngredients(
+  labelText: string,
+  { cloud: cloudUse = 'allowed', adapter = ai }: ExtractOptions = {},
+): Promise<Extraction | CloudConsentNeeded> {
   const text = labelText.trim();
   const label = labelKey(text);
   if (text === '') return result({ names: [], ranOn: 'text-search', reason: null, ungrounded: 0 }, label);
@@ -116,7 +148,13 @@ export async function extractIngredients(labelText: string, adapter: AiAdapter =
     clauses.push(skipped);
   }
 
-  if (config.cloud_fallback_enabled) {
+  if (config.cloud_fallback_enabled && cloudUse === 'ask') {
+    // Nothing has left the phone: the person sees this text and decides.
+    return { needsCloudConsent: true, labelText: text };
+  }
+  if (config.cloud_fallback_enabled && cloudUse === 'declined') {
+    clauses.push(CLOUD_DECLINED_CLAUSE);
+  } else if (config.cloud_fallback_enabled) {
     const cloud = await attempt(adapter, 'cloud', text, label);
     ungrounded += cloud.ungrounded;
     if (cloud.ok) {

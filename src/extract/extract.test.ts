@@ -5,7 +5,7 @@
  */
 import { resetTwin, twinLog } from '../ai';
 import { registerForbiddenTerms } from '../net';
-import { extractIngredients } from './index';
+import { extractIngredients, needsCloudConsent } from './index';
 
 // The Firebase platform file needs a native Firebase app; twin mode never calls it.
 jest.mock('../firebase/firebase', () => ({
@@ -186,5 +186,65 @@ describe('privacy: a stored medication name never reaches a prompt', () => {
     expect(result.fallbackReason).toMatch(/so the ingredients were found by text search \(no AI\)\.$/);
     expect(result.fallbackReason).not.toMatch(/warfarin/i);
     expect(result.recognised).toEqual(['vitamin k', 'calcium', 'magnesium']);
+  });
+});
+
+describe("cloud: 'ask' (a photo's text): nothing reaches the cloud until the person agrees", () => {
+  const PHOTO_TEXT = `  Rx for: Jane Doe\n${LABEL}\n  `;
+
+  it('on-device unavailable: stops before the cloud with the exact text it would send; no prompt at all', async () => {
+    twin('unavailable', 'ok');
+    const answer = await extractIngredients(PHOTO_TEXT, { cloud: 'ask' });
+    expect(answer).toEqual({ needsCloudConsent: true, labelText: PHOTO_TEXT.trim() });
+    expect(twinLog()).toEqual([]);
+  });
+
+  it('after consent, the cloud prompt is exactly the text that was shown', async () => {
+    twin('unavailable', 'ok');
+    const answer = await extractIngredients(PHOTO_TEXT, { cloud: 'ask' });
+    if (!needsCloudConsent(answer)) throw new Error('expected a consent request');
+    const result = await extractIngredients(answer.labelText, { cloud: 'allowed' });
+    expect(result.ranOn).toBe('cloud');
+    expect(twinLog()).toEqual([expect.objectContaining({ target: 'cloud', prompt: answer.labelText })]);
+  });
+
+  it('declined: text search, no prompt, and the reason says the person chose it', async () => {
+    twin('unavailable', 'ok');
+    const result = await extractIngredients(LABEL, { cloud: 'declined' });
+    expect(result).toEqual({
+      ...EXPECTED,
+      ranOn: 'text-search',
+      fallbackReason:
+        "The on-device model isn't available on this phone, and you chose not to send the label to Google's cloud, " +
+        'so the ingredients were found by text search (no AI).',
+    });
+    expect(twinLog()).toEqual([]);
+  });
+
+  it('on-device ready: nothing changes, no question, read on this phone', async () => {
+    twin('ready', 'ok');
+    const result = await extractIngredients(LABEL, { cloud: 'ask' });
+    expect(result).toEqual({ ...EXPECTED, ranOn: 'on-device', fallbackReason: null });
+    expect(twinLog().map((e) => e.target)).toEqual(['on-device']);
+  });
+
+  it('cloud reading turned off: no question, text search as before', async () => {
+    twin('unavailable', 'ok');
+    mockCloudFallback = false;
+    const result = await extractIngredients(LABEL, { cloud: 'ask' });
+    expect(needsCloudConsent(result)).toBe(false);
+    expect(result).toMatchObject({ ranOn: 'text-search' });
+    expect(twinLog()).toEqual([]);
+  });
+
+  it('the privacy guard still applies after consent: a medication name is never sent', async () => {
+    unregister.push(registerForbiddenTerms(() => ['warfarin']));
+    twin('unavailable', 'ok');
+    const answer = await extractIngredients(`${LABEL} Take with warfarin only if told.`, { cloud: 'ask' });
+    if (!needsCloudConsent(answer)) throw new Error('expected a consent request');
+    const result = await extractIngredients(answer.labelText, { cloud: 'allowed' });
+    expect(twinLog()).toEqual([]);
+    expect(result.ranOn).toBe('text-search');
+    expect(result.fallbackReason).toMatch(/a name from your medication list/);
   });
 });

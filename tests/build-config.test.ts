@@ -5,7 +5,8 @@
  * - google-services.json is never committed (constitution 8), and the app config works without it.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import appConfig from '../app.config';
@@ -39,10 +40,41 @@ describe('build configuration', () => {
     expect(appConfig.extra?.eas).toBeUndefined();
   });
 
-  it('app.config.ts names google-services.json only when the file exists', () => {
-    const file = appConfig.android?.googleServicesFile;
-    if (file === undefined) return;
-    expect(() => readFileSync(join(REPO, file))).not.toThrow();
+  // Both ways, whatever this checkout holds: app.config.ts reads GOOGLE_SERVICES_JSON when it loads.
+  describe('app.config.ts names google-services.json only when the file exists', () => {
+    const saved = process.env.GOOGLE_SERVICES_JSON;
+    let dir = '';
+    beforeAll(() => {
+      dir = mkdtempSync(join(tmpdir(), 'label-check-build-config-'));
+    });
+    afterAll(() => rmSync(dir, { recursive: true, force: true }));
+    afterEach(() => {
+      if (saved === undefined) delete process.env.GOOGLE_SERVICES_JSON;
+      else process.env.GOOGLE_SERVICES_JSON = saved;
+    });
+
+    function configWith(path: string): typeof appConfig {
+      process.env.GOOGLE_SERVICES_JSON = path;
+      let loaded: typeof appConfig | undefined;
+      jest.isolateModules(() => {
+        loaded = jest.requireActual<typeof import('../app.config')>('../app.config').default;
+      });
+      if (loaded === undefined) throw new Error('app.config.ts did not load');
+      return loaded;
+    }
+
+    it('present: the path is passed to the Android build', () => {
+      const file = join(dir, 'google-services.json');
+      writeFileSync(file, '{}');
+      expect(configWith(file).android?.googleServicesFile).toBe(file);
+    });
+
+    it('missing: no path at all, so the config still loads without Firebase', () => {
+      const config = configWith(join(dir, 'absent', 'google-services.json'));
+      expect(config.android).toBeDefined();
+      expect(config.android?.googleServicesFile).toBeUndefined();
+      expect(config.android && 'googleServicesFile' in config.android).toBe(false);
+    });
   });
 
   it('google-services.json is ignored by git', () => {

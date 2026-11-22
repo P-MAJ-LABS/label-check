@@ -36,6 +36,11 @@ const MESSAGES: Record<AiErrorCode, string> = {
   ERR_FIREBASE_OFF: "This copy of the app isn't connected to Google's AI service.",
 };
 
+/** The sentence for a code, for a screen that must say it without an `AiError` in hand. */
+export function aiErrorMessage(code: AiErrorCode): string {
+  return MESSAGES[code];
+}
+
 export class AiError extends Error {
   override name = 'AiError';
   constructor(

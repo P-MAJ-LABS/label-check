@@ -6,14 +6,15 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Text, TextInput } from 'react-native';
 
-import { readLabel } from '../../check';
+import { labelDraft, readLabel } from '../../check';
 import { useTheme } from '../../theme';
 import { Banner, Button, Screen } from '../../ui';
 
 export default function TypeIngredientsRoute() {
   const theme = useTheme();
   const router = useRouter();
-  const [text, setText] = useState('');
+  // Empty, or the photo's text when the person chose "Edit text first" on the photo screen.
+  const [text, setText] = useState(labelDraft);
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   // A read that finishes after the person left this screen must not navigate or set state.

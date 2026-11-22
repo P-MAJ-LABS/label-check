@@ -11,7 +11,7 @@ import { twinBackend } from './twin';
 import type { AiAdapter } from './types';
 
 export type { AiAdapter, AiTarget, DownloadProgress, GenerateRequest, GenerateResult, ModelStatus } from './types';
-export { AI_ERROR_CODES, AiError, type AiErrorCode } from './errors';
+export { AI_ERROR_CODES, AiError, type AiErrorCode, aiErrorMessage } from './errors';
 export { readTwinSettings, resetTwin, twinLog, type TwinLogEntry, type TwinSettings } from './twin';
 
 let loaded: AiAdapter | undefined;

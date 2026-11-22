@@ -20,6 +20,7 @@ export function statusClause(status: Exclude<ModelStatus, 'ready'> | 'unknown'):
 }
 
 export const CLOUD_OFF_CLAUSE = "reading labels in Google's cloud is turned off";
+export const CLOUD_DECLINED_CLAUSE = "you chose not to send the label to Google's cloud";
 
 /**
  * Why one AI step failed: its error, an answer that was not the JSON asked for (`unusable`), or

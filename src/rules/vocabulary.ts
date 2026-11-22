@@ -4,6 +4,7 @@
  * the vocabulary to the model and uses the normaliser on the no-AI path; the matcher uses it too.
  * Nothing here guesses: a string that does not reduce to a known name is unrecognised.
  */
+import { stripAmounts } from '../ingredients';
 import type { InteractionRule } from '../types';
 
 export type SupplementEntry = {
@@ -57,8 +58,10 @@ export function buildVocabulary(rules: readonly InteractionRule[]): Vocabulary {
   return { supplements, byKey };
 }
 
-/** Amounts and label boilerplate: "250 mg", "400 mcg DFE", "1,000 IU", "50%", "% DV", "daily value". */
-const AMOUNT = /(?<![a-z0-9])\d[\d,.]*\s*(?:mg|mcg|µg|μg|ug|g|kg|iu|ml|cfu|%)(?:\s+(?:dfe|rae|ne|ate))?(?![a-z])/g;
+/**
+ * Label boilerplate: "% DV", "daily value". Amounts ("250 mg", "10 billion CFU") are stripped by
+ * src/ingredients' `stripAmounts`, the one amount rule every path shares.
+ */
 const BOILERPLATE = /%\s*dv\b|\bdaily value\b|\bdv\b/g;
 /**
  * Plant-part and preparation words a label adds to an ingredient ("Ginkgo biloba leaf extract",
@@ -76,7 +79,7 @@ const GROUP = /[([]([^)\]]*)[)\]]/g;
 /** The spellings worth looking up for one label string, most literal first. */
 function candidates(label: string): string[] {
   const lower = label.toLowerCase();
-  const plain = lower.replace(AMOUNT, ' ').replace(BOILERPLATE, ' ');
+  const plain = stripAmounts(lower).replace(BOILERPLATE, ' ');
   const head = plain.replace(GROUP, ' ');
   const inner = [...plain.matchAll(GROUP)].map((m) => (m[1] ?? '').replace(/^\s*(?:as|from)\s+/, ''));
   const all = [lower, plain, head, ...inner];
